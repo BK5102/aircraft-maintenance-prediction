@@ -274,6 +274,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 
 **Amended by D35:** the 4 held-out trap questions all go to the test set, so about 8 dev and 26 test.
 
+**Amended by D90:** how the split is drawn. It happens after labeling and settlement, not before.
+
 ---
 
 ## Part D. Agents
@@ -532,6 +534,8 @@ The table rule is written and committed after the table and **before** the quest
 
 **Limits.** L16.
 
+**Amended by D96 and D97:** one sealed run across all locks, and what the lock covers.
+
 ---
 
 ## Part F. Tooling and process
@@ -744,6 +748,8 @@ Item 3 is descriptive, not a hypothesis. It is reported whichever way it comes o
 
 **Amended by D43:** a human expert is not added by default; one is asked only under D43's triggers.
 
+**Amended by D93 to D95 and D115:** the labeler setup; reruns are promised on the same computer only; agreement is not proof.
+
 ### D39. Sealed evaluation files stay out of git until the sealed run
 
 **Decision.** The test questions, the test answer key, the second labeler's test labels and `holdout.yaml` live in gitignored folders, `eval/sealed/` and `comparability/sealed/`. Only their SHA-256 hashes are committed, inside the lock. Dev questions and the dev answer key are committed normally. After the sealed run the owner decides whether to publish the sealed files. If published, they carry a canary string: a unique marker asking that the text not be used to train models, a convention used by some public benchmarks (to verify before use).
@@ -757,6 +763,8 @@ Item 3 is descriptive, not a hypothesis. It is reported whichever way it comes o
 **Alternatives.** Commit everything (exposure); encrypt the files inside the repo (key management and complexity for little gain); never publish (the result cannot be checked).
 
 **Limits.** L26.
+
+**Amended by D99 and D112:** the canary convention is verified; sealed run records and recordings follow the same rule.
 
 ### D40. Private notes stay out of the repo
 
@@ -1600,6 +1608,156 @@ The draw takes the category with the smallest SHA-256 of `footnote-holdout-v1|se
 **Alternatives.** 5% as the primary line (closer to audit practice, but more borderline traps, and a change to a pre-registered rule).
 
 **Limits.** L2.
+
+<!-- Labels, split and sealing -->
+
+### D90. How the dev and test split is drawn
+
+**Decision.** `scoring/split.py` gives each group of questions (each in-table trap category, and the controls) a fixed dev quota in proportion to its size, with at least one question in dev and one in test. A trap with several required categories is filed under its rarest one. One recorded seed picks the questions. A draw is repeated, on the same random stream, until four rules hold: every in-table category is in both sets, the controls are in both sets, at least one control with table notes is in test, and no dev question asks for the same companies, metrics and periods as a test question. The number of draws is recorded. Held-out questions always go to test. Question ids must be neutral (`q7`), and existing files are never overwritten.
+
+**Why.** With about five questions per category, a free draw can leave a category out of one set. The same comparison in both sets would let dev tuning leak into the test. An id like `trap-3` would give the label away.
+
+**Pros.** Coverage is guaranteed, not hoped for. Anyone with the files and the seed gets the same split.
+
+**Cons.** Redrawing means not every split is equally likely. The rules favor covered splits on purpose.
+
+**Alternatives.** A free random draw (can lose a category). Stratifying on every combination of categories (groups of one, which cannot be split). Full iterative stratification (built for large multi-label data, more than 34 questions need). Trying seeds by hand until one works (open to choosing a kind test set).
+
+**Limits.** L3, L16. The owner can still try several seeds before committing one. The held-out draw already uses public randomness, and the split seed could come from the same source.
+
+**New risks.** L50.
+
+### D91. Agreement is measured on frozen first labels
+
+**Decision.** The owner's labels are copied to `eval/sealed/owner_labels.jsonl` before the labeler runs, and that file cannot be overwritten. Agreement uses this copy, not the settled answer key. Sealing is refused if a label differs from its first version without a recorded disagreement.
+
+**Why.** The answer key holds only the settled label. Measured against it, every corrected owner error would count as an agreement, and the agreement number would be too high.
+
+**Pros.** The number means what it says. Silent label edits are caught.
+
+**Cons.** One more file, and one more step in the order: snapshot, then label, then settle, then split.
+
+**Alternatives.** Keep both labels inside the answer key (its format is frozen and has no field for it). Trust the owner to compute agreement before settling (no check).
+
+**Limits.** L24. A label edited before the snapshot is not visible.
+
+### D92. What is reported next to kappa, and what happens when it does not exist
+
+**Decision.** The report gives raw percent agreement, Cohen's kappa, the prevalence index, the bias index, and agreement on "comparable" and "not comparable" separately. When chance agreement is 100%, kappa is reported as undefined with the reason, never as 0 or 1. A question where the labeler gave no valid answer counts as not agreed in raw agreement and is left out of kappa, and the count is shown. "Undisputed" needs the same flag and exactly the same categories.
+
+**Why.** Kappa can be low while two labelers nearly always agree, if one answer is much more common. That is expected here, with more traps than controls. The extra numbers show whether that happened.
+
+**Pros.** A low kappa can be explained from the report itself. Labeler failures cannot inflate agreement.
+
+**Cons.** More numbers. The strict category rule marks some near matches as disputed.
+
+**Alternatives.** Kappa alone (can mislead). PABAK, a kappa adjusted for uneven answers (for two answers it is only 2 times raw agreement minus 1, so it adds nothing). Gwet's AC1 (less familiar, and one more choice to defend).
+
+**Limits.** L24. With 34 questions every one of these numbers is imprecise.
+
+### D93. The labeler runs on llama.cpp's own server, with Ministral 3 8B recommended
+
+**Decision.** The runner talks to `llama-server` on this machine only. It checks the weights file against a pinned SHA-256, checks that the server loaded that same file, requires one request at a time, and turns off prompt caching. Output is limited to a JSON format, with the passage and reasoning before the verdict. Each raw response is saved first. A bad output is recorded and not retried. Recommended model, for the owner to approve: Ministral 3 8B Instruct 2512, the Q4_K_M file published by Mistral.
+
+**Why.** Ollama manages model files in its own store (general knowledge, UNVERIFIED here), while `llama-server` takes one named file, so the checksum is for the file that ran. Ministral 3 has an Apache 2.0 license, a 256k context, weights in the needed format from its own maker, and a maker's recommendation of near-zero temperature, which fits greedy decoding.
+
+**Pros.** The weights are pinned by a check, not a claim. No data leaves the machine.
+
+**Cons.** The owner starts the server by hand. An 8B model is a weak reader of accounting notes. The format limit may lower reasoning quality.
+
+**Alternatives.** Granite 4.1 8B: equally open, 131,072 context, weights from its maker; the first fallback. Qwen3.5 9B: strong published long-document scores, but the needed file comes from a third party, the Qwen3 card warns against greedy decoding, and TechCrunch reports Anthropic's September 2026 claim that Claude outputs were collected as training material for Qwen models, which weakens "a different family". OLMo 3 7B: the most open training data, but its card does not state a context length.
+
+**Limits.** L24. No published accuracy was found for a model this size on filing notes.
+
+**New risks.** L51.
+
+### D94. What "a rerun gives the same labels" may claim
+
+**Decision.** This narrows a claim in D38. The claim becomes: the same weights file, server build, settings and computer are expected to repeat the labels. Across different computers this is not promised. Run the labeler twice on this machine and report how many labels changed (`rerun_differences`). Publish the raw responses, so the labels can be checked without rerunning anything.
+
+**Why.** Greedy decoding removes random choice, not rounding. Adding decimals in a different order gives slightly different sums, and the order depends on the processor, thread count, batch size and software build. One changed word can change the rest of the answer.
+
+**Pros.** The claim is one the project can show.
+
+**Cons.** Weaker than the original wording. The second run doubles the labeling time.
+
+**Alternatives.** Keep the claim (no source supports it). One thread only (much slower, and other processors could still differ).
+
+**Limits.** L24.
+
+**New risks.** L52.
+
+### D95. The labeler sees every note for a company, and the same category definitions as the agents
+
+**Decision.** For each question the labeler gets every note in the notes folder for the companies named. Nobody picks notes for a question. The definitions are imported from the agents' prompt file. Each quoted passage is searched for in the note it cites, and a miss is recorded.
+
+**Why.** Choosing notes per question would let the owner point at the answer. Two wordings for one category would turn wording differences into label disagreements.
+
+**Pros.** Blindness does not depend on care. Made-up quotes are visible.
+
+**Cons.** Long inputs, which cost hours on this processor. The owner still chooses what goes in the folder.
+
+**Alternatives.** The owner picks notes per question (steering). A search step picks them (adds a new source of error). Whole filings (far too slow here).
+
+**Limits.** L24. Code cannot tell whether a text file holds the whole note.
+
+### D96. One sealed run across all locks
+
+**Decision.** Once any sealed run has finished, no other can start, under any lock. A broken attempt allows another try only after its record is committed and its run id appears in a committed `docs/sealed_attempts.md`. A run counts as finished only if every contestant answered every test question the locked number of times. The key is released only if the code, settings, files and saved answers still match the lock and the run record.
+
+**Why.** Cleanroom counts repeat runs but allows them, and its count starts again with each new lock. A small config change would have allowed a second scoring.
+
+**Pros.** "Scored exactly once" is enforced in code.
+
+**Cons.** A bug found in the scorer after the run closes the key. Fixing it needs a visible decision entry.
+
+**Alternatives.** Cleanroom's count alone (reports reruns, does not stop them). A flag to allow reruns (easy to use quietly).
+
+**Limits.** L16. Someone who deletes the record files can get around this. Git history would show it only if they were committed.
+
+### D97. What the lock covers, and how files are hashed
+
+**Decision.** The lock holds hashes of the scorer, agents, table rule, data build and sealing code, the dependency list, prompts, tool formats, settings, samples, seeds, table, data checksums, agent database, test questions, held-out file, agreement report and vault record, plus the H1 and H2 rules in words and numbers. Tracked text files are hashed with Unix line endings. Sealed files are hashed as they are. The vault record is in `eval/locks/`, not next to the key. Reporting code (`report.py`), `cli.py` and `workflow.py` are not in the lock.
+
+**Why.** Git on Windows can change line endings, which would change every hash on another computer. Cleanroom puts the vault record next to the key by default, but that folder is gitignored and Cleanroom refuses an untracked record, so the key could never be released. Leaving reporting code out lets the findings be written after the run.
+
+**Pros.** Any change that could affect a result needs a new, visible lock.
+
+**Cons.** `cli.py` and `workflow.py` connect the parts and are covered only by the recorded git commit.
+
+**Alternatives.** Lock every source file (the key would close as soon as the write-up code changed). Lock only the commit hash (does not say which part changed).
+
+**Limits.** L16.
+
+### D98. Proving order with commit ancestry and a push
+
+**Decision.** The check that the table came first uses git ancestry: every commit that touched the table must come strictly before the first commit of a question file. Dates are not used. A later table change passes only if its commit is listed with a decision number. Preflight also requires the current commit to be pushed, and refuses source files git does not track.
+
+**Why.** Commit dates can be set by hand. A commit contains its parent's hash, so order is harder to fake, and a push puts a copy with someone else. Cleanroom's clean check ignores untracked files, so code that was never committed could otherwise have run.
+
+**Pros.** The order rests on more than the owner's clock.
+
+**Cons.** History can still be rewritten before the first push. Test questions are never committed, so only dev questions and the split record show when questions first existed.
+
+**Alternatives.** Compare commit dates (easy to fake). A paid or blockchain timestamp service (stronger, more than this project needs).
+
+**Limits.** L16, L21.
+
+**New risks.** L53.
+
+### D99. The canary string in published test files
+
+**Decision.** D39's convention is verified. If the sealed files are published, each carries a canary comment with a new random identifier made for this project, and the README says what it is for.
+
+**Why.** BIG-bench puts such a marker in every task file so the tasks can be kept out of training data. The Alignment Research Center publishes a similar marker whose stated purpose is to detect use in training.
+
+**Pros.** Cheap. Helps anyone who wants to filter, and allows a later check for leaks.
+
+**Cons.** It only works if trainers look for it. A forum post reports that a GPT-4 base model could repeat the BIG-bench string.
+
+**Alternatives.** Never publish (the result cannot be checked). Reuse the BIG-bench string (marks the file for filtering, but cannot show that this project's files leaked).
+
+**Limits.** L26.
 
 <!-- Statistics and reporting -->
 

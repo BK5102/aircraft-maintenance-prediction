@@ -152,6 +152,16 @@ These are narrower. Each row is one decision the code had to make. The owner has
 | D87 | References | Never counted as RNWC | They give no numbers | Must be compared on the unflagged rate |
 | D88 | Formula parser | Hand-written, exact fractions | `eval` runs code | Some honest formulas are refused |
 | D89 | 10% line | Kept, with no direct source claimed | Found only related uses; the audit rule of thumb is 5% | A convention |
+| D90 | Split | Fixed quotas, recorded seed, redraw until covered | A free draw can lose a category | Not every split equally likely |
+| D91 | Agreement | Measured on frozen first labels | The settled key would inflate it | One more file |
+| D92 | Kappa | Shown with prevalence, bias and raw agreement | Kappa misleads when one answer dominates | More numbers |
+| D93 | Labeler | llama.cpp server, Ministral 3 8B proposed | The checksum is for the file that ran | A small model is a weak reader |
+| D94 | Repeatability | Promised on the same computer only | Rounding order differs between machines | A weaker claim |
+| D95 | Labeler input | Every note for a company | Choosing notes per question is steering | Hours on a laptop |
+| D96 | One sealed run | Enforced across all locks | Cleanroom's count restarts with each lock | A scorer bug after the run closes the key |
+| D97 | Lock contents | Everything that can affect a result | Says which part changed | Joining code is pinned only by commit |
+| D98 | Proof of order | Commit ancestry and a push | Dates can be set by hand | Cannot show uncommitted drafts |
+| D99 | Canary | A new marker in published test files | Helps keep them out of training data | Works only if trainers look |
 | D100 | H2 margin | Unchanged; two questions proposed | One question is often luck: 3% to 23% | Open question |
 | D101 | One sample | Its higher luck rate must be reported | About 30% instead of up to 23% | One more caveat |
 | D102 | H2 checks | Two extra lines beside the verdict | H2 can pass without better flagging | More to read |
@@ -236,6 +246,10 @@ Each risk has an ID used in `docs/decisions.md`. "Remaining" is what stays true 
 | L47 | A formula can hold an uncited figure as a constant, as in `(f1 - 1200) / 1200` | An unsourced number could pass as value correct | At least one cited fact is required; formulas are kept in the run records | Not detected automatically |
 | L48 | The free-text `answer` is not scored | An agent can cite right figures and still name the wrong winner, and be "values correct" | Stated plainly in the findings; examples shown | Value accuracy means figures and arithmetic, not the conclusion |
 | L49 | Missing-line traps penalize honest answers on value accuracy | H2's value condition can fail, and H1's count can fall, for the wrong reason | The error text marks each case so they can be counted | Open until the owner decides |
+| L50 | The split seed is chosen after trying several | The test set could be made easier on purpose | The seed and draw count are recorded; take the seed from a public beacon round announced first | The announcement is a manual step |
+| L51 | The labeler is too weak to be a useful check | High disagreement that says little about the labels | Cause is recorded for each disagreement; low kappa is not a gate (D38) | A weak labeler that agrees by luck looks like support |
+| L52 | Labels do not repeat on another computer | Someone rerunning the labeler gets different labels and doubts the result | Raw responses, build, weights checksum and processor are recorded; a same-machine rerun is reported | Not measured on a second computer |
+| L53 | Questions were drafted privately before the table was frozen | The table could have been shaped by the questions | Order rule at Checkpoint 1a; push at each checkpoint | Git cannot show files that were never committed |
 | L54 | H2 can be "supported" when the agents are identical | A lucky pass is reported as an effect | Simulated false pass rate published beside the rule; unflagged-rate check; paired interval always shown; margin amendment proposed | 3% to 23% at the current margin with 3 samples, about 30% with 1 sample |
 | L55 | The primary interval is too narrow for small groups | A reader trusts it too much | Wilson beside it; raw counts; zero width flagged; no interval on 4 held-out traps | Under-coverage remains at 7 controls |
 
