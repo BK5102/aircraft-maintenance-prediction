@@ -37,6 +37,10 @@ The kickoff prompt left eight choices open, and the owner asked Claude to make t
 | (not stated) | Each conclusion reports how many wrong labels would overturn it, and a second view on clear-cut labels only (tiers set by rule before sealing); an outside expert is the last option, only on set triggers | Shows how much label quality could matter without depending on access to an expert | D41, D42, D43 |
 | "Commit the SHA-256 hash of the test file" | The test files themselves stay in gitignored folders until the sealed run; only hashes are committed | Nothing about the test set is public before the run | D39 |
 | (not stated) | Results rescored at 5% and 20% materiality | Shows whether the conclusion depends on the 10% line | D37 |
+| Day order: data, table, questions, agents, scorer | The agent, scoring and sealing code was written before the table and questions, on invented data only. The checkpoints are unchanged | The snapshot was blocked, and rules written before the questions cannot be shaped by them | D45 |
+| A category "drawn by seed" | Drawn from a public random number published after the choices are fixed | A recorded seed can still be a chosen seed | D56 |
+| Dev and test split with the questions | The split comes after labeling and settlement | A label that changes after the split would break the balance | D90 |
+| Closest prior work is NumTrace | FinVerify is closer on comparability, so the novelty claim is narrower | A second search found a paper posted 12 days before the first | D114 |
 
 ## Part 2. Reusable prompts
 

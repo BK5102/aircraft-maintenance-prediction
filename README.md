@@ -176,6 +176,8 @@ These are narrower. Each row is one decision the code had to make. The owner has
 | D111 | Commands | One per step, with a full rehearsal | The sealed run happens once | Scripted agents prove nothing about results |
 | D112 | Sealed recordings | Out of git until published | A recording quotes the test question | One copy until then |
 | D113 | Line endings | Unix, in `.gitattributes` | Hashes depend on exact bytes | None of note |
+| D114 | Novelty claim | Narrowed; FinVerify named | The day 1 search missed it | A smaller claim |
+| D115 | Labeler agreement | A warning light, not proof | Four models shared the same blind spots in one study | More rereading |
 
 ## Threat to validity: circularity
 
@@ -254,6 +256,7 @@ Each risk has an ID used in `docs/decisions.md`. "Remaining" is what stays true 
 | L53 | Questions were drafted privately before the table was frozen | The table could have been shaped by the questions | Order rule at Checkpoint 1a; push at each checkpoint | Git cannot show files that were never committed |
 | L54 | H2 can be "supported" when the agents are identical | A lucky pass is reported as an effect | Simulated false pass rate published beside the rule; unflagged-rate check; paired interval always shown; margin amendment proposed | 3% to 23% at the current margin with 3 samples, about 30% with 1 sample |
 | L55 | The primary interval is too narrow for small groups | A reader trusts it too much | Wilson beside it; raw counts; zero width flagged; no interval on 4 held-out traps | Under-coverage remains at 7 controls |
+| L56 | Someone has already run this test | The novelty claim is wrong | Two searches, on 2026-11-28 and 2026-12-18; claim worded as "we found no"; search repeated before the write-up | New papers appear weekly |
 
 ## Related work
 

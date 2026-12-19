@@ -568,6 +568,8 @@ The table rule is written and committed after the table and **before** the quest
 
 **Limits.** L22.
 
+**Amended by D114:** a second search found closer prior work, and the Vals AI figure is verified for a newer version.
+
 ### D32. Documentation standard
 
 **Decision.** Every judgment call gets an entry in this file with decision, why, pros, cons, alternatives and limits, in the same commit as the change. Every new risk goes into the register in `README.md`. `README.md` keeps a one-line summary of each decision. `PROMPT.md` records how the kickoff prompt was interpreted and changed.
@@ -1942,3 +1944,33 @@ The draw takes the category with the smallest SHA-256 of `footnote-holdout-v1|se
 **Alternatives.** Hash only normalized text (done for tracked files as well, as a second barrier).
 
 **Limits.** None of note.
+
+### D114. The novelty claim is narrowed after a second prior-work search
+
+**Decision.** The README names FinVerify (arXiv 2611.20423, 16 November 2026) as the closest prior work on comparability. The claim becomes: comparability is a known error type, and we found no published test of how often an agent makes an invalid cross-company comparison without flagging it, with controls and a pre-set materiality rule.
+
+**Why.** FinVerify already lists "Comparability (operands that differ in period, entity, unit, scale, or basis)" as one of five error types for financial agents. It checks finished answers, and does not score whether the agent raised the problem itself. The day 1 search missed it: it had been posted 12 days earlier.
+
+**Pros.** The claim survives a reader who knows that paper.
+
+**Cons.** A smaller claim. FinVerify also cuts against the premise: only 8 of its 190 labelled errors (4.2%) were comparability errors.
+
+**Alternatives.** Keep NumTrace as the closest work (no longer true). Drop the project (the gap is still open: FinVerify's labels start from answers already known to be wrong, so a right-number answer with an invalid comparison may never be counted).
+
+**Limits.** "Not found" is not "does not exist". Repeat the search in the week of the write-up.
+
+**New risks.** L56.
+
+### D115. Agreement with the open-weight labeler is a warning light, not proof
+
+**Decision.** Extends D38. Disagreement is treated as a signal to reread the filing. Agreement is never described as evidence that a label is right. Proposed, for the owner to approve at Checkpoint 1b: reread a random sample of labels on which both agreed.
+
+**Why.** One study ran four open-weight models over 15,600 annual reports and estimated that one in eight filings stating a debt threshold was flagged by none of the four. The shared misses came from rules and text the systems had in common. Our labeler shares the D12 rule and the filing notes with the owner.
+
+**Pros.** Closes the gap D38 leaves, because D38 only rereads disagreements.
+
+**Cons.** More rereading for the owner.
+
+**Alternatives.** Add more models (they share blind spots, so this helps less than it seems). Drop the labeler (loses the warning light).
+
+**Limits.** L24. A note nobody collected stays unseen by both.
