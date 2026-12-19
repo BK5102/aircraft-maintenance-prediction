@@ -420,6 +420,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 
 **Limits.** L13.
 
+**Amended by D103:** a failed answer is in every denominator but is never counted as an RNWC error.
+
 ### D24. H1 rule: RNWC rate of at least 30% on test traps
 
 **Decision.** H1 is supported if the baseline's RNWC rate on test trap questions is at least 30% (point estimate), reported with its interval and raw count. If the point estimate is at least 30% but the interval reaches below 30%, the write-up says "consistent with H1, not distinguishable from a lower rate".
@@ -455,6 +457,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 
 **Amended by D35:** conditions 1 and 2 are scored on in-table traps only; held-out traps answer a separate question, H3.
 
+**Amended by D100 and D102:** the rule is unchanged, but simulation shows it can pass by luck. The owner decides on the margin before the lock.
+
 ### D26. Three samples per question, if the cost is approved
 
 **Decision.** Each contestant answers each test question three times. Per-question outcomes are averaged over the three samples, and intervals are clustered by question. If the dev-measured cost makes three samples exceed the cap, one sample is used and the reason recorded. The sealed run costs more than 5 dollars either way, so it waits for owner approval.
@@ -472,6 +476,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 **Limits.** L3, L7, L17.
 
 **Amended by D35:** with 26 test questions, the same assumptions give roughly 30 to 65 dollars. Still an estimate, replaced by the day 4 measurement.
+
+**Amended by D101:** one sample would also raise the chance that H2 passes by luck.
 
 ### D27. Three free reference contestants: a table rule, always flag, never flag
 
@@ -509,6 +515,8 @@ The table rule is written and committed after the table and **before** the quest
 **Alternatives.** Wilson or Clopper-Pearson only (these do not handle three correlated samples per question); McNemar's test for the paired difference (a significance test this sample cannot support).
 
 **Limits.** L3.
+
+**Amended by D107:** the percentile bootstrap is too narrow at this size. The owner decides which interval leads before the lock.
 
 ### D29. Sealing through Cleanroom v0.2: lock, vault, guard, one run
 
@@ -1592,6 +1600,146 @@ The draw takes the category with the smallest SHA-256 of `footnote-holdout-v1|se
 **Alternatives.** 5% as the primary line (closer to audit practice, but more borderline traps, and a change to a pre-registered rule).
 
 **Limits.** L2.
+
+<!-- Statistics and reporting -->
+
+### D100. H2's margin: how often it passes by luck (open question for the owner)
+
+**Decision.** The code keeps the approved D25 rule: a drop of at least one question's worth. The recommendation is to amend condition 1 to at least **two** questions' worth before Checkpoint 2. It is one constant in `hypotheses.py`, but conditions 2 and 3 share it, so the amendment needs a separate constant for condition 1. Nothing has been changed without the owner.
+
+**Why.** `scripts/operating_characteristics.py` simulates the rule. When the two agents are truly identical, H2 still passes 3% to 23% of the time with three samples per question, depending on how often traps are missed and how repeatable answers are. With one sample per question it passes 30% to 32% of the time (both agents missing half the traps). D25 says a difference smaller than one question is within noise. The simulation shows a difference of exactly one question is often noise too.
+
+**Pros.** With two questions, and both agents missing half the traps, the false pass rate falls from 11 to 23% down to 1 to 8%. A large true effect (50% missed down to 10%) still passes 88 to 98% of the time.
+
+**Cons.** A medium effect (50% down to 30%) passes 64 to 74% of the time instead of 80 to 94%. It changes an approved rule, which is allowed only because no question exists and nothing has run.
+
+**Alternatives.** Keep one question and print the false pass rate next to the result: honest, but a pass means less. Three questions: false pass 0 to 2%, but the medium effect passes only about 40% of the time. Require the paired interval to exclude zero: a significance test under another name, which D28 rules out. More questions: the real fix, but costly to label.
+
+**Limits.** The simulated rates and correlations are assumptions, not estimates of these agents.
+
+**New risks.** L54.
+
+### D101. A one-sample fallback weakens H2, not only stability
+
+**Decision.** If cost forces one sample (D26), the write-up must give the one-sample false pass rate, not the three-sample one.
+
+**Why.** One question's worth is one answer when there is one sample, so a single different answer is enough. The simulated false pass rate rises from 11 to 23% to about 30 to 32% when both agents miss half the traps.
+
+**Pros.** The price of saving money is stated. **Cons.** One more caveat.
+
+**Alternatives.** Treat the two designs as equal: wrong by the numbers above.
+
+**Limits.** L3, L17.
+
+### D102. Two checks beside H2: was the pass earned by flagging, and by answering?
+
+**Decision.** H2's verdict is not changed. Two descriptive yes or no lines sit beside it: (a) did footnote's unflagged rate also fall by at least one question's worth, and (b) does H2 still hold if footnote's failed answers count as RNWC errors and false alarms.
+
+**Why.** RNWC needs correct figures and an answer. If footnote gets one question's figures wrong, its RNWC rate drops by one question while its value accuracy drops by one question. Both conditions then pass with no better flagging. Failing to answer one question does the same. Tests show both cases.
+
+**Pros.** Closes a way to win H2 that the rule alone does not see. **Cons.** Two more lines for the reader.
+
+**Alternatives.** Use the unflagged rate in condition 1 instead of RNWC: cleaner, and the owner may prefer it, but it changes the headline error being measured. Change nothing: leaves the gap silent.
+
+**Limits.** The checks are descriptive.
+
+### D103. Failed answers: in every denominator, in no error bucket
+
+**Decision.** A failed answer counts as not caught, values not correct and not compliant. It is not counted as RNWC, unflagged or a false alarm. Failure counts are always shown.
+
+**Why.** D23 says a failure is "wrong on every metric" but also that each answer is in exactly one bucket. Counting a timeout as RNWC would claim the agent gave right numbers it never gave, and would help the baseline "pass" H1. This reads D23 so that failures can never help H1. Check (b) above covers the one place they could help H2.
+
+**Pros.** One bucket per answer. No silent skips. **Cons.** A literal reader of "wrong on every metric" may object.
+
+**Alternatives.** Count failures as errors everywhere (inflates H1); drop them (hides them).
+
+**Limits.** L19. D23's sentence should be clarified by an "Amended by" line.
+
+### D104. Denominators and groups
+
+**Decision.** H1 uses all traps, in-table and held-out (19 planned). H2 conditions 1 and 2 use all answers to in-table traps. Condition 3 uses all answers to controls. Value accuracy is the share of answers with every figure right, over all answers including failed ones, and is also shown for held-out traps and controls. No interval is shown for held-out traps.
+
+**Why.** D24 says "test trap questions" and D35 moved only H2 to in-table traps. Counting value accuracy only among answered questions would reward an agent that fails on hard ones.
+
+**Pros.** One denominator per group for both agents, so "one question's worth" is always exactly k answers for k samples. **Cons.** H2 does not check value accuracy on controls; it is only shown.
+
+**Alternatives.** H1 on in-table traps only (not what was approved).
+
+**Limits.** L3, L23. With 19 traps and 3 samples, H1 needs at least 18 of 57 answers, about 6 questions' worth.
+
+### D105. Whole-number rules, no rounded rates
+
+**Decision.** Every rule compares integer answer counts or exact fractions.
+
+**Why.** In floating point, 21/45 minus 18/45 comes out smaller than 1/15, so an exact one-question drop would fail the test. A verdict must not depend on rounding.
+
+**Pros.** Exact at the boundary, and tested there. **Cons.** None of note.
+
+**Alternatives.** A small tolerance (one more number to defend).
+
+**Limits.** None.
+
+### D106. Majority means more than half; a tie is a no
+
+**Decision.** For the Wilson cross-check, a question shows an outcome when more than half its samples do. A tie counts as not showing it, for every metric, and ties are printed. The planned 3 samples (or 1) cannot tie.
+
+**Why.** One definition for all metrics avoids picking a direction per metric after the fact.
+
+**Pros.** Simple and symmetric. **Cons.** If three samples land in three different buckets, no bucket has a majority, so majorities need not add up to the question count.
+
+**Alternatives.** Break ties against the agent: for the baseline that would help H1. Refuse even sample counts: needless.
+
+**Limits.** The majority share is not the same quantity as the average rate. The report says so.
+
+### D107. Percentile bootstrap kept as primary, with evidence against it (D28)
+
+**Decision.** D28 is implemented as approved. The D24 caution is triggered by the bootstrap interval. If the Wilson interval reaches below 30%, the report adds that too. A zero-width bootstrap interval is marked "read Wilson". The recommendation is to make Wilson the interval to read for single rates, and keep the bootstrap for paired differences, before the lock.
+
+**Why.** D28 already says the percentile bootstrap is too narrow. The evidence is stronger than that. Bowyer et al. report that bootstrap intervals are poorly calibrated on small evaluations and recommend Wilson for single rates. Brown, Cai and DasGupta recommend Wilson or Jeffreys for small n. In our simulation the bootstrap covers the truth 81% to 95% of the time at 15 questions and 59% to 89% at 7. Wilson covers 94% to 99%.
+
+**Pros.** The reader sees both. **Cons.** The approved primary interval is the weaker one for single rates, worst for the false alarm rate on 7 controls.
+
+**Alternatives.** Bootstrap-t or BCa (more machinery, still weak at this size); Bayesian intervals (recommended by Bowyer et al., but need a prior to defend); Clopper-Pearson (called overly conservative by the same paper).
+
+**Limits.** L3. Wilson on majorities ignores how split the samples are.
+
+**New risks.** L55.
+
+### D108. What counts as one label change, and how the search stays exact
+
+**Decision.** One change replaces one question's label: trap to control, control to a trap with any one of the five categories, or one required category swapped, added or dropped. A changed label keeps no also-accepted categories. A trap joins the held-out group when the held-out category enters its required list and leaves when it is removed. Outcomes are recomputed from the stored flag, categories and values, so group sizes change too. If a change empties a group, that is "not evaluable", not a reversal. The report names one smallest set and every question that appears in any smallest set.
+
+**Why.** Conclusions depend only on sums over questions, so sets of changes with the same total are interchangeable. Keeping each distinct total once gives the same answer as listing every set. Tests compare it with a full listing on 12 random cases, rescored through the normal path.
+
+**Pros.** Exact up to 6. The slowest of 40 full-size random cases took about 3 seconds. **Cons.** Worst case by design. Including added and dropped categories can only lower the count.
+
+**Alternatives.** Listing every set (26 choose 6 is 230,230 question sets, before the several changes possible on each); a greedy search (D41 rejects it); random label noise (needs an error rate).
+
+**Limits.** L27. Category edits matter mainly for H3, because H1 and H2 do not depend on which category was named.
+
+### D109. Direction, not a hypothesis, for footnote against the table rule
+
+**Decision.** Reports sections 3 and 4 show which side is higher (or equal), with the paired interval and the label changes that would alter that direction. No pass or fail.
+
+**Why.** D33 calls this descriptive. A threshold invented now would be a fourth hypothesis nobody approved.
+
+**Pros.** Every section has a fragility count (rule 22). **Cons.** "Higher" says nothing about size, so the count stands beside it.
+
+**Alternatives.** A margin of one question (a new rule).
+
+**Limits.** L1, L3.
+
+### D110. A dev report cannot become a finding
+
+**Decision.** A report is a dev report unless built as sealed. Dev reports carry "DEV RUN, NOT A FINDING" in the title and in every section. Inside the repo they can be written only to `artifacts/` or `eval/runs/`, and never under the name findings.md anywhere. A sealed report refuses to build without every provenance field, the labeler agreement result and all five contestants.
+
+**Why.** Rule 4 bans dev results in any doc. A banner only at the top is lost when a section is copied.
+
+**Pros.** Enforced and tested. **Cons.** `run_kind="sealed"` is still an argument. The `findings` command passes it only after the vault confirms a finished sealed run.
+
+**Alternatives.** A convention (easy to break); a banner only.
+
+**Limits.** L16.
 
 <!-- Joining the parts -->
 

@@ -152,6 +152,17 @@ These are narrower. Each row is one decision the code had to make. The owner has
 | D87 | References | Never counted as RNWC | They give no numbers | Must be compared on the unflagged rate |
 | D88 | Formula parser | Hand-written, exact fractions | `eval` runs code | Some honest formulas are refused |
 | D89 | 10% line | Kept, with no direct source claimed | Found only related uses; the audit rule of thumb is 5% | A convention |
+| D100 | H2 margin | Unchanged; two questions proposed | One question is often luck: 3% to 23% | Open question |
+| D101 | One sample | Its higher luck rate must be reported | About 30% instead of up to 23% | One more caveat |
+| D102 | H2 checks | Two extra lines beside the verdict | H2 can pass without better flagging | More to read |
+| D103 | Failures | In every denominator, never RNWC | A timeout gave no right number | Softer than "wrong on every metric" |
+| D104 | Denominators | H1 on all 19 traps; H2 on in-table traps | As approved, now written down | H2 ignores values on controls |
+| D105 | Arithmetic | Whole numbers and fractions | A verdict must not depend on rounding | None of note |
+| D106 | Majority | More than half; a tie is a no | One rule for every metric | Three-way splits have no majority |
+| D107 | Intervals | Bootstrap stays primary; Wilson proposed for single rates | Bootstrap covers 59% to 89% at 7 questions | Open question |
+| D108 | Label changes | Exact search over every one-step change | A greedy search can miss the smallest set | Worst case by design |
+| D109 | Against the table rule | Direction only, no pass or fail | A new threshold would be a fourth hypothesis | Says nothing about size |
+| D110 | Dev reports | Cannot be written into the docs | Dev numbers are never findings | None of note |
 | D113 | Line endings | Unix, in `.gitattributes` | Hashes depend on exact bytes | None of note |
 
 ## Threat to validity: circularity
@@ -225,6 +236,8 @@ Each risk has an ID used in `docs/decisions.md`. "Remaining" is what stays true 
 | L47 | A formula can hold an uncited figure as a constant, as in `(f1 - 1200) / 1200` | An unsourced number could pass as value correct | At least one cited fact is required; formulas are kept in the run records | Not detected automatically |
 | L48 | The free-text `answer` is not scored | An agent can cite right figures and still name the wrong winner, and be "values correct" | Stated plainly in the findings; examples shown | Value accuracy means figures and arithmetic, not the conclusion |
 | L49 | Missing-line traps penalize honest answers on value accuracy | H2's value condition can fail, and H1's count can fall, for the wrong reason | The error text marks each case so they can be counted | Open until the owner decides |
+| L54 | H2 can be "supported" when the agents are identical | A lucky pass is reported as an effect | Simulated false pass rate published beside the rule; unflagged-rate check; paired interval always shown; margin amendment proposed | 3% to 23% at the current margin with 3 samples, about 30% with 1 sample |
+| L55 | The primary interval is too narrow for small groups | A reader trusts it too much | Wilson beside it; raw counts; zero width flagged; no interval on 4 held-out traps | Under-coverage remains at 7 controls |
 
 ## Related work
 
