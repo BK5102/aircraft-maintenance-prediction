@@ -116,6 +116,13 @@ These are narrower. Each row is one decision the code had to make. The owner has
 | D51 | Failed build | Drops `clean_quarterly` | If the table exists, it passed | The failing table cannot be inspected |
 | D52 | Reconciliation | Owner types figures without seeing ours | Typing finds more errors than ticking | Slower |
 | D53 | One snapshot | One snapshot per database | The SEC moves frames to later filings | Incremental loads cannot update cleaned data |
+| D54 | Table format | Closed vocabulary, one field per category | "Net" and "net" must not count as a difference | More to write |
+| D55 | Table text | Word list refuses pair or verdict language | A leaked verdict would hand over the answer | Misses paraphrase |
+| D56 | Held-out draw | Public beacon round announced first | A recorded seed can still be a chosen seed | One outside service, one hour of waiting |
+| D57 | What is hidden | The held-out contents, not the name | footnote can infer the name from the missing field | H3 stays confounded |
+| D58 | Table rule reading | Calendar differences count only when labels point to different quarters | A weak opponent would flatter footnote | The rule cannot judge size |
+| D59 | Always flag | Names all five categories | Shows the ceiling of flagging everything | 100% recall looks odd alone |
+| D60 | Rule first | Table rule committed before the table | It cannot be tuned to a table that does not exist | The table's author knows the rule |
 | D113 | Line endings | Unix, in `.gitattributes` | Hashes depend on exact bytes | None of note |
 
 ## Threat to validity: circularity
@@ -171,6 +178,14 @@ Each risk has an ID used in `docs/decisions.md`. "Remaining" is what stays true 
 | L29 | All code was tested on invented data only | Real filings may break the cleaning rules or the tag map | Checks stop the build loudly; synthetic fixtures copy the real file structure; a trimmed real fixture is added after the download | Open until the snapshot is loaded |
 | L30 | One-sided restatement inside a derived Q4 | The whole restatement lands in Q4 and the quarter is wrong | `derived_vintage` check stops the build, and all earlier values are stored | Two-sided restatements are assumed to match |
 | L31 | Incremental load leaves stale frames | Two facts claim one quarter after a second snapshot is loaded | Build stops with "duplicate quarter"; one snapshot per database | None while D3's single frozen snapshot holds |
+| L32 | The owner chooses how finely to split the vocabulary | Very fine words make the table rule flag every pair; very coarse ones make it miss real differences | Words written from filings before companies are compared; vocabulary frozen and hashed at Checkpoint 1a; always-flag reported beside the table rule | The choice still moves the table rule's score |
+| L33 | The owner could announce, dislike the result and announce again with a new draft | The draw would be chosen after all | The code refuses to overwrite; the announcement is pushed before the round, so a CI run on GitHub dates it (a git commit date alone can be set by its author); any second announcement needs a decision entry | A never-pushed first attempt would leave no trace |
+| L34 | The draw needs one outside service | The draw is delayed | Any drand relay serves the same round; nothing else depends on it | Small |
+| L35 | Footnote can infer the held-out category from the missing field | H3 can be pushed up or down | Name-rate check on other questions; H3 stays descriptive and is reported as counts | Confounded, not fixed |
+| L36 | The public repo shows the held-out category from Checkpoint 1a on, by absence and because the published seed lets anyone repeat the draw | A reader or a future model could learn the name before the run | Agents have no web or repo access; the contents stay sealed (D39) | Only the name is exposed. Rule 19 should say "contents" rather than imply the name is secret |
+| L37 | A kept field can describe the held-out one, for example by citing the same note | The held-out trap would be partly in the table | `shared_evidence()` lists fields that share a section or quote, or use each other's value words; run it before announcing, because the draft cannot change afterwards | Catches obvious overlap only |
+| L38 | The table rule reads the question's structured metric and periods, while the agents get only the wording | The rule gets a perfect parse for free, so the comparison slightly favours it | Stated with the result | Small, and it works against footnote |
+| L39 | The table's author knows how the rule compares values | The vocabulary could be shaped to make the rule look weak or strong | Vocabulary written from filings first; frozen before questions; rule reported whichever way it comes out (D33) | Depends on the author's discipline |
 
 ## Related work
 

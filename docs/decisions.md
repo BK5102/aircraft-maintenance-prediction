@@ -189,6 +189,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 
 **Amended by D34 and D35:** the table is frozen and hashed before any question exists, and one category's fields are moved to a sealed `holdout.yaml`.
 
+**Amended by D54 and D55:** the file format, the closed vocabulary and the company-level word list.
+
 ### D11. Confirm or drop each candidate trap from filing text
 
 **Decision.** Each of the five candidate traps is kept only if the filing text supports it, with the quote's location recorded. A trap the filing does not support is dropped, with the reason recorded here.
@@ -482,6 +484,8 @@ The table rule is written and committed after the table and **before** the quest
 
 **Amended by D33 and D35:** footnote against the table rule is a headline comparison, and the rule reads only `companies.yaml`, so it misses held-out traps by construction.
 
+**Amended by D58 to D60:** how the rule reads the table, and the rule is written before the table.
+
 ### D28. Uncertainty: raw counts, a question-level bootstrap and a Wilson cross-check
 
 **Decision.** Every rate is shown with its raw count ("4 of 15"). Intervals use a bootstrap over questions (10,000 resamples, fixed seed, clustered by question). The footnote-minus-baseline difference uses a paired bootstrap from Cleanroom. A Wilson interval on per-question majority outcomes is shown as a cross-check. No p-values and no significance claims.
@@ -603,6 +607,8 @@ Item 3 is descriptive, not a hypothesis. It is reported whichever way it comes o
 
 **Limits.** L1, L21.
 
+**Amended by D60:** the table rule is committed before the table.
+
 ### D35. A held-out trap category the table does not mention
 
 **Decision.**
@@ -631,6 +637,8 @@ Item 3 is descriptive, not a hypothesis. It is reported whichever way it comes o
 **Limits.** L23.
 
 **Amended by D39:** the held-out file lives at `comparability/sealed/holdout.yaml`, gitignored until the sealed run.
+
+**Amended by D56 and D57:** the seed comes from a public beacon round announced first; the held-out contents are hidden, the name is not.
 
 ### D36. A blind second labeler
 
@@ -998,6 +1006,131 @@ These entries were written while the code was written. Sources for each are in `
 **Limits.** Follows from the SEC's documented rule and our loader. Not yet seen on real files.
 
 **New risks.** L31.
+
+<!-- Comparability table, held-out draw and references -->
+
+### D54. The table's file format and what the loader refuses
+
+**Decision.** `companies.yaml` has three parts: a version, a vocabulary, and one block per company. Each of the five fields maps to exactly one trap category. A field has a `value`, `description`, `category`, `affects` and a `citation` (accession, section, quote of at most 300 characters). `value` must be a word defined in the vocabulary, a list of such words for the two list fields, or a quarter-end date for the fiscal year end. The loader refuses missing citations, unknown keys, repeated YAML keys, unused vocabulary words, unfinished text (TODO, TBD, UNVERIFIED), and any company whose set of fields differs from the others. `affects` may be empty only when the value is `none`.
+
+**Why.** The table rule compares values by equality, so "Net" against "net" would count as a difference between two companies. A closed vocabulary turns that typo into a load error. One field per category means holding out a category removes one whole field and nothing else. Repeated keys are refused because PyYAML keeps the last one silently, although the YAML spec says keys are unique.
+
+**Pros.** A typo cannot become a trap. Every word has a written meaning. The held-out split is mechanical.
+
+**Cons.** More to write: a vocabulary as well as 25 entries. The agent does not receive the vocabulary definitions, only the description, so the description must carry the meaning.
+
+**Alternatives.** Free-text values (equality would be meaningless). A fixed word list in code (it would decide what the filings say before anyone reads them). An LLM deciding whether two values mean the same (breaks the no-LLM control).
+
+**Limits.** L1, L15, L21. The loader checks an accession's shape, not that the filing exists. `unknown_accessions()` compares citations with `raw_facts`, and leaves filings outside company-facts to be checked by hand.
+
+**New risks.** L32.
+
+### D55. Company-level text is enforced by a word list
+
+**Decision.** The loader refuses text that names another of the five companies or a listed brand, or that uses a fixed set of words about pairs, questions or verdicts ("peers", "unlike", "comparable", "question", "trap", "misleading" and similar). "Comparable period", "quarter", "year" and "prior" are allowed because filings use them for the same company over time. Quotes are checked too.
+
+**Why.** D10 says entries describe one company only, and L15 rests on the owner's review alone. A simple check catches slips at no cost. It refuses too much on purpose: rewording a sentence is cheap, a leaked verdict is not.
+
+**Pros.** Transparent. Runs on every load.
+
+**Cons.** It misses paraphrase ("the largest lender"), misspellings, and brands it does not list. It can refuse an innocent sentence. Two tests record known misses.
+
+**Alternatives.** Review only (slips happen). An LLM check (not repeatable, and an LLM would then shape the LLM's input).
+
+**Limits.** L15. It supports the review at Checkpoint 1a and does not replace it.
+
+### D56. The held-out category is drawn with a public random number that does not exist yet
+
+**Decision.** The draw has four steps.
+1. Finish the draft in `comparability/sealed/draft.yaml`.
+2. Run `announce_draw`. It records the draft's SHA-256, the eligible categories, a written reason for each dropped or excluded one, and the number of a future round of the drand "quicknet" public beacon, at least one hour away. Commit and push this file.
+3. After that round is published, fetch it.
+4. Run `split_draft`. It checks that the draft has not changed, that the reply is for the announced round, and that the randomness is the SHA-256 of the signature. It then draws and writes both files once.
+
+The draw takes the category with the smallest SHA-256 of `footnote-holdout-v1|seed|category`. Seeds must be 64 hex characters, so a hand-picked number such as 42 is refused.
+
+**Why.** With three categories, anyone free to choose a seed finds one that gives the category they want in about three tries. Recording a seed proves the draw can be repeated, not that the seed was chosen fairly. A number published after the choices are fixed closes that gap. RFC 3797 sets out this method for drawing committee members.
+
+**Pros.** Nobody has to trust the owner about the seed. Anyone can repeat the draw with one hash. List order cannot matter. Removing a category that lost does not change the winner.
+
+**Cons.** Needs a pushed commit and a wait of at least an hour. Depends on an outside service for one request. The code does not verify the beacon's signature, only its hash.
+
+**Alternatives.**
+- A seed chosen and recorded by the owner: D35 as written, open to the charge above.
+- The hash of the table or of a commit as the seed: the owner can change a space until the result suits.
+- Python's `random.choice`: the docs say most of the module's algorithms may change between versions, and the result depends on list order.
+- The NIST beacon: also good, but its page still calls version 2.0 a beta release. A workable backup if the decision names it in advance.
+- Stock prices: RFC 3797 calls them "a poor source of unambiguous data".
+
+**Limits.** L23. If the beacon is down at the announced round, wait and fetch the same round later. Do not announce a new one.
+
+**New risks.** L33, L34.
+
+### D57. What "hidden" means for the held-out category, and what its absence gives away
+
+**Decision.** State plainly that the held-out **contents** are hidden and the held-out **name** is not. The loader, the tool output, the error messages and the split's return value never name the category. But both agents see five category names (D35), and footnote sees only four fields, so footnote can find the held-out one by subtraction. The missing field is left unannounced: no "this table is incomplete" note is added. A free check is added to the report: how often each agent names the held-out category on questions where it does not apply.
+
+**Why.** Absence is a real leak, and it reaches only footnote. It can bias H3 either way. The gap may prompt footnote to look harder at that category, which inflates H3. Or a complete-looking table may suggest there is nothing more to find, which deflates it. The check shows which: if footnote names the held-out category much more often than the baseline on other questions, its H3 catches are partly guessing.
+
+**Pros.** Honest. Costs nothing. Turns an unmeasurable worry into a count.
+
+**Cons.** H3 stays confounded. The count shows a bias but does not correct it.
+
+**Alternatives.**
+- A note in the tool output that the table is incomplete: realistic, but it is an extra instruction the baseline never gets (breaks D19).
+- An empty field that says "not covered": points straight at the category.
+- Removing the name from the list both agents see: then neither can score a catch (D22).
+- Removing a second, decoy category: halves the certainty, but H2 loses a category.
+
+**Limits.** L23. If D11 also drops a category, two names are missing and the inference is only partial.
+
+**New risks.** L35, L36, L37.
+
+### D58. How the table rule reads "differ" and "affects"
+
+**Decision.** The rule flags a category when the companies' values are not all equal and at least one company's entry says the category affects the question's metric. The fiscal calendar is handled only through the labels: it is flagged when a fiscal label in the question means different calendar quarters for the companies. Different year ends alone are not flagged.
+
+**Why.** Read literally, D27's first condition would flag Affirm against a December company on every metric, even when the question asks for the same calendar quarter. The second condition would then do no work, because labels can only point to different quarters when year ends differ. Handling the calendar by label keeps both conditions useful and makes the rule a stronger opponent. "At least one side" is needed because a company with `none` has nothing to affect.
+
+**Pros.** A fairer, harder benchmark. Short enough to read at a glance.
+
+**Cons.** The rule cannot judge size, so it flags differences under 10% that D12 calls immaterial. The question's period list does not say which label belongs to which company, so "Affirm FY2026Q4 against PayPal CY2026Q2" is flagged although both are the same quarter. A test records this.
+
+**Alternatives.** The literal reading (a weak opponent, which would flatter footnote). Requiring both sides to be affected (misses every "one company has the item, the other has none" case). Giving the rule a size threshold (sizes are in the answer key, which it must not read).
+
+**Limits.** L1, L2. Assumes a fiscal year is named after the calendar year in which it ends; UNVERIFIED for the five companies until the filings are read.
+
+**New risks.** L38.
+
+### D59. Always flag names every category, and references run once
+
+**Decision.** Always flag answers "not comparable" with all five categories. Never flag answers "comparable" with none. Each reference runs once per question at no cost, as sample 0.
+
+**Why.** The scorer needs every required category for a catch and does not penalise extra ones (D23). Naming all five is therefore the strongest form of "flag everything": it catches every trap and fails every control. That shows how much trap recall can be had with no analysis at all. Published agent benchmarks have been beaten by agents that do nothing, which is why these rows belong in the table.
+
+**Pros.** Gives trap recall its true ceiling and the false-alarm rate its worst case. Repeats add nothing to a fixed rule.
+
+**Cons.** Trap recall of 100% for always flag will look odd without the false-alarm column beside it.
+
+**Alternatives.** Always flag with no category (scores "wrong reason" on every trap and hides the weakness). A random flagger (adds noise and no information).
+
+**Limits.** L13. The same gap lets an agent name all five categories and score every flagged trap as caught. `category_report` in the scorer counts this.
+
+### D60. The table rule is written before the table (amends D27 and the order in D34)
+
+**Decision.** `references.py` is committed before the table is filled in, not between the table and the questions. From the first table entry on, any change to `table_rule` needs a decision entry. At Checkpoint 1a its file hash is recorded together with the table, as D34 asks.
+
+**Why.** The order D27 protects, rule before questions, still holds. Writing the rule first is stricter on the rule: it cannot be tuned to the table, because there is no table. It is weaker on the table: the author now knows exactly how values are compared, and can make the rule win or lose by choosing finer or coarser words. D27's order had that gap as well, since the same person planned both, but a written rule makes it easier to use. On balance this is stricter, because the remaining freedom sits in one visible place, the vocabulary, which is frozen and hashed before any question exists.
+
+**Pros.** The rule is a real prediction of how a mechanical reader would use the table. The table's format could be tested before 25 entries are written.
+
+**Cons.** The vocabulary must now carry the discipline. A flaw found in the rule after the table exists can be fixed only in public.
+
+**Alternatives.** Keep D27's order and discard this code until the table exists (the code is already written, so pretending otherwise would be false). Have someone else choose the vocabulary (nobody is available, D43).
+
+**Limits.** L1. The claim can be checked only if the rule is committed and pushed before the first table entry. It is committed in the same change as this entry, and no table entry exists.
+
+**New risks.** L39.
 
 <!-- Joining the parts -->
 
