@@ -1901,6 +1901,34 @@ The draw takes the category with the smallest SHA-256 of `footnote-holdout-v1|se
 
 <!-- Joining the parts -->
 
+### D111. One command per step, and a full rehearsal of the sealed run
+
+**Decision.** `cli.py` has one command per step and each refuses to run before the step it needs. `workflow.py` joins the parts. Two tests run the real commands end to end: `test_workflow.py` goes from invented filings to a scored dev report, and `test_rehearsal.py` goes from a draft table through the draw, labels, agreement, split, lock and sealed run to a findings document, in a throwaway git repository with a scripted API.
+
+**Why.** The sealed run can happen once. A mistake in the code that joins the parts would use up the test set, and unit tests of the parts cannot see it. Writing the rehearsal exposed one: the findings command ignored the project folder it was given.
+
+**Pros.** The one irreversible step has been practised. The tests double as a worked example.
+
+**Cons.** The scripted agents flag perfectly or never, by construction, so the rehearsal says nothing about real results.
+
+**Alternatives.** Unit tests only (miss the joins). Rehearse on the dev set with the real model (costs money, and is still worth doing on day 4).
+
+**Limits.** `cli.py`, `workflow.py` and `report.py` are outside the lock and are pinned by the recorded git commit.
+
+### D112. Sealed run records and recordings stay out of git until the run is published
+
+**Decision.** Records, cassettes and the spend log of the sealed run go to `eval/sealed/`, which is gitignored. The lock folder `eval/locks/` holds their hashes and is committed.
+
+**Why.** A cassette contains the full test question. D39 covers the question files but does not mention recordings, which would have leaked the same text.
+
+**Pros.** D39 holds for every file that quotes a test question.
+
+**Cons.** The recordings exist only on one computer until they are published.
+
+**Alternatives.** Commit them straight after the run (possible, but it should be a decision, not a side effect).
+
+**Limits.** L26.
+
 ### D113. Text files are stored with Unix line endings
 
 **Decision.** `.gitattributes` sets `eol=lf` for text files. The minimum DuckDB version is raised to 2.0.1.

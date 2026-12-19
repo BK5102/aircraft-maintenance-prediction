@@ -173,6 +173,8 @@ These are narrower. Each row is one decision the code had to make. The owner has
 | D108 | Label changes | Exact search over every one-step change | A greedy search can miss the smallest set | Worst case by design |
 | D109 | Against the table rule | Direction only, no pass or fail | A new threshold would be a fourth hypothesis | Says nothing about size |
 | D110 | Dev reports | Cannot be written into the docs | Dev numbers are never findings | None of note |
+| D111 | Commands | One per step, with a full rehearsal | The sealed run happens once | Scripted agents prove nothing about results |
+| D112 | Sealed recordings | Out of git until published | A recording quotes the test question | One copy until then |
 | D113 | Line endings | Unix, in `.gitattributes` | Hashes depend on exact bytes | None of note |
 
 ## Threat to validity: circularity
