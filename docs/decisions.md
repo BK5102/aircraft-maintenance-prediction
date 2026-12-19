@@ -97,6 +97,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 
 **Limits.** L9.
 
+**Amended by D53:** a database belongs to one snapshot, because the SEC moves frames when later filings repeat a quarter.
+
 ### D6. Picking discrete quarters: the frame field, a duration check, and derived Q4
 
 **Decision.** Keep facts with a quarterly calendar frame (`CY####Q#`). Cross-check that each kept fact covers about one quarter (80 to 100 days). Drop year-to-date and annual facts. Where Q4 has no discrete fact, derive it as the full year minus the nine-month year-to-date value, and mark it `derived`. Store the fiscal label and the calendar label side by side. Take the value the SEC assigned to the frame, and record its accession.
@@ -114,6 +116,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 
 **Limits.** L8, L9.
 
+**Amended by D47:** how the two sides of a derived fourth quarter are matched, and a check for one-sided restatements.
+
 ### D7. A per-company tag map of standard us-gaap tags
 
 **Decision.** Config holds, for each company and metric, an ordered list of standard us-gaap tags. Candidates include `Revenues`, `RevenueFromContractWithCustomerExcludingAssessedTax`, `OperatingIncomeLoss`, `NetIncomeLoss`, `OperatingExpenses` and `CostsAndExpenses`. Each company and metric uses one tag for all 8 quarters unless a documented change in the filings forces otherwise. No custom extension tags. Each mapping gets a line in this file once the data shows which tag each company uses.
@@ -127,6 +131,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 **Alternatives.** One tag for everyone (drops companies); custom extension tags (not comparable across companies, which is the problem); typing values in by hand from PDFs (not reproducible).
 
 **Limits.** L8.
+
+**Amended by D49:** the mixed-tag exception is not built, because no case is known yet.
 
 ### D8. Data checks that fail loudly, with cited allowlists
 
@@ -142,6 +148,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 
 **Limits.** L8.
 
+**Amended by D48 and D50:** two more checks; duplicates and reconciliation mismatches can never be excused.
+
 ### D9. Reconciliation against filings, confirmed by the owner
 
 **Decision.** About six values, at least one per company and one derived Q4, are proposed with accession number and statement line. The owner opens each filing and confirms. They become a test. The derived Q4 is also checked against the company's own Q4 figure in its earnings release.
@@ -155,6 +163,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 **Alternatives.** Reconciling every value (hundreds of manual checks); reconciling against a commercial database (paid, and its own definitions).
 
 **Limits.** L8.
+
+**Amended by D52:** the owner types each figure from the filing before seeing ours.
 
 ---
 
@@ -845,6 +855,8 @@ When triggered, the expert sees only the questions concerned, the filings and th
 
 **Limits.** L28.
 
+**Amended by D53 and D113:** one snapshot per database; Unix line endings.
+
 ---
 
 ## Part K. Build of days 2 to 5 (2026-12-18 and 2026-12-19)
@@ -868,6 +880,124 @@ These entries were written while the code was written. Sources for each are in `
 **Limits.** Every change after the real data arrives is logged in `CHANGELOG.md`, so a reader can see what the data changed.
 
 **New risks.** L29.
+
+<!-- Data layer -->
+
+### D46. How a quarter is found and labelled
+
+**Decision.** A reported quarter is a us-gaap, USD fact whose `frame` is `CY####Q#`. Its calendar label is the frame, and the build stops if the frame disagrees with the calendar quarter holding the middle day of the period. The fiscal label is computed from `period_end`, rounded to the nearest month end, and the company's fiscal year end month. A fiscal year is named for the calendar year it ends in. `fy` and `fp` are never read. The configured year end month must match the months in which 10-K annual periods end, or the build stops.
+
+**Why.** The SEC's `fy` and `fp` come from the filing's cover data, so a prior-year figure repeated in a later filing carries the later filing's year. Dates belong to the fact itself. The SEC also rounds period ends to the nearest month end in its own data sets, so a 52/53-week year that ends on 3 January still counts as December.
+
+**Pros.** One rule covers December, June and 52/53-week years. A wrong year end in the config cannot pass silently.
+
+**Cons.** The naming rule (year of the end date) is a convention. It suits a June year end, but some retailers name years differently.
+
+**Alternatives.** Use `fy` and `fp` (wrong for repeated prior-year figures). Use the frame alone for labels (gives no fiscal label). Look up fiscal years by hand (not testable).
+
+**Limits.** L8. The five companies' year ends are not checked yet, because the snapshot does not exist.
+
+### D47. The derived fourth quarter: matching, vintage and provenance
+
+**Decision.** Q4 is derived only when no framed Q4 exists. The full-year and nine-month facts must have the same tag and the same start date. The annual fact may cover 350 to 380 days and the nine-month fact 260 to 290. Facts are matched by dates, never by the annual fact's frame. Each side uses its last filed value. The derivation JSON holds both facts, their accessions, every earlier value, and a `mixed_vintage` flag. The row's own accession is the annual filing's. The flag is set when only one side was restated after the first annual report. Two different values filed on the same day stop the build.
+
+**Why.** The SEC itself says fourth quarter results can in most instances be derived from annual results, and that the usual reason they cannot is a retrospective change. So the arithmetic is sound, and the one known way it fails gets its own test.
+
+**Pros.** Works for a June year end, where the missing quarter is calendar Q2. A restatement cannot slide into Q4 unseen.
+
+**Cons.** When both sides were restated, the code assumes the two changes belong together. It cannot prove it.
+
+**Alternatives.** Use first-filed values for both sides (always consistent, but then Q4 disagrees with the restated quarters next to it). Full year minus the sum of three quarters (adds a rounding error and a third source; used as a check instead). Find the annual fact by frame (an off-calendar annual period may have none).
+
+**Limits.** L8, L9.
+
+**New risks.** L30.
+
+### D48. Two checks beyond the plan: year_sum and derived_vintage
+
+**Decision.** Besides the five checks in D8, the build stops when four quarters do not add up to the full year (`year_sum`) and when only one side of a derivation was restated (`derived_vintage`). The sum may differ by two rounding units. The rounding unit is read from the trailing zeros of the figures, up to one million.
+
+**Why.** D6 already names a restated nine-month value as its main weakness. `year_sum` tests the nine-month figure against three independently tagged quarters. Alone it misses the case where the quarters and the nine months were restated together but the full year was not, so `derived_vintage` covers that.
+
+**Pros.** Both use only data already in the snapshot. The tolerance follows from the filer's rounding, not from a guess.
+
+**Cons.** More ways to stop the build. Real restatements will need allowlist entries.
+
+**Alternatives.** Record the mismatch and continue (warnings get ignored, D8). A percentage tolerance (an arbitrary number).
+
+**Limits.** L8. Neither check can see an error that was tagged consistently everywhere.
+
+### D49. One tag for all 8 quarters, with no exception built in
+
+**Decision.** The window is 8 consecutive calendar quarters ending at the company's newest quarter in any configured tag. The first tag in the configured order that covers all 8 is used. If none does, the one covering most is used, and the build stops if another listed tag could fill the gaps. A line a company does not report must be configured as an empty list. It then fails `missing_metric` until a cited allowlist entry excuses it.
+
+**Why.** Two tags can mean different things, so a silent switch would look like a business change. An explicit empty list separates "does not exist" from "forgot to configure".
+
+**Pros.** A gap is always visible. The tag used is stored on every row.
+
+**Cons.** D7 allows a mixed tag when a documented change in the filings forces it. That exception is not built, because no case is known yet. It would need its own cited config entry.
+
+**Alternatives.** Fall back tag by tag for each quarter (common in scraping tools, and exactly the silent mix D7 forbids).
+
+**Limits.** L8. Different companies can have different newest quarters, so their windows may not line up.
+
+### D50. An allowlist entry must cite a filing, match a problem and be in use
+
+**Decision.** An entry needs check, company, metric, period, accession, section and reason, with no placeholder text. The accession must be one of that company's filings in `raw_facts`. An entry that excuses nothing is an error, and so is a repeated one. Duplicates and reconciliation mismatches can never be excused. A faulty entry excuses nothing.
+
+**Why.** An exception that outlives its problem would hide the next one. Type checkers offer the same rule for unused ignore comments.
+
+**Pros.** The allowlist always describes the current data exactly.
+
+**Cons.** A new snapshot can break the build only because an old entry is no longer needed. The code checks that the filing exists, not that the cited section supports the reason.
+
+**Alternatives.** Warn on unused entries (ignored). Let every check be excused, as D8's wording allows (a duplicate or a mismatch with the filing is our error, not a fact about the company).
+
+**Limits.** L8. This is stricter than D8, so D8 needs an "Amended by" line.
+
+### D51. A failed build removes clean_quarterly
+
+**Decision.** `build_and_check` builds and checks in one transaction. On any failure it rolls back and then drops the table.
+
+**Why.** Leaving the previous table in place would let a later step read values that do not match the current config. The table can always be rebuilt from `raw_facts`.
+
+**Pros.** If the table exists, it passed every check.
+
+**Cons.** The failing table cannot be inspected, so the error message must hold all the detail.
+
+**Alternatives.** Keep the old table (stale data). Keep the failed table (unchecked data).
+
+**Limits.** None beyond L8.
+
+### D52. The owner types reconciliation values from the filing
+
+**Decision.** The program picks one recent reported value per company, rotating the metric, and one derived Q4. It writes a template with the value left empty and `confirmed_by_owner: false`. Only a literal `true` confirms. Reported values must match exactly. A derived Q4 may differ by one rounding unit, and its `value` is the company's own figure from its earnings release, named in a separate `earnings_release` field. Every company and one derived quarter must be confirmed.
+
+**Why.** Typing a figure from the source and comparing by program finds more errors than looking at two figures and agreeing. Letting the program choose stops anyone picking easy values.
+
+**Pros.** An unfilled file can never pass. The check still bites if the data changes later.
+
+**Cons.** Slower for the owner. The `reconcile` command hides our values, so a mismatch shows only after the figure is typed.
+
+**Alternatives.** Prefill our value and ask for a tick (visual checking, the weaker method). Reconcile every value (D9).
+
+**Limits.** L8. It is six values, not an audit.
+
+### D53. Use one snapshot per database, because frames move
+
+**Decision.** Treat a database as belonging to one snapshot. Do not load a second snapshot into the same file.
+
+**Why.** The SEC gives a frame to the last filed fact. When a later filing repeats a prior-year quarter, the frame moves to the new filing's fact. D5 skips accessions already stored, so the old row would keep its old frame, and the new row would carry the same frame. The build would then stop with "duplicate quarter".
+
+**Pros.** Frames in the database always match the SEC's own file.
+
+**Cons.** D5's incremental load cannot be used to update the cleaned data.
+
+**Alternatives.** Refresh the frames of stored rows on load (breaks "raw rows are untouched"). Ignore frames on older rows (re-implements the SEC's rule).
+
+**Limits.** Follows from the SEC's documented rule and our loader. Not yet seen on real files.
+
+**New risks.** L31.
 
 <!-- Joining the parts -->
 

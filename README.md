@@ -108,6 +108,14 @@ These are narrower. Each row is one decision the code had to make. The owner has
 | # | Step | Chosen | Main reason | Main cost |
 |---|---|---|---|---|
 | D45 | Building ahead | Days 4 and 5 code before Checkpoints 1a and 1b, on invented data | Rules fixed while nobody knows which way they cut | Nothing has met a real filing |
+| D46 | Quarter labels | From the frame and the dates, never `fy` and `fp` | A repeated prior-year figure carries the later filing's year | Fiscal year naming is a convention |
+| D47 | Derived Q4 | Match on tag and start date; last filed values; flag one-sided restatements | The SEC names restatement as the way this fails | Two-sided restatements are assumed to match |
+| D48 | Extra checks | Quarters must add up to the year; both sides of a derivation same vintage | Tests the weak point of D6 with data already held | More ways to stop the build |
+| D49 | One tag | One tag for all 8 quarters, no exception built | A silent switch looks like a business change | A real case would need new code |
+| D50 | Allowlist | Must cite a filing, match a problem and be in use | An outlived exception hides the next problem | A new snapshot can break the build |
+| D51 | Failed build | Drops `clean_quarterly` | If the table exists, it passed | The failing table cannot be inspected |
+| D52 | Reconciliation | Owner types figures without seeing ours | Typing finds more errors than ticking | Slower |
+| D53 | One snapshot | One snapshot per database | The SEC moves frames to later filings | Incremental loads cannot update cleaned data |
 | D113 | Line endings | Unix, in `.gitattributes` | Hashes depend on exact bytes | None of note |
 
 ## Threat to validity: circularity
@@ -161,6 +169,8 @@ Each risk has an ID used in `docs/decisions.md`. "Remaining" is what stays true 
 | L27 | Fragility counts assume the worst case, and tier cut-offs are conventions | A count can understate robustness; the tier A and B view may be small | Both pre-set before sealing; reported next to, not instead of, the headline | Descriptive aids only |
 | L28 | Test fixtures are synthetic copies of the company-facts format | Tests could pass while real files differ | Fixture structure copied from the SEC format; a trimmed real fixture added after the snapshot; the real load is checked by data checks on day 2 | Small until then |
 | L29 | All code was tested on invented data only | Real filings may break the cleaning rules or the tag map | Checks stop the build loudly; synthetic fixtures copy the real file structure; a trimmed real fixture is added after the download | Open until the snapshot is loaded |
+| L30 | One-sided restatement inside a derived Q4 | The whole restatement lands in Q4 and the quarter is wrong | `derived_vintage` check stops the build, and all earlier values are stored | Two-sided restatements are assumed to match |
+| L31 | Incremental load leaves stale frames | Two facts claim one quarter after a second snapshot is loaded | Build stops with "duplicate quarter"; one snapshot per database | None while D3's single frozen snapshot holds |
 
 ## Related work
 
