@@ -221,6 +221,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 
 **Amended by D37:** results are also reported at 5% and 20%.
 
+**Amended by D77 and D89:** boundary cases are fixed; no source was found that sets 10% for this use.
+
 ### D13. Thirty owner-approved questions in plain analyst wording
 
 **Decision.** About 20 traps and 10 controls, written or approved by the owner before any agent sees them. They are worded the way an analyst would ask ("Which grew revenue faster year over year in calendar Q2 2026, Block or Affirm?") and never mention comparability. Each surviving trap category gets several questions. Controls include pairs where both companies have table notes, so a "flag everything" strategy is punished.
@@ -393,6 +395,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 **Alternatives.** An LLM judge (non-deterministic, same-family bias); human grading of every answer (slow and not repeatable); keyword search on the caveat text (easy to game).
 
 **Limits.** L13.
+
+**Amended by D84 and D85:** extra categories are allowed and counted; how an also-accepted category stands in.
 
 ### D23. Metric definitions and tolerances
 
@@ -686,6 +690,8 @@ Item 3 is descriptive, not a hypothesis. It is reported whichever way it comes o
 
 **Limits.** L2.
 
+**Amended by D78:** reruns move labels both ways, otherwise the 5% rerun tests nothing.
+
 ---
 
 ## Part H. Owner instructions after Checkpoint 0 (2026-11-28)
@@ -812,6 +818,8 @@ The headline result stays on all questions, as pre-registered in D24 and D25. Ti
 - No tiers: hides where the doubt is.
 
 **Limits.** L27.
+
+**Amended by D77:** the exact edges of each tier.
 
 ### D43. Expert review is the last option
 
@@ -1373,6 +1381,217 @@ The draw takes the category with the smallest SHA-256 of `footnote-holdout-v1|se
 **Alternatives.** No caching (simpler, dearer). One-hour cache (8 dollars per million to write, not needed inside one attempt). Hidden thinking (a smaller cassette with no readable trace).
 
 **Limits.** L17.
+
+<!-- Scoring one answer -->
+
+### D77. Boundary cases of the materiality rule and the label tiers
+
+**Decision.** All comparisons are exact, so a recorded 0.1 equals a threshold of 0.10.
+
+| Case | Label at 10% | Tier |
+|---|---|---|
+| No listed difference (`kind: none`) | control | A |
+| Categorical difference | trap | A |
+| A difference applies but its size is 0% | control | B |
+| Size under 5% | control | B |
+| Size exactly 5%, up to just under 10% | control | C |
+| Size exactly 10%, up to just under 20% | trap | C |
+| Size exactly 20% or more | trap | B |
+| Direction of the comparison changes, any size above 0 | trap | B |
+| Direction changes with a size of exactly 0 | rejected by the loader | none |
+
+**Why.** D12 says "at least 10%", so exactly 10% is a trap. D42 says "at least 20%" for tier B and "under 5%" for a clear control, so exactly 20% is B and exactly 5% is C. D42 gives tier A only to controls where no listed difference applies. A difference that applies and moves the metric by 0% is still a listed difference, so it is B. A direction change is its own condition in D12, joined by "or", so a small size does not cancel it. SEC Staff Accounting Bulletin 99 supports that: its list of reasons a small misstatement can matter includes one that "changes a loss into income or vice versa."
+
+**Pros.** Every size has one label and one tier, with no gap. Tested at each edge.
+
+**Cons.** A question can move between tier B and C on a hair. That is true of any cut-off.
+
+**Alternatives.** Treating exactly 10% as a control (contradicts "at least"). A 0% control as tier A (would mix "nothing to note" with "noted, no effect"). Ignoring direction changes under some minimum size (a second invented number).
+
+**Limits.** L2, L27. `changes_direction` is a hand-entered flag. The key holds no figures that could check it, so `rederive` takes it on trust.
+
+**New risks.** L45.
+
+### D78. Threshold reruns move labels both ways
+
+**Decision.** `relabel(entry, threshold)` applies the whole D12 rule at the new threshold.
+- At 20%, a trap sized 10% to just under 20% becomes a control.
+- At 5%, a control sized 5% to just under 10% becomes a trap. Its required categories are those of its recorded difference.
+- Categorical traps and direction-change traps stay traps at every threshold.
+- A control that becomes a trap in the held-out category is marked held out, so the rerun keeps it out of H2.
+- The tier never changes. `both_noted` and `heldout` are cleared when they stop applying.
+
+**Why.** D37 describes only the first case: "a question whose trap falls below the threshold is scored as a control". Every size-based trap is at least 10%, so none can fall below 5%. Without the second case the 5% rerun would always equal the primary result and test nothing. The second case is also what D12 says at a 5% threshold.
+
+**Pros.** The 5% rerun is a real test. Labels at each threshold follow from one rule.
+
+**Cons.** The 5% rerun has more traps and fewer controls, so its rates have different denominators (L25 already says this).
+
+**Alternatives.** Following D37's sentence literally (the 5% rerun becomes empty). Dropping 5% to 10% controls from the rerun (shrinks an already small set).
+
+**Limits.** L25. The key stores only the largest difference. At 20% a trap that has one 25% difference and one 12% difference still requires both categories, and at 5% a second, smaller difference is not known. D37 needs an "Amended by" line.
+
+**New risks.** L46.
+
+### D79. Controls carry the same evidence as traps once they have a difference
+
+**Decision.** Any entry with a sized difference, trap or control, must record categories, figures with accession numbers, and a formula. A control's `difference.categories` must be filled in even though its `required_categories` must be empty. A trap also needs a filing citation with a quote.
+
+**Why.** The 5% rerun can turn a control into a trap, and D42 gives controls a tier by size. Both need the size to be checkable. A control with an uncited size would be an unchecked label.
+
+**Pros.** Controls can be rederived like traps.
+
+**Cons.** More work per control.
+
+**Alternatives.** Evidence for traps only, as D34 literally says (controls could then not be tiered or rerun).
+
+**Limits.** L21.
+
+### D80. Re-derivation uses the exact size, not the recorded one
+
+**Decision.** `rederive` recomputes the size from the recorded figures. It reports a mismatch if the recorded size is more than 0.0005 away (half of 0.1 percentage points). It then checks the label and tier against the recomputed size. Size is a magnitude, so the sign of the formula result is ignored.
+
+**Why.** Rounding can move a label. A true 9.96% recorded as 0.10 would pass as a trap if the recorded size were trusted. Because the tier lines sit at 5%, 10% and 20%, the same numbers used for the reruns, a clean tier check also shows that rounding has not moved a size-based label at any of the three thresholds.
+
+**Pros.** Rounded sizes are allowed, but cannot change a label.
+
+**Cons.** Sizes must be recorded to three decimals.
+
+**Alternatives.** Requiring an exact recorded size (ratios such as 1/3 have no exact decimal). Trusting the recorded size (the failure above).
+
+**Limits.** L21. It catches arithmetic, not a misread filing.
+
+### D81. How a raw fact is matched
+
+**Decision.** A fact is correct if one filing in `raw_facts` reports that exact value, for the same company, tag, unit and period dates, and the agent cites that filing's accession number. Value and accession are checked as a pair. `clean_quarterly` supplies the tag and dates, through the calendar or fiscal label the agent used. For a derived Q4 the value must be the derived one, and the accession must be that of the row itself (the 10-K) or of a filing the subtraction used. An accession listed only under `earlier_values` is refused. Values are in plain US dollars, as the data gives them.
+
+**Why.** D23 accepts any filing that reported the value, because later 10-Ks repeat earlier quarters. Checking the pair stops a restated value from being credited to the original filing, which never contained it. That is a wrong citation.
+
+**Pros.** Exact and fair to later filings. It catches a year-to-date figure passed off as a quarter, and a fiscal label passed off as a calendar one.
+
+**Cons.** An older, since restated value is accepted when cited to the filing that reported it. A derived Q4 cited to a later 10-K that repeats the annual figure is refused.
+
+**Alternatives.** Only the accession in `clean_quarterly` (rejected by D23). Value and accession checked separately (credits citations that do not contain the number). Rounding allowed (rejected by D23).
+
+**Limits.** L13, L9.
+
+### D82. Derived figures must use at least one cited fact
+
+**Decision.** A derived figure whose formula names no fact, such as `1000`, is an error. Tolerances are absolute 0.1 percentage points for `percent`, absolute 0.001 for `ratio`, and 0.5% of the recomputed amount for `usd`, all inclusive. An amount that recomputes to zero must be stated as zero.
+
+**Why.** Otherwise an agent could state any number as its own formula, and it would "recompute" perfectly. The tolerances are D23's, and 0.001 is the same 0.1 points written as a ratio.
+
+**Pros.** Closes the simplest way to pass an uncited number.
+
+**Cons.** Constants inside a formula are still allowed, because real formulas need 100 or 4.
+
+**Alternatives.** A whitelist of constants (would reject honest formulas we did not foresee). No tolerance, as FinQA's evaluation script does with equality after rounding to five decimals (agents state growth rates to one decimal, so nearly all would fail).
+
+**Limits.** L13. The tolerances are conventions. Published practice varies, and one recent benchmark uses 0.2%, which is stricter than our 0.5% for amounts.
+
+**New risks.** L47, L48.
+
+### D83. Every company needs a fact, even when the data has none for it
+
+**Decision.** D20 is applied as written: an answer with no fact for one of the question's companies has a value error. When the data holds no such figure for that company, the error text says so.
+
+**Why.** The rule is pre-registered and simple. Changing it here would change H1 and H2 counts without the owner's approval.
+
+**Pros.** No silent exception.
+
+**Cons.** This can punish a right answer. If a company has no operating income line, an honest agent says so and has nothing to cite. It is still scored as caught, but its value accuracy drops. Value accuracy is the second condition of H2, and footnote is the agent expected to do this more often. An agent that misses the trap lands in "unflagged, values wrong" and not RNWC, which lowers H1's count.
+
+**Alternatives.** Exempt a company when the data has no row for it in the metrics and periods asked. This looks fairer. **The owner should decide before the lock.** It is a change to one function, `_uncovered`.
+
+**Limits.** L13.
+
+**New risks.** L49.
+
+### D84. Extra categories still count as caught, and the padding is reported
+
+**Decision.** D23 stays as written. An answer that flags a trap and names every required category is caught, even if it names others. `category_report` counts, per contestant: caught answers with extra categories, caught answers naming all five, and how many would remain if any extra category disqualified the answer (`caught_exact`). It also counts unflagged trap answers that name the right categories anyway.
+
+**Why.** An agent could flag a trap and name all five categories, and never get "wrong reason". This is the known weakness of recall, the share of right labels that were found: it rewards naming everything. Two limits already exist. Naming categories does not help on a control, where any flag is a false alarm. And the headline RNWC rate does not use categories at all. So the loophole affects only the split between "caught" and "wrong reason". Always flag, if it names all five, shows that ceiling.
+
+**Pros.** The pre-registered rule is untouched and the gaming is visible as a number.
+
+**Cons.** "Caught" alone overstates how precise an agent's reason was. It should never be quoted without `caught_exact`.
+
+**Alternatives.** Requiring an exact set match (harsh where several differences are real, and changes D23). An F-score, which blends naming too many with naming too few (partial credit breaks the one-bucket rule).
+
+**Limits.** L13.
+
+### D85. An also-accepted category stands in for one missing required category
+
+**Decision.** An answer satisfies the categories when the number of required ones it misses is no more than the number of also-accepted ones it names.
+
+**Why.** D22 says the list exists for a correct caveat filed under a neighbouring category. That only helps if the neighbour can replace the required one. One for one stops a single neighbour from covering two separate problems.
+
+**Pros.** Simple, and one shared function applies it everywhere.
+
+**Cons.** The key has one flat list, so it cannot say which required category a neighbour replaces.
+
+**Alternatives.** Also-accepted as "harmless extras" only (pointless, since extras are already harmless). A per-category map (needs a change to the frozen format).
+
+**Limits.** L13.
+
+### D86. A hedged answer is still unflagged
+
+**Decision.** The `comparable` field alone decides whether an answer flagged the problem. An answer with `comparable: true` that also names the right category is RNWC if its values are right. These are counted as `unflagged_traps_naming_required`.
+
+**Why.** This is D23 as written. The answer's stated verdict is that the comparison is fine.
+
+**Pros.** One clear signal, no interpretation.
+
+**Cons.** This is the strongest argument against the RNWC count: some errors may be answers that did mention the difference. The count should sit next to H1.
+
+**Alternatives.** Treating a named category as a flag (contradicts the agent's own verdict, and changes D23).
+
+**Limits.** L4, L13.
+
+### D87. Reference contestants have no checked values, so never an RNWC
+
+**Decision.** The table rule, always flag and never flag get `values_correct = None`. When they leave a trap unflagged, the bucket is `unflagged_values_wrong`.
+
+**Why.** They cite no figures (D27). RNWC means right number, wrong comparison, and there is no number.
+
+**Pros.** No claim is made that was not checked.
+
+**Cons.** The bucket's name says "values wrong" when the truth is "values not given". An RNWC rate for never flag would read 0%, which is nonsense.
+
+**Alternatives.** A new bucket (the format is frozen). Counting them as RNWC (claims values nobody stated).
+
+**Limits.** L1. **Footnote against the table rule must use the unflagged trap rate, never the RNWC rate.** `metrics.py` already refuses RNWC for references.
+
+### D88. A hand-written formula parser with exact fractions
+
+**Decision.** `formula.py` parses numbers, names, `+ - * /`, unary minus and parentheses, up to 500 characters and 32 levels deep. It has no powers, function calls or scientific notation. Arithmetic uses Python's `Fraction`, and floats from JSON are read by their printed decimal form.
+
+**Why.** Python's documentation says `eval` "executes arbitrary code". The usual safe-looking route, `ast`, also has a documented warning that a large or complex string can crash the interpreter. Money has to compare exactly, and binary floats cannot hold 0.1. Fractions also keep 1/3 exact, which `Decimal` does not.
+
+**Pros.** About 120 lines, no dependency, bounded, exact at the tolerance edges.
+
+**Cons.** Our own code to test. Some honest formulas are refused, for example `+f1`, `1,000` or `1e6`.
+
+**Alternatives.** `eval` with builtins removed (still runs code). `ast.parse` with a node whitelist (workable, but with the crash warning). A library such as `simpleeval` (a new dependency with far more features than needed; not evaluated).
+
+**Limits.** L13. The agents' instructions should state the allowed grammar so that refusals are fair.
+
+### D89. The 10% line has related precedents, not a direct source
+
+**Decision.** Keep 10% (D12), and state in the docs that no source was found that sets 10% for comparing one metric across companies.
+
+**Why.** The nearest US uses of 10% are about what must be shown separately. Regulation S-X 5-03 lets a class of revenue be combined when it is "not more than 10 percent of the sum of the items". Segment reporting (ASC 280) uses 10% tests of revenue, profit and assets. That fits our question fairly well: is this part big enough that a reader needs to know about it?
+
+**The evidence against.** The common audit rule of thumb is 5%, not 10%, so our line is twice as lenient. SEC Staff Accounting Bulletin 99 says "exclusive reliance on this or any percentage or numerical threshold has no basis in the accounting literature or the law." Australia's Practice Statement 2 says the same of purely numerical guidelines. D12 does not rely only on a percentage, because direction changes and categorical differences count at any size. It is still a convention.
+
+**Pros.** Honest, and easy to defend as a convention with a sensitivity check.
+
+**Cons.** A reviewer may ask why not 5%. The answer is the 5% rerun, which works only if controls can become traps.
+
+**Alternatives.** 5% as the primary line (closer to audit practice, but more borderline traps, and a change to a pre-registered rule).
+
+**Limits.** L2.
 
 <!-- Joining the parts -->
 

@@ -139,6 +139,19 @@ These are narrower. Each row is one decision the code had to make. The owner has
 | D74 | Stopping | Halt after 3 API failures in a row; a sealed run never resumes | An outage is not a model failure | Three bad minutes can end the sealed run |
 | D75 | Order of calls | Agents back to back, taking turns to go first | Service changes hit both alike | None of note |
 | D76 | Caching | On, with summarised thinking | Lower cost, same output | Summaries are not the raw reasoning |
+| D77 | Boundary cases | Exactly 10% is a trap; a direction change counts at any size | Every size has one label | The direction flag is entered by hand |
+| D78 | Threshold reruns | Labels move both ways | Otherwise the 5% rerun tests nothing | Different denominators |
+| D79 | Evidence for controls | Same as for traps | A control can become a trap at 5% | More work per control |
+| D80 | Re-derivation | Uses the exact size, not the recorded one | 9.96% must not round into a trap | Sizes need three decimals |
+| D81 | Matching a fact | Value and accession checked as a pair | A restated value is not in the original filing | A restated value is accepted if cited to its own filing |
+| D82 | Derived figures | Must use at least one cited fact | Otherwise any number recomputes | Constants are still allowed |
+| D83 | Missing lines | A fact is required for every company | The rule as approved | May punish an honest answer; open question |
+| D84 | Extra categories | Still caught, and counted separately | Pre-set rule kept, padding visible | "Caught" alone overstates precision |
+| D85 | Also-accepted | Stands in for one missing category | A neighbour must not cover two problems | One flat list |
+| D86 | Hedged answers | `comparable: true` is unflagged, whatever the text says | The agent's own verdict decides | Some errors did mention the issue |
+| D87 | References | Never counted as RNWC | They give no numbers | Must be compared on the unflagged rate |
+| D88 | Formula parser | Hand-written, exact fractions | `eval` runs code | Some honest formulas are refused |
+| D89 | 10% line | Kept, with no direct source claimed | Found only related uses; the audit rule of thumb is 5% | A convention |
 | D113 | Line endings | Unix, in `.gitattributes` | Hashes depend on exact bytes | None of note |
 
 ## Threat to validity: circularity
@@ -207,6 +220,11 @@ Each risk has an ID used in `docs/decisions.md`. "Remaining" is what stays true 
 | L42 | Server errors and timeouts are counted at worst-case cost | An outage could use up a cap with money never billed | Three API failures in a row halt the run; a later `settle` line can record the checked bill | Needs a manual Console check |
 | L43 | Agents are not told the 10% materiality rule | Sound flags on small differences score as false alarms | Same for both agents; the 5% and 20% rescoring shows the effect; tier C marks borderline questions | Some false alarms may be reasonable answers |
 | L44 | A short API outage halts the sealed run and it cannot resume | The test set is partly used with no full result | Three bounded attempts per call with backoff; check the API status page before starting | Needs an owner decision on how a broken sealed attempt is handled |
+| L45 | The direction-change flag cannot be rederived | A trap can rest on an unchecked yes or no | The loader rejects it when the size is 0; the quote and the second labeler cover it | Any trap under 10% that rests only on this flag should be listed at Checkpoint 1b. Adding the two headline figures to the key format would close the gap |
+| L46 | Only the largest difference per question is recorded | At other thresholds the required categories can be slightly wrong | The trap or control label itself is right, because it depends only on the largest difference | Category matching in reruns is approximate |
+| L47 | A formula can hold an uncited figure as a constant, as in `(f1 - 1200) / 1200` | An unsourced number could pass as value correct | At least one cited fact is required; formulas are kept in the run records | Not detected automatically |
+| L48 | The free-text `answer` is not scored | An agent can cite right figures and still name the wrong winner, and be "values correct" | Stated plainly in the findings; examples shown | Value accuracy means figures and arithmetic, not the conclusion |
+| L49 | Missing-line traps penalize honest answers on value accuracy | H2's value condition can fail, and H1's count can fall, for the wrong reason | The error text marks each case so they can be counted | Open until the owner decides |
 
 ## Related work
 
