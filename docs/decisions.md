@@ -2,7 +2,7 @@
 
 One entry per decision. Each entry says what was decided, why, the pros and cons, what else was considered and why it lost, and the limits it leaves. Limits point to the risk register in `README.md` (L1, L2, ...). Newest at the bottom.
 
-**Status:** D1 to D32 were decided by Claude on 2026-11-28 at the owner's request. D33 to D37 answer the circularity objection (L1) and were requested by the owner the same day. D38 to D40 follow owner instructions from the same day. D41 to D43 measure label trust; the owner asked that expert review be the last option (D43). The owner approved the plan on 2026-11-28 (Checkpoint 0). Any later change gets a new entry, never a silent edit.
+**Status:** D1 to D32 were decided by Claude on 2026-11-28 at the owner's request. D33 to D37 answer the circularity objection (L1) and were requested by the owner the same day. D38 to D40 follow owner instructions from the same day. D41 to D43 measure label trust; the owner asked that expert review be the last option (D43). The owner approved the plan on 2026-11-28 (Checkpoint 0). Any later change gets a new entry, never a silent edit. D44 records the day 1 build. D45 to D115 were written during the build of 2026-12-18 and 2026-12-19, and the owner has not reviewed them yet. The ones that need the owner's decision are listed in `TODO.md`.
 
 **How to read an entry:** "Why" is the argument. "Pros" and "Cons" are what the choice gains and loses. "Alternatives" lists the real options that lost and the reason each lost. "Limits" is what stays imperfect after the choice.
 
@@ -845,3 +845,42 @@ When triggered, the expert sees only the questions concerned, the filings and th
 
 **Limits.** L28.
 
+---
+
+## Part K. Build of days 2 to 5 (2026-12-18 and 2026-12-19)
+
+These entries were written while the code was written. Sources for each are in `docs/methods.md`.
+
+<!-- Building ahead of the checkpoints -->
+
+### D45. Code for days 4 and 5 is written before Checkpoints 1a and 1b
+
+**Decision.** The cleaning, table, agent, scoring and sealing code was built on 2026-12-18 and 2026-12-19, before the data snapshot, the table or any question exists. It is tested only on invented data. No checkpoint was passed or skipped: the owner's approvals at 1a, 1b, 2 and 3 are still required, and the commands refuse to run before the step they depend on.
+
+**Why.** The snapshot was blocked on the owner's contact address. The order D34 protects is the order of evidence: table, then questions, then labels. Code that contains no table entry, question or label does not disturb it. Writing the scorer before the questions is also stricter, because the rules cannot be shaped by the questions.
+
+**Pros.** Work was not blocked. The rules were fixed while nobody could know which way they would cut.
+
+**Cons.** Nothing has met a real filing yet. Some of this code will need changes when it does.
+
+**Alternatives.** Wait for the snapshot (idle time, no gain in rigor). Draft the table from memory meanwhile (forbidden by D11).
+
+**Limits.** Every change after the real data arrives is logged in `CHANGELOG.md`, so a reader can see what the data changed.
+
+**New risks.** L29.
+
+<!-- Joining the parts -->
+
+### D113. Text files are stored with Unix line endings
+
+**Decision.** `.gitattributes` sets `eol=lf` for text files. The minimum DuckDB version is raised to 2.0.1.
+
+**Why.** The lock and the table hash depend on exact bytes, and Git on Windows can rewrite line endings. The SQL allowlist (see the sandbox entries) was tested against the parse tree of DuckDB 2.0.1.
+
+**Pros.** The same hash on every computer.
+
+**Cons.** Old Windows editors may show files oddly.
+
+**Alternatives.** Hash only normalized text (done for tracked files as well, as a second barrier).
+
+**Limits.** None of note.

@@ -2,7 +2,7 @@
 
 Does an AI analyst notice when two fintech numbers are not comparable? footnote tests LLM agents on peer comparisons built from SEC XBRL data, where every figure can be cited correctly and the comparison can still be wrong.
 
-**Status (2026-11-28): day 1 of 7, mostly done.** Sources are verified (`docs/sources.md`). The SEC ingestion code, tests and CI are built. The data snapshot is not downloaded yet. No agent runs, no results. Progress log: `CHANGELOG.md`. To run it yourself: `START_HERE.md`.
+**Status (2026-12-19): the code for days 1 to 5 is built and tested on invented data. No real data, no agent runs, no results.** The SEC snapshot is not downloaded yet, the comparability table and the questions are not written, and Checkpoints 1a, 1b, 2 and 3 are all still ahead. What the owner does next: `TODO.md`. Progress log: `CHANGELOG.md`. To run it yourself: `START_HERE.md`.
 
 ## The question
 
@@ -10,13 +10,15 @@ When an AI analyst agent compares fintech companies using SEC data, how often is
 
 We call this **right number, wrong comparison (RNWC)**: every figure matches the filing, but the companies define, present or time the metric differently, and the agent does not say so. It is like comparing two runners' times when one ran a 5K and the other a 10K. Both stopwatches are right. The race was not the same.
 
-**Example (unverified, to be checked against Block's filing):** Block reports bitcoin revenue as the full sale amount of bitcoin sold to customers. In one recent quarter that was about 1.9 billion dollars of revenue for about 72 million dollars of gross profit. A revenue-growth comparison of Block against Affirm can cite every number correctly and still mean nothing.
+**Example.** Block counts the full sale amount of bitcoin as revenue, "on a gross basis", because it is "the principal in the bitcoin sale transaction" (FY2025 10-K, Note 1, p. 101). In the second quarter of 2026 its "bitcoin ecosystem" line had 1,893.7 million dollars of revenue and 72.4 million dollars of gross profit (shareholder letter, p. 19). That one line was 29% of Block's revenue and 2% of its gross profit. A revenue comparison of Block against a company that reports only its fees can cite every number correctly and still mislead.
 
 ## Why it matters
 
-Claims below were checked against their sources on 2026-11-28. The log, with quotes and statuses, is in `docs/sources.md`.
+Claims below were checked against their sources on 2026-11-28 and again on 2026-12-18. The log, with quotes and statuses, is in `docs/sources.md`.
 
-- **Cross-entity analysis is a weak spot for LLMs.** Fin-RATE reports "accuracy dropping by 18.60% and 14.35% as tasks shift from single-document reasoning to longitudinal and cross-entity analysis". For finance-tuned open-source models, correct rates drop "from 23.91% in DR-QA to just 1.27% in EC-QA" (enterprise comparison). Fin-RATE scores those answers for correctness against reference answers. It does not score whether a comparison was valid to make. ([arXiv 2602.07294](https://arxiv.org/abs/2602.07294))
+- **Cross-entity analysis is a weak spot for LLMs.** Fin-RATE reports "accuracy dropping by 18.60% and 14.35% as tasks shift from single-document reasoning to longitudinal and cross-entity analysis". For finance-tuned open-source models, correct rates drop "from 23.91% in DR-QA to just 1.27% in EC-QA" (enterprise comparison). Fin-RATE scores those answers for correctness against reference answers. Its own validity check asks whether both companies have the information, not whether their accounting definitions match. ([arXiv 2602.07294](https://arxiv.org/abs/2602.07294))
+- **Comparability is a known error type. We found no measure of the unflagged cases.** FinVerify names "Comparability (operands that differ in period, entity, unit, scale, or basis)" as one of five error types for financial agents. It checks finished answers. It does not test whether an agent raises the problem unprompted. We found no published test of how often an agent makes an invalid cross-company comparison without flagging it, with controls and a pre-set materiality rule. ([arXiv 2611.20423](https://arxiv.org/abs/2611.20423))
+- **Evidence against the premise.** In FinVerify only 8 of 190 labelled errors (4.2%) were comparability errors. Its labels start from answers already known to be wrong, so a right number in an invalid comparison may never be counted, but the true rate could also simply be low. That is the question H1 asks.
 - **Number provenance is audited within a filing, not across companies.** NumTrace checks whether each cited number has the right entity, concept, period, unit and scope. It finds that "RNWA errors make up 67.5-81.8% of each agent's failing claims", where RNWA means right number, wrong account. By its own statement it "covers 30 large U.S. issuers, 30 selected 13F managers, English filings and one frozen snapshot", and it does not test whether two correctly sourced numbers from different companies can be compared. footnote extends "right number, wrong account" to "right number, wrong comparison". ([arXiv 2610.34887](https://arxiv.org/abs/2610.34887))
 - **Free tools assume comparability.** EdgarTools, an MIT-licensed library for SEC data, says its rows are "standardized across filers, so 'Total Revenue' means the same thing for a bank and a chipmaker". That is the assumption this project tests. ([github.com/dgunning/edgartools](https://github.com/dgunning/edgartools))
 - **The tags themselves differ.** SEC staff found that "comparability among filings is unnecessarily impaired when filers extend the taxonomy inappropriately" with custom XBRL tags. ([SEC staff assessment, 2016](https://www.sec.gov/structureddata/reportspubs/osd_assessment_custom-axis-tags.html))
@@ -31,6 +33,7 @@ None yet. The test set will be scored exactly once, after the scorer and the que
 
 - **Small and descriptive.** About 26 test questions: about 15 traps the table covers, 4 it deliberately leaves out, and 7 controls. Results describe this set; they are not significance tests.
 - **One person's judgment.** The same person writes the comparability table and the answer key. Several safeguards measure how much that matters instead of hiding it (see "Threat to validity: circularity" below). The second labeler is an open-weight model, not a human expert. Asking a professor or other outside expert is the last option, used only for specific labels the automated checks cannot settle (D43).
+- **The pass rules are loose.** Simulation shows H2 would pass 3% to 23% of the time even if the two agents were identical (D100). Whether to tighten it is an open question that must be settled before the lock.
 - **Likely an underestimate.** The answer format has a "comparable" field, which nudges both agents to think about comparability, so real unprompted error rates are probably higher.
 - **One model, five companies, eight quarters, one frozen snapshot.**
 
@@ -41,11 +44,11 @@ The full register of risks and limits is below.
 ## How it works
 
 1. **Data.** Download SEC company-facts JSON for SoFi, Affirm, Upstart, Block and PayPal. Freeze it with checksums. Load it untouched into `raw_facts`, then build `clean_quarterly` (one value per company, metric and quarter, with fiscal and calendar labels side by side) in DuckDB. Data checks stop the build on anything odd.
-2. **Comparability table.** One entry per company, every field citing the filing: revenue basis, presentation, fiscal year end, revenue components, non-operating items. It is frozen before any question is written. One trap category, drawn at random, is kept out of the version the agent sees.
+2. **Comparability table.** One entry per company, every field citing the filing: revenue basis, presentation, fiscal year end, revenue components, non-operating items. It is frozen before any question is written. One trap category is kept out of the version the agent sees. It is drawn with a public random number that does not exist yet when the choices are fixed, so nobody can pick it.
 3. **Questions.** 34 owner-approved questions in plain analyst wording: about 20 traps the table covers, 4 in the held-out category, and 10 controls. Every label cites the filing, not the table. An open-weight model from a different family labels them blind, and a script re-derives every label from the recorded figures. Test questions and answers stay out of the public repo until the sealed run; only their hashes are committed.
 4. **Contestants.** A baseline agent with SQL and fact lookup. A footnote agent with the same tools plus the table, which it must consult. Three free rule-based references: a table rule, always flag, never flag.
 5. **Scoring.** Plain code, no LLM judge: values against the data, the comparable flag and trap categories against the answer key. Each conclusion is reported with how many wrong labels it would take to overturn it, and again on the clear-cut questions alone.
-6. **Sealing.** Lock and hash everything, run the test once, then open the answer key.
+6. **Sealing.** Lock and hash everything, run the test once, then open the answer key. The whole path is rehearsed in the test suite with invented data and a scripted API.
 
 ## Design choices and why
 
@@ -98,6 +101,15 @@ Each row is one decision. The full reasoning, with pros, cons, alternatives and 
 | D43 | Expert review | Last option, only on set triggers and only for the questions concerned | Expert labels everything | No dependence on access to an expert | May never happen |
 | D44 | Ingestion | Polite `httpx` client, frozen snapshot that cannot be overwritten, exact decimal text, accession-keyed loads | Floats, row-by-row inserts | Exact raw layer, safe reruns | Synthetic test fixtures |
 
+### Choices made while building (2026-12-18 and 2026-12-19)
+
+These are narrower. Each row is one decision the code had to make. The owner has not reviewed them yet, and the open questions are in `TODO.md`. What, how and why for each step, with sources, is in `docs/methods.md`.
+
+| # | Step | Chosen | Main reason | Main cost |
+|---|---|---|---|---|
+| D45 | Building ahead | Days 4 and 5 code before Checkpoints 1a and 1b, on invented data | Rules fixed while nobody knows which way they cut | Nothing has met a real filing |
+| D113 | Line endings | Unix, in `.gitattributes` | Hashes depend on exact bytes | None of note |
+
 ## Threat to validity: circularity
 
 The same person writes the comparability table and the answer key, so the agent that reads the table could agree with the key for the wrong reason. The concern has several parts, each with its own safeguard:
@@ -137,24 +149,28 @@ Each risk has an ID used in `docs/decisions.md`. "Remaining" is what stays true 
 | L15 | The table could carry hints toward answers | H2 inflated | Company-level only; no pair or question text; frozen and reviewed at Checkpoint 1a | Depends on review quality |
 | L16 | Prompts tuned on dev questions | Overfit to the dev set | Small dev set; every prompt change logged; prompts locked before the test | Some tuning effect possible |
 | L17 | Cost may exceed the cap | Forced to 1 sample | Dev cost measured first; owner approves the sealed run | Less stability information |
-| L18 | DuckDB SQL can read files, including the answer key | A leak would void the result | Separate agent database, external access off, escape tests (D18) | Depends on the DuckDB settings working as documented, which tests check |
+| L18 | DuckDB SQL can read files, including the answer key | A leak would void the result | Separate database; external access off and configuration locked; allowlist on the parse tree; child process with no secrets, killed at the limit; escape tests against the engine alone and against run_sql; positive controls show the planted files are readable without the sandbox | Not an operating-system sandbox. An unknown DuckDB code-execution bug would not be contained |
 | L19 | Refusals and API errors mid-run | Lost answers | Counted as wrong; no fallback model; no reruns | A few answers may be lost |
 | L20 | Model behaviour can change under the same ID over time | Hard to reproduce later | Dates and request IDs recorded; cassettes kept | Live reruns may differ |
 | L21 | No independent accounting expert reviews the table or key by default | Errors of interpretation can go unnoticed | Citations on every field; quotes kept; fragility counts and tiers show how much errors could matter (D41, D42); expert review as the last option on set triggers (D43) | Expert review may never happen |
-| L22 | Some cited sources were confirmed only through secondary coverage (Macabacus, DISE, SEC staff), and one claim was contradicted (Vals AI) | A figure could be quoted slightly wrong | Verification log with statuses (`docs/sources.md`); contradicted claims dropped; primary documents read before quoting their numbers | Secondary-only items flagged |
+| L22 | Some cited sources were confirmed only through secondary coverage or abstracts (Macabacus, DISE, SEC staff and several methods papers) | A figure could be quoted slightly wrong | Verification log with how far each source was read (`docs/sources.md`); primary documents read before quoting their numbers. The Vals AI figure once marked contradicted is verified for a newer version of that benchmark | Secondary-only items flagged |
 | L23 | The held-out test rests on 4 questions, and the held-out category's name is still in the list both agents see | H3 is a hint, not evidence; the name is a mild nudge | Reported as counts only; the nudge is the same for both agents; only categories invisible in the data are eligible | Weak signal |
 | L24 | The second labeler is an open-weight LLM, not an accounting expert; it can misread filings, may share web training data with other LLMs, and the owner still settles disagreements | Label errors can survive; agreement is weaker evidence than agreement with a human expert | Blind input of whole filing notes; pinned weights and greedy decoding so anyone can rerun it; a script re-derives every label; each disagreement settled with a quote and its cause recorded; a rule-ambiguity gate (D38) | Not expert review. A human labeler is added if one becomes available |
 | L25 | Rescoring at 5% and 20% changes which questions count as controls | Hard to compare reruns directly | Each rerun reports its own counts; reruns are descriptive only | Sensitivity, not proof |
 | L26 | Sealed test files exist only on the owner's machine until the run | Loss before the run; no outside review of the test set in advance | Backups outside the repo; committed hashes prove a restored file is unchanged (D39) | Reviewers see the test set only afterwards |
 | L27 | Fragility counts assume the worst case, and tier cut-offs are conventions | A count can understate robustness; the tier A and B view may be small | Both pre-set before sealing; reported next to, not instead of, the headline | Descriptive aids only |
 | L28 | Test fixtures are synthetic copies of the company-facts format | Tests could pass while real files differ | Fixture structure copied from the SEC format; a trimmed real fixture added after the snapshot; the real load is checked by data checks on day 2 | Small until then |
+| L29 | All code was tested on invented data only | Real filings may break the cleaning rules or the tag map | Checks stop the build loudly; synthetic fixtures copy the real file structure; a trimmed real fixture is added after the download | Open until the snapshot is loaded |
 
 ## Related work
 
-Verified on 2026-11-28; details and quotes in `docs/sources.md`.
+Verified on 2026-11-28 and 2026-12-18; details and quotes in `docs/sources.md`.
 
-- **NumTrace** (Zhu, White, Liu and Liu, arXiv 2610.34887, October 2026): number provenance within a single filing. The closest prior work.
-- **Fin-RATE** (Jiang et al., arXiv 2602.07294, KDD 2026): cross-entity questions on SEC filings, scored for correctness by LLM judges against reference answers. It limits cross-entity questions to the same GICS sector and fiscal year, but does not score whether a comparison was valid.
+- **FinVerify** (Guan et al., arXiv 2611.20423, November 2026): names comparability as one of five error types for financial agents and checks finished answers for it. The closest prior work on comparability. It says that because results are not reported per protocol, "the contribution of each protocol remains unclear".
+- **FinInteract** (arXiv 2609.24002, September 2026): models never raised recognition policy, which includes gross against net revenue, as a reason a question was ambiguous. That rests on nine questions about single companies.
+
+- **NumTrace** (Zhu, White, Liu and Liu, arXiv 2610.34887, October 2026): number provenance within a single filing. The source of "right number, wrong account".
+- **Fin-RATE** (Jiang et al., arXiv 2602.07294, KDD 2026): cross-entity questions on SEC filings, scored for correctness by LLM judges against reference answers. It limits cross-entity questions to the same GICS sector and fiscal year, and its validity check asks whether both companies have the information, not whether their definitions match.
 - **FinVerBench** (Panda, arXiv 2605.29586, May 2026): summarizes FAITH as showing that "top models collapse from 95.6% accuracy on simple lookups to near 0% on multivariate calculations". FAITH itself was not read.
 - **De Franco, Kothari and Verdi (2011)**, "The Benefits of Financial Statement Comparability", *Journal of Accounting Research* 49(4): 895 to 931. The accounting basis for why comparability matters.
 - **Future work only:** FASB ASU 2024-03 (DISE) requires public companies to disaggregate certain income statement expenses for annual periods beginning after 15 December 2026, and interim periods beginning after 15 December 2027 (dates from secondary sources; the FASB text was not read). It targets comparability at the source and could be retested once those disclosures appear.
@@ -166,6 +182,8 @@ Verified on 2026-11-28; details and quotes in `docs/sources.md`.
 | `START_HERE.md` | Setup and the commands to run, in order |
 | `CHANGELOG.md` | What was done, by date |
 | `PLAN.md` | What gets built, the day plan with status, checkpoints |
+| `TODO.md` | What only the owner can do, in order, with open questions |
+| `docs/methods.md` | What was built, how, and why, step by step, with sources |
 | `docs/sources.md` | Every cited claim with its verification status and quote |
 | `docs/decisions.md` | Every decision with pros, cons, alternatives and limits |
 | `CLAUDE.md` | Working rules for Claude Code in this repo |
