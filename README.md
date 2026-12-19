@@ -123,6 +123,22 @@ These are narrower. Each row is one decision the code had to make. The owner has
 | D58 | Table rule reading | Calendar differences count only when labels point to different quarters | A weak opponent would flatter footnote | The rule cannot judge size |
 | D59 | Always flag | Names all five categories | Shows the ceiling of flagging everything | 100% recall looks odd alone |
 | D60 | Rule first | Table rule committed before the table | It cannot be tuned to a table that does not exist | The table's author knows the rule |
+| D61 | Sandbox | Four layers: separate database, locked engine, checked query, killable process | DuckDB's settings alone leaked file paths | More code |
+| D62 | Query check | Allowlist on DuckDB's own parse tree | A new feature stays closed until listed | Tied to one DuckDB format |
+| D63 | Time limit | Kill the process | DuckDB's interrupt let one query run 45 seconds | Half a second to restart |
+| D64 | Output caps | 200 rows, 20,000 bytes, 10 seconds | Bounds the cost of one call | Numbers are conventions |
+| D65 | Derived Q4 citation | Cite the 10-K, list every source | No single filing states the figure | The 10-K does not print it |
+| D66 | Tool errors | A bad call is data, a broken tool stops the run | Our faults must not score as the agent's | One bug stops everything |
+| D67 | Baseline tools | Giving the baseline the table raises an error | The contest rule is enforced in code | None of note |
+| D68 | Final answer | Structured output, not a submit tool | The model cannot be forced to call a tool | A half-finished note is scored as an answer |
+| D69 | Cost guard | Reserve the worst case before each call | Checking afterwards is too late | Recorded spend can exceed the bill |
+| D70 | Retries | Our own, at most 3 attempts | SDK retries spend money unseen | More code |
+| D71 | Recordings | Keyed by attempt and turn, checked by hash | Three samples send the same first request | A prompt edit voids old recordings |
+| D72 | What agents are told | Not told the 10% rule or the structured period | Either would hint at the answer | Flagging a real 6% gap is a false alarm |
+| D73 | Which answer counts | The last one | Choosing between two would be picking the better | A reminder can cost footnote an answer |
+| D74 | Stopping | Halt after 3 API failures in a row; a sealed run never resumes | An outage is not a model failure | Three bad minutes can end the sealed run |
+| D75 | Order of calls | Agents back to back, taking turns to go first | Service changes hit both alike | None of note |
+| D76 | Caching | On, with summarised thinking | Lower cost, same output | Summaries are not the raw reasoning |
 | D113 | Line endings | Unix, in `.gitattributes` | Hashes depend on exact bytes | None of note |
 
 ## Threat to validity: circularity
@@ -186,6 +202,11 @@ Each risk has an ID used in `docs/decisions.md`. "Remaining" is what stays true 
 | L37 | A kept field can describe the held-out one, for example by citing the same note | The held-out trap would be partly in the table | `shared_evidence()` lists fields that share a section or quote, or use each other's value words; run it before announcing, because the draft cannot change afterwards | Catches obvious overlap only |
 | L38 | The table rule reads the question's structured metric and periods, while the agents get only the wording | The rule gets a perfect parse for free, so the comparison slightly favours it | Stated with the result | Small, and it works against footnote |
 | L39 | The table's author knows how the rule compares values | The vocabulary could be shaped to make the rule look weak or strong | Vocabulary written from filings first; frozen before questions; rule reported whichever way it comes out (D33) | Depends on the author's discipline |
+| L40 | The function list may refuse something an analyst would use | Wasted turns, or a worse answer for reasons unrelated to comparability | Refusals are the same for both contestants and say what is available; dev runs show which functions are asked for; the list is in the locked agent code | A rare refusal in the sealed run stays in the result |
+| L41 | The spend log assumes one process at a time | Two runs at once could pass a cap together | Run one at a time; set a Console spend limit too | A small overshoot is possible if this is ignored |
+| L42 | Server errors and timeouts are counted at worst-case cost | An outage could use up a cap with money never billed | Three API failures in a row halt the run; a later `settle` line can record the checked bill | Needs a manual Console check |
+| L43 | Agents are not told the 10% materiality rule | Sound flags on small differences score as false alarms | Same for both agents; the 5% and 20% rescoring shows the effect; tier C marks borderline questions | Some false alarms may be reasonable answers |
+| L44 | A short API outage halts the sealed run and it cannot resume | The test set is partly used with no full result | Three bounded attempts per call with backoff; check the API status page before starting | Needs an owner decision on how a broken sealed attempt is handled |
 
 ## Related work
 

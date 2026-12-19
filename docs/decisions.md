@@ -328,6 +328,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 
 **Limits.** L18.
 
+**Amended by D61 to D65:** engine settings alone were not enough, so the sandbox has four layers.
+
 ### D19. A fair contest: one prompt line apart, one reminder, compliance reported
 
 **Decision.** The prompts are identical except for one added instruction for footnote ("call get_comparability for every company before answering") and its extra tool. A test checks the diff. If footnote answers without calling `get_comparability` for every company in the question, the harness sends one fixed reminder. If it still does not comply, the answer is scored as given and marked non-compliant. The compliance rate is reported.
@@ -356,6 +358,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 
 **Limits.** L4, L13.
 
+**Amended by D68 and D83:** structured output instead of a submit tool; the rule that every company needs a fact has an open question.
+
 ### D21. Cassettes and cost caps
 
 **Decision.** Every request and response goes to `eval/cassettes/*.jsonl` with request IDs and token usage. Config holds a hard total cap and a per-question cap. Before each live call, the worst-case cost of that call is checked against an append-only spend log. Tests and rescoring only replay. Any run expected to cost more than 5 dollars waits for the owner.
@@ -369,6 +373,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 **Alternatives.** Logging only final answers (loses the tool trace); post-hoc cost checks (too late).
 
 **Limits.** L17.
+
+**Amended by D69 to D71:** how the caps, retries and recordings work.
 
 ---
 
@@ -1131,6 +1137,242 @@ The draw takes the category with the smallest SHA-256 of `footnote-holdout-v1|se
 **Limits.** L1. The claim can be checked only if the rule is committed and pushed before the first table entry. It is committed in the same change as this entry, and no table entry exists.
 
 **New risks.** L39.
+
+<!-- Sandbox and tools -->
+
+### D61. The SQL sandbox has four layers, not only DuckDB's settings
+
+**Decision.** Extends D18. (1) `agent.duckdb` holds only `clean_quarterly`. (2) The engine opens it read-only with the settings passed at connect time: external access off, extension install and load off, community extensions off, extension repositories forbidden, persistent secrets off, Python variable lookup off, no spill folder, 512 MB of memory, 2 threads, configuration locked. (3) `check_sql` reads DuckDB's own parse tree and allows only listed functions, node types and the one table. (4) The model's SQL runs in a child process that gets no environment secrets and is killed at the time limit.
+
+**Why.** DuckDB's own guide says its settings "are not a substitute for proper sandboxing". They have failed once already: CVE-2024-41672 let `sniff_csv` read files with external access off (fixed in 1.1.0). In our tests on 2.0.1 the settings did stop every file read. They still let a plain `SELECT` return the absolute database path, which includes the Windows user name, and every engine setting.
+
+**Pros.** One broken layer is not a leak. Two layers are tested separately: 44 file and statement escapes fail against the engine alone and again through `run_sql`.
+
+**Cons.** More code to explain than "open it read-only". The allowlist can refuse a harmless function, which costs the model a turn. Both contestants pay the same cost.
+
+**Alternatives.** Engine settings alone (shown above to leak paths). A list of banned words (easy to dodge with comments, quoting or new functions). Only `get_fact`, with no SQL (safest, and closest to OWASP's advice to avoid open-ended tools, but rejected in D18 as unrealistic for an analyst). A container or virtual machine (stronger, but it adds Docker to a Windows laptop project).
+
+**Limits.** The child process runs as the same operating system user. A code-execution bug in DuckDB itself would not be contained. L18.
+
+### D62. An allowlist on DuckDB's parse tree, closed by default
+
+**Decision.** `check_sql` asks DuckDB to split the text into statements and requires exactly one of type SELECT. It then walks the tree from `json_serialize_sql`. Any function, expression class, node type or table not on a list is refused. Table functions, files, `DESCRIBE`, `SHOW` and `PIVOT` are refused. A `WITH` name that matches a system table or view is refused.
+
+**Why.** The statement type is not enough. DuckDB 2.0.1 labels `WITH x AS (INSERT ...) SELECT ...`, `DESCRIBE` and `SHOW TABLES` as SELECT. Using the engine's own parser means our check and the engine cannot disagree about what is a comment, a string or a second statement.
+
+**Pros.** A feature added by a future DuckDB version stays closed until someone lists it. The refusal names the table and its columns, so the model can recover.
+
+**Cons.** Tied to the tree format of DuckDB 2.0.1. If that format changes, queries are refused rather than let through, and the ordinary-query tests fail.
+
+**Alternatives.** Regular expressions over the text (cannot tell comments and strings from code). A blocklist of known-bad functions (2.0.1 has 109 table functions, and each release can add some). A separate SQL parser such as sqlglot (a new dependency that can read a query differently from the engine).
+
+**Limits.** The function list is a judgment. If dev runs show the agents often asking for a harmless missing function, add it before the lock and log the change (L16).
+
+**New risks.** L40.
+
+### D63. The time limit kills a process. It does not ask DuckDB to stop
+
+**Decision.** Each `AgentDB` keeps one child process for the model's SQL. If a reply does not arrive within 10 seconds, the process is killed and a new one starts for the next query.
+
+**Why.** DuckDB's `interrupt()` is a request that the engine checks only at certain points. With an interrupt sent after 1 second, `unnest(range(100000000))` ran for 45 seconds in our first test and was still running at 25 seconds in a second one. Three short queries that blow up during planning were also still running at 25 seconds. DuckDB issue 15925 reports the same `unnest(range(...))` behaviour and was open when checked.
+
+**Pros.** The limit holds for any query. A crash in the engine becomes an error the model can read, not a lost run. The process holding the API key never runs model-written SQL.
+
+**Cons.** About half a second to start the child once per database handle and again after each kill (measured on one laptop).
+
+**Alternatives.** `interrupt()` from a timer (measured above, does not hold). Caps on the number of joins, stars and aliases (each closes one trick, not the class). A new process for every query (simpler, but adds half a second to every call).
+
+**Limits.** The memory cap covers query execution, not planning. The planning bombs used up to about 0.6 GB in 10 seconds in our test.
+
+### D64. Output caps: 200 rows, 20,000 bytes, 10 seconds, 5,000 characters of SQL
+
+**Decision.** Rows stop at whichever cap comes first. The reply carries `truncated` and a note saying how to narrow the query. Only whole rows are returned.
+
+**Why.** The full table is expected to be about 160 rows (5 companies, 4 metrics, 8 quarters), so 200 rows never hides data that fits the size cap. The byte cap bounds the tokens, and so the cost, of one tool result.
+
+**Pros.** The model is told when it sees part of an answer. Cost per call is bounded.
+
+**Cons.** `SELECT *` over the whole table will not fit. The model has to pick columns.
+
+**Alternatives.** No byte cap (one wide query could cost more than the question). Cutting a row in the middle (a half number could be cited as a real one).
+
+**Limits.** The four numbers are conventions, not measured optima. Check them against the dev runs before the lock.
+
+### D65. A derived fourth quarter cites the 10-K, and lists every source
+
+**Decision.** For a derived quarter, `get_fact` returns `accession` as the 10-K that supplies the annual figure, and `derived_from` as all source accessions with the 10-K first. `build_agent_db` refuses a derived row that does not cite a 10-K or does not name at least two sources.
+
+**Why.** The quarter is the full year minus nine months, so no single filing states it. The agent's answer format has room for one accession per fact, so one must be the default. The 10-K is the filing that completes the calculation. The scorer already accepts any of the sources.
+
+**Pros.** An agent that copies the field is never marked wrong for it. A test runs synthetic filings through cleaning, the copy and `get_fact`, and checks that the scorer accepts every returned citation.
+
+**Cons.** A reader who opens the 10-K will not find the quarterly figure printed there.
+
+**Alternatives.** Return only a list (does not fit the answer format in D20). Return the 10-Q (it gives the part that is subtracted). Refuse to cite derived quarters (would remove most fourth quarters).
+
+**Limits.** L8.
+
+### D66. A bad call is data, a broken tool stops the run
+
+**Decision.** Wrong arguments, unknown names, refused SQL and timeouts come back as `{"error": ...}`. A sandbox that cannot start, a fatal engine error, or a table lookup that fails for a valid company raises.
+
+**Why.** If a failing lookup came back as text, footnote would answer without its table and the result would count against H2. That is our bug, not the agent's error.
+
+**Pros.** The sealed run cannot quietly turn an infrastructure fault into a finding.
+
+**Cons.** One bug stops the whole run, which matters because a sealed run is counted once (rule 4).
+
+**Alternatives.** Return every failure as text (hides our faults). Raise on everything (one typo by the model would end the run).
+
+**Limits.** L19.
+
+### D67. Passing the table to the baseline is an error
+
+**Decision.** `toolset("baseline", ...)` raises if it is given the comparability lookup, and `toolset("footnote", ...)` raises without it. If the baseline names `get_comparability`, the reply lists only its own two tools.
+
+**Why.** Rule 6 says the contestants differ by one tool. Refusing at construction means no later code can hand the baseline the table by mistake. The reply must not hint that such a tool exists.
+
+**Pros.** The contest rule is enforced in code, as well as tested.
+
+**Cons.** Callers must treat the two contestants differently in one line.
+
+**Alternatives.** Ignore the extra argument silently (hides a mistake).
+
+**Limits.** None beyond L14.
+
+<!-- Agent harness -->
+
+### D68. The final answer uses structured output, not a submit tool
+
+**Decision.** The last message of each attempt is JSON held to a fixed schema through `output_config.format`. There is no `submit_answer` tool. Every field is required. `facts` and `derived` come before `answer` and `comparable`. The harness then checks the text again with `schema.Answer`.
+
+**Why.** This model rejects forced tool calls, so a submit tool could simply go uncalled. Anthropic's prompting guide for this model also warns that a long turn can end in plain text with no tool call. With a response schema, a turn that ends normally is the answer, so no extra "please submit" message is needed. The schema does not apply to thinking or tool calls.
+
+**Pros.** One less failure type that is ours and not the model's. No extra nudge message. Same for both agents.
+
+**Cons.** A half-finished status note would be squeezed into the answer format and scored as an answer. The API also adds its own short system text that explains the format, which we cannot see or hash.
+
+**Alternatives.** A strict `submit_answer` tool: shows clearly when nothing was submitted, but needs a second fixed nudge or loses the answer. Free text plus a second call that converts it: avoids any format effect on reasoning, but doubles the calls and lets the converter change the answer.
+
+**Limits.** L4, L6. Evidence on whether forced formats hurt reasoning is mixed: one paper finds a decline, a published rebuttal finds none. Neither tested this model.
+
+### D69. Cost guard: reserve the worst case, then settle
+
+**Decision.** Before each attempt at a call, a `reserve` line at worst-case cost goes into an append-only spend log. Worst case is counted input tokens plus 10%, at the cache-write price, plus `max_tokens` at the output price. If that would pass the total cap or the question cap, the call is not sent. Afterwards a `settle` line records the real cost. The question cap covers one attempt: one run, contestant, question and sample. The total cap covers the whole log, across all runs.
+
+**Why.** Checking the real cost afterwards is too late. Writing the reservation first means a crash or timeout cannot hide spend. Thinking is billed as output and counts toward `max_tokens`, so the limit covers it.
+
+**Pros.** The caps hold on every path, including retries and restarts.
+
+**Cons.** Timeouts and server errors are charged in full, so recorded spend can be higher than the bill.
+
+**Alternatives.** Check after each call (too late). Use only the Console spend limit (real, but monthly and not per question; still worth setting as a second barrier). Charge failed calls nothing (Anthropic's error page does not say whether they are billed).
+
+**Limits.** L17.
+
+**New risks.** L41, L42.
+
+### D70. Our own bounded retries, with the SDK's switched off
+
+**Decision.** The SDK's automatic retries are set to 0. `LiveClient` retries up to 3 attempts in all. It follows `x-should-retry`, else retries 408, 409, 429, 5xx and connection errors, and waits as `retry-after` says, up to 120 seconds.
+
+**Why.** The SDK would resend without a cost check and without a log line. The retry rules copy the SDK's documented ones.
+
+**Pros.** Each attempt is capped and counted.
+
+**Cons.** More code to own.
+
+**Alternatives.** SDK retries (hidden spend). No retries (a brief overload would cost a sealed answer).
+
+**Limits.** L17, L19.
+
+### D71. Cassettes are keyed by attempt and turn, and checked by hash
+
+**Decision.** One JSONL line per call. The key is contestant, question, sample and turn. Replay compares the SHA-256 of the full request and stops with an error that names the changed fields. Later turns store only the new messages, and the full request is rebuilt and checked when read. Failed and capped calls are recorded too. A cassette line containing the credential is refused.
+
+**Why.** Three samples send an identical first request and get different replies, so the request alone cannot be the key. The Inspect evaluation framework puts the repeat number in its cache key for the same reason. Each turn resends the whole conversation, so full copies would grow with the square of the turn count.
+
+**Pros.** Exact replay with no key or network. Any change to a prompt, tool or data shows up at once.
+
+**Cons.** Any prompt edit makes old dev cassettes unusable for the harness. Scoring reads run records, so it is not affected.
+
+**Alternatives.** VCR.py (records HTTP traffic, but would be a new dependency and knows nothing about samples or cost). Match on the request only (samples collide). Loose matching (hides drift).
+
+**Limits.** L7, L20.
+
+### D72. What the agent is told, and what it is not told
+
+**Decision.** The agent sees the question text, the five tickers with names, the metrics, the five category definitions and the answer rules. It does not see the question's structured `periods` or `companies`. The prompt says a difference must matter "for this question", but does not give the 10% materiality rule from D12.
+
+**Why.** The structured period would settle whether "Q3" means calendar or fiscal, which is what the fiscal calendar category tests. Quoting a materiality threshold on every question would push both agents to check comparability (L4).
+
+**Pros.** Closest to how an analyst asks. The only prompting is what the answer format needs.
+
+**Cons.** The agents are scored against a threshold they were not told. An agent that flags a real 6% difference counts as a false alarm.
+
+**Alternatives.** State the 10% rule (fairer on borderline cases, stronger hint). Show the structured fields (easier, gives part of the answer away).
+
+**Limits.** L2, L4, L13. The owner should confirm this before the prompts are locked.
+
+**New risks.** L43.
+
+### D73. Which answer counts, and what ends an attempt
+
+**Decision.** The last answer counts. If footnote answers after its reminder, the new answer replaces the old one. If the turn after the reminder fails, the attempt fails. The reminder is sent only if a model call is left. Status mapping: refusal is `refused`; cut off, invalid JSON or an unknown stop reason is `malformed`; a timed-out request or running out of model calls is `timeout`; other API failures are `error`; the question cap is `cost_capped`.
+
+**Why.** Choosing between two answers after the fact would be picking the better one. One rule fixed in advance avoids that.
+
+**Pros.** No judgment at run time.
+
+**Cons.** A footnote answer can be lost because of the reminder, which the baseline never faces.
+
+**Alternatives.** Fall back to the first answer (kinder to footnote, but gives it a second chance the baseline lacks).
+
+**Limits.** L14, L19.
+
+### D74. When a run stops, and when it may continue
+
+**Decision.** A run halts on the total cap, a credential or permission error, a reply from a different model, or three API failures in a row. A dev run can continue under the same run id only if settings, prompts, tools and questions are unchanged. A sealed run can never continue. The attempt that hit the total cap or a credential error is not written as a record.
+
+**Why.** An outage would otherwise be scored as model failures. The sealed test is run once (rule 4), so a halted sealed run is a counted, written-up attempt.
+
+**Pros.** Bad setups stop early and cheaply.
+
+**Cons.** Three bad minutes can end the sealed run.
+
+**Alternatives.** Keep going and score everything as failed (wastes the test set). Allow sealed resume (opens the door to quiet reruns).
+
+**Limits.** L17, L19.
+
+**New risks.** L44.
+
+### D75. Contestants run back to back, taking turns to go first
+
+**Decision.** For each question, both contestants run one after the other. Who goes first alternates by question and sample. A full pass over the questions finishes before the next sample starts.
+
+**Why.** Load and any change in the service then hit both alike. Alternating the order stops one contestant from always running second.
+
+**Pros.** Free, and a halted dev run is still roughly balanced.
+
+**Cons.** None found beyond slightly harder log reading.
+
+**Alternatives.** All baseline then all footnote (mixes contestant with time of day). Random order (balanced only on average). Parallel calls (faster, but breaks the one-process spend check).
+
+**Limits.** L20.
+
+### D76. Prompt caching on, thinking shown as summaries
+
+**Decision.** Requests use automatic prompt caching with the 5-minute lifetime, and `thinking.display: "summarized"`.
+
+**Why.** Each turn resends the conversation. A cached token costs 0.20 dollars per million instead of 4. Anthropic states caching has "no effect on output token generation". Summaries give a readable trace for the write-up. They are not billed beyond the full thinking tokens, which are billed either way.
+
+**Pros.** Lower cost with no change in what is measured.
+
+**Cons.** Cache writes cost 25% more than plain input, so a one-call attempt costs slightly more. Summaries are not the raw reasoning.
+
+**Alternatives.** No caching (simpler, dearer). One-hour cache (8 dollars per million to write, not needed inside one attempt). Hidden thinking (a smaller cassette with no readable trace).
+
+**Limits.** L17.
 
 <!-- Joining the parts -->
 
