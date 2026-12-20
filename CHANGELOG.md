@@ -4,6 +4,13 @@ What was done, by date. Newest at the top. Decisions (Dn) are in `docs/decisions
 
 ## 2026-12-20
 
+### The SEC snapshot (2026-12-20)
+
+- CIKs from the SEC ticker file: SOFI 1818874, AFRM 1820953, UPST 1647639, XYZ 1512673, PYPL 1633917. Fiscal year ends from the 10-K periods in the data: June for Affirm, December for the rest.
+- Snapshot frozen on 2026-12-20: 5 company-facts files, 71,349 facts, checksums in `data/checksums.sha256`. A second load added nothing.
+- The profile answers the open data questions: one fact per company, tag, unit and frame; no segment facts; the framed fact is always the last filed one; no discrete fourth quarter in the window, so each company has two derived quarters.
+- The first build with a proposed tag map stops twice. SoFi has no operating income line (D83 is the open question). SoFi restated its 2024 nine-month noninterest expense from 1,767.3 to 1,742.5 million dollars, while the 2024 full year stayed at 2,409.8 million, so the derived fourth quarter would mix vintages (D47, D48). Both wait for the owner.
+
 ### Review of D45 to D115, and plan changes
 
 A review checked the build decisions against the code. Four promises were not kept, and one claim was wrong. The owner approved five plan changes. Still no real data, question or label.

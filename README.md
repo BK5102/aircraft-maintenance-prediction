@@ -2,7 +2,7 @@
 
 Does an AI analyst notice when two fintech numbers are not comparable? footnote tests LLM agents on peer comparisons built from SEC XBRL data, where every figure can be cited correctly and the comparison can still be wrong.
 
-**Status (2026-12-20): the code for days 1 to 5 is built and tested on invented data, and revised after a review (D116 to D123). No real data, no agent runs, no results.** The SEC snapshot is not downloaded yet, the comparability table and the questions are not written, and Checkpoints 1a, 1b, 2 and 3 are all still ahead. What the owner does next: `TODO.md`. Progress log: `CHANGELOG.md`. To run it yourself: `START_HERE.md`.
+**Status (2026-12-20): the code for days 1 to 5 is built and tested on invented data, and revised after a review (D116 to D123). No agent runs, no results.** The SEC snapshot was frozen and loaded on 2026-12-20; the tag map and two data-check stops wait for the owner, and the comparability table and the questions are not written, and Checkpoints 1a, 1b, 2 and 3 are all still ahead. What the owner does next: `TODO.md`. Progress log: `CHANGELOG.md`. To run it yourself: `START_HERE.md`.
 
 ## The question
 

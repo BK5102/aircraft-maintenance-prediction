@@ -6,10 +6,10 @@ Terms are explained in `docs/methods.md`. Decision numbers (Dn) are in `docs/dec
 
 ## Step 1. Get the data (blocking everything else)
 
-- [ ] **Set your SEC contact.** Copy `.env.example` to `.env` if it is not there, open `.env`, and set `SEC_USER_AGENT` to your project name and email. The SEC asks every automated client to say who it is. `.env` is never committed.
-- [ ] **Look up the company IDs.** Run `uv run footnote ciks`. Copy the five numbers into `configs/default.yaml` (`cik:`) and set `cik_checked` to today's date.
-- [ ] **Confirm each fiscal year end** on the 10-K cover page and set `fiscal_year_end_month`. The build checks it against the data.
-- [ ] **Take the snapshot.** Set `snapshot.freeze_date` to today, then run `uv run footnote download`, `verify` and `load`. This happens once. Commit `data/checksums.sha256`.
+- [x] **Set your SEC contact.** Copy `.env.example` to `.env` if it is not there, open `.env`, and set `SEC_USER_AGENT` to your project name and email. The SEC asks every automated client to say who it is. `.env` is never committed.
+- [x] **Look up the company IDs.** Run `uv run footnote ciks`. Copy the five numbers into `configs/default.yaml` (`cik:`) and set `cik_checked` to today's date.
+- [x] **Confirm each fiscal year end** on the 10-K cover page and set `fiscal_year_end_month`. The build checks it against the data.
+- [x] **Take the snapshot.** Set `snapshot.freeze_date` to today, then run `uv run footnote download`, `verify` and `load`. This happens once. Commit `data/checksums.sha256`.
 
 ## Step 2. Clean it and check it against the filings
 
