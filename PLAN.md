@@ -2,7 +2,7 @@
 
 **In one sentence:** footnote asks an AI analyst agent to compare five fintech companies using SEC data, and counts how often every number is cited correctly but the comparison itself is invalid and the agent does not say so.
 
-**Status (2026-12-19):** plan approved (Checkpoint 0). The code for days 1 to 5 is built and tested on invented data, and the sealed run has been rehearsed end to end with a scripted API. No SEC data is downloaded, no table, question or label exists, no model has been called, and Checkpoints 1a, 1b, 2 and 3 are all still ahead. Choices are recorded as D1 to D115 in `docs/decisions.md`; the owner has not yet reviewed D45 to D115. Risks are in `README.md` (L1 to L56). What, how and why for each step is in `docs/methods.md`. The dated log is `CHANGELOG.md`.
+**Status (2026-12-20):** plan approved (Checkpoint 0). The code for days 1 to 5 is built and tested on invented data, and the sealed run has been rehearsed end to end with a scripted API. No SEC data is downloaded, no table, question or label exists, no model has been called, and Checkpoints 1a, 1b, 2 and 3 are all still ahead. Choices are recorded as D1 to D123 in `docs/decisions.md`; a review on 2026-12-20 led to D116 to D123, and the owner approved the plan changes in them. Risks are in `README.md` (L1 to L58). What, how and why for each step is in `docs/methods.md`. The dated log is `CHANGELOG.md`.
 
 **Owner actions outstanding:** all in `TODO.md`, in order. The first, `SEC_USER_AGENT` in `.env`, blocks everything else. Expert review (for example a professor) is the last option, used only on the triggers in D43.
 
@@ -43,7 +43,7 @@ Every answer falls into exactly one bucket (D23):
 ## Part 2. Hypotheses (pre-registered)
 
 - **H1.** A baseline agent with only raw financial data makes RNWC errors on a large share of trap questions. **Rule (D24):** supported if the baseline's RNWC rate on test traps is at least 30%.
-- **H2.** Giving an agent cited, company-level disclosures it must consult reduces the RNWC rate without lowering value accuracy (framed as a knowledge-layer claim, D33). **Rule (D25, amended by D35):** supported if, on **in-table** traps and compared with the baseline, footnote's RNWC rate is lower by at least one question's worth, its value accuracy is lower by at most one question's worth, and its false alarm rate on controls is higher by at most one control question's worth.
+- **H2.** Giving an agent cited, company-level disclosures it must consult reduces the RNWC rate without lowering value accuracy (framed as a knowledge-layer claim, D33). **Rule (D25, amended by D35 and D119):** supported if, on **in-table** traps and compared with the baseline, footnote's RNWC rate is lower by at least two questions' worth, its value accuracy is lower by at most one question's worth, and its false alarm rate on controls is higher by at most one control question's worth. If the baseline makes fewer than two questions' worth of RNWC errors on in-table traps, H2 is reported as "not supported (not testable)" (D120).
 - **H3 (descriptive, D35).** On traps in the held-out category, which the table does not mention, footnote's catch rate is higher than the baseline's. Reported as counts only (4 questions).
 
 All three are scored once on the sealed test set, on settled labels (primary) and on undisputed questions only (robustness, D36), and rescored at 5% and 20% materiality (D37). Dev runs are never reported as results. With about 19 trap questions in the test set (15 in-table, 4 held-out), results are descriptive and low power (L3).
@@ -108,6 +108,8 @@ Per company, five fields, each with a citation, a trap category and the metrics 
 - Every label is decided from the filing and that rule, never from the table. Each trap label records the filing location and the computed size with its figures. The loader rejects a trap label without them, or one citing `companies.yaml` [D34].
 - Separate `questions_*.jsonl` and `answer_key_*.jsonl` [D14]. The answer key also records any also-accepted categories [D22], the held-out flag [D35], and both labelers' labels with a `disputed` flag [D36].
 - **Second labeling** [D36, D38]: (1) a script re-derives every label from the recorded figures and the D12 rule; (2) an open-weight model from a different family, run locally with pinned weights and greedy decoding, labels every question blind from the agent-facing question, whole filing notes, the D12 rule and the category definitions. Agreement is reported as raw percent and Cohen's kappa. Each disagreement is settled with a filing quote and its cause recorded (owner error, labeler error, rule ambiguity). If 3 or more trace to rule ambiguity, revise the rule and relabel before sealing.
+- **Causes** [D121]: every difference names its cause as `TICKER.category`, and no cause carries more than 4 traps.
+- **Labeler timing** [D123]: a two-question pilot before the full run.
 - **Split**, after labeling and settlement: seeded, stratified, about 8 dev and 26 test; all held-out questions go to test [D15, D35, D90].
 - **Label tiers** [D42]: each label gets tier A (factual), B (clear) or C (borderline) from a rule applied to the recorded size; the rule is committed before any label is drafted, and tiers are fixed at Checkpoint 1b.
 - **Expert review is the last option** [D43]: only if the rule-ambiguity gate trips again after one revision, or a tier C disagreement cannot be settled with a filing quote; then only for those questions.
@@ -131,6 +133,7 @@ A table rule, always flag and never flag, scored on comparability metrics only [
 - Three samples per question if the cost is approved, averaged per question [D26].
 - Raw counts, a question-level cluster bootstrap (10,000 resamples, fixed seed), a paired bootstrap for differences, and a Wilson cross-check. No p-values [D28].
 - Every result split by in-table and held-out traps [D35]; scored on settled labels and on undisputed questions only [D36]; rescored at 5% and 20% materiality from the recorded sizes, with labels moving both ways, at no API cost [D37, D78].
+- Results also shown by cause, and with each cause left out, because questions that share a cause are not independent [D121]. A negative H1 is reported first, as a result [D122].
 - Each conclusion reported with its fragility count, the smallest number of label changes that would overturn it (exhaustive up to 6) [D41], and again on tier A and B questions only [D42]. The headline stays on all questions.
 
 ### 4.7 Sealing

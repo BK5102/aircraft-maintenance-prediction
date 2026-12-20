@@ -18,6 +18,7 @@ The kickoff prompt left eight choices open, and the owner asked Claude to make t
 |---|---|---|---|
 | "A large share of trap questions" (H1) | H1 holds if the baseline's RNWC rate is at least 30% | A hypothesis needs a number set in advance, or it cannot fail | D24 |
 | "Without lowering value accuracy" (H2) | Lower RNWC by one question or more; value accuracy down by one question at most; **plus** false alarms up by one control question at most | Without the third condition, an agent that flags everything would pass H2 | D25 |
+| H2's first condition, amended | Lower RNWC by two questions or more; "not testable" when the baseline makes fewer errors than that | In simulation one question passes by luck too often | D119, D120 |
 | One `questions.jsonl` with the answers inside | Separate question and answer-key files | Agent code physically cannot read answers; the key seals on its own | D14 |
 | Verify citations before the README (day 7) | Verify on day 1 | The framing depends on them; a wrong premise is cheaper to find before building | D31 |
 | Two contestants | Two agents plus three free references: a table rule, always flag, never flag | Shows whether the LLM adds anything beyond the table, and makes the circularity risk a number | D27 |

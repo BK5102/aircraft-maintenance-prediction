@@ -65,6 +65,9 @@ class KeyEntry:
     tier: str
     disputed: bool = False
     disagreement_cause: str | None = None
+    # The company-level fact behind the difference, as TICKER.category (D121). Questions that
+    # share a cause are not independent evidence, so results are also shown by cause.
+    cause: str = ""
 
 
 @dataclass(frozen=True)

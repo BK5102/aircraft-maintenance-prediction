@@ -38,10 +38,10 @@ def test_h1_wording_follows_the_interval():
 
 @pytest.mark.parametrize("samples", [1, 3])
 @pytest.mark.parametrize("questions", [7, 15])
-def test_margins_are_exactly_one_question(samples, questions):
+def test_margins_are_exact_two_questions_gained_one_lost(samples, questions):
     k = samples
-    assert h2_rnwc_holds(20, 20 - k, questions, k) is True
-    assert h2_rnwc_holds(20, 20 - k + 1, questions, k) is False
+    assert h2_rnwc_holds(20, 20 - 2 * k, questions, k) is True  # D119
+    assert h2_rnwc_holds(20, 20 - 2 * k + 1, questions, k) is False
     assert h2_values_hold(20, 20 - k, questions, k) is True
     assert h2_values_hold(20, 20 - k - 1, questions, k) is False
     assert h2_alarms_hold(2, 2 + k, questions, k) is True
@@ -49,9 +49,9 @@ def test_margins_are_exactly_one_question(samples, questions):
 
 
 def test_rounded_rates_would_get_the_boundary_wrong():
-    # Why the rules use whole answers: the same one-question drop, done with rates, fails.
-    assert 21 / 45 - 18 / 45 < 1 / 15
-    assert h2_rnwc_holds(21, 18, 15, 3) is True
+    # Why the rules use whole answers: the same two-question drop, done with rates, fails.
+    assert 10 / 45 - 4 / 45 < 6 / 45
+    assert h2_rnwc_holds(10, 4, 15, 3) is True
 
 
 def test_empty_groups_are_not_evaluable():
@@ -84,18 +84,25 @@ def test_h2_fails_when_footnote_flags_everything():
     assert [v.supported for v in judge_h2(b)] == [True, True, False, False]
 
 
-def test_h2_can_pass_on_wrong_values_alone_and_the_check_says_so():
-    es = [entry("q1"), entry("q2"), entry("q4", "control")]
-    b = board(es, baseline=["RRR", "RRR", "RRR"], footnote=["WWW", "RRR", "RRR"])
+def test_wrong_values_alone_no_longer_pass_h2():
+    # Two questions of lower RNWC from wrong figures cost two questions of value accuracy (D119).
+    es = [entry("q1"), entry("q2"), entry("q3"), entry("q4", "control")]
+    b = board(es, baseline=["RRR"] * 4, footnote=["WWW", "WWW", "RRR", "RRR"])
+    assert [v.supported for v in judge_h2(b)] == [True, False, True, False]
+
+
+def test_h2_can_pass_partly_on_wrong_values_and_the_check_says_so():
+    es = [entry("q1"), entry("q2"), entry("q3"), entry("q4", "control")]
+    b = board(es, baseline=["RRR"] * 4, footnote=["WWW", "CCC", "RRR", "RRR"])
     assert judge_h2(b)[3].supported is True
     checks = h2_checks(b)
     assert checks.unflagged_also_fell is False
     assert checks.holds_with_failures_against_footnote is True
 
 
-def test_h2_can_pass_on_lost_answers_and_the_check_says_so():
-    es = [entry("q1"), entry("q2"), entry("q4", "control")]
-    b = board(es, baseline=["RRR", "RRR", "RRR"], footnote=["FFF", "RRR", "RRR"])
+def test_h2_can_pass_partly_on_lost_answers_and_the_check_says_so():
+    es = [entry("q1"), entry("q2"), entry("q3"), entry("q4", "control")]
+    b = board(es, baseline=["RRR"] * 4, footnote=["FFF", "CCC", "RRR", "RRR"])
     assert judge_h2(b)[3].supported is True
     assert h2_checks(b).holds_with_failures_against_footnote is False
 
@@ -104,3 +111,14 @@ def test_agents_need_equal_sample_counts():
     b = board(keyed(), baseline=["R"] * 4, footnote=["RRR"] * 4)
     with pytest.raises(ValueError, match="different sample counts"):
         judge_h2(b)
+
+
+def test_h2_is_not_testable_when_the_baseline_rarely_errs():
+    # One question of baseline error cannot fall by two (D120).
+    es = [entry("q1"), entry("q2"), entry("q4", "control")]
+    b = board(es, baseline=["RRR", "CCC", "RRR"], footnote=["CCC", "CCC", "RRR"])
+    h21, h2 = judge_h2(b)[0], judge_h2(b)[3]
+    assert h2.supported is False and h2.label == "not supported (not testable)"
+    assert "Read H1 first" in h2.wording and h21.label == "not supported (not testable)"
+    tested = board(es, baseline=["RRR", "RRR", "RRR"], footnote=["RRR", "RRR", "RRR"])
+    assert judge_h2(tested)[3].label == "not supported"

@@ -214,7 +214,7 @@ def h2_tables(rng, sims: int) -> None:
             )
     show(
         "H2 pass rate if condition 1 asked for a larger drop, in questions",
-        ["Scenario", "rho", "1 (current rule)", "2", "3", "4", "5"],
+        ["Scenario", "rho", "1 (the rule before D119)", "2 (current rule)", "3", "4", "5"],
         rows,
     )
 

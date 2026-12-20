@@ -2,7 +2,7 @@
 
 Does an AI analyst notice when two fintech numbers are not comparable? footnote tests LLM agents on peer comparisons built from SEC XBRL data, where every figure can be cited correctly and the comparison can still be wrong.
 
-**Status (2026-12-19): the code for days 1 to 5 is built and tested on invented data. No real data, no agent runs, no results.** The SEC snapshot is not downloaded yet, the comparability table and the questions are not written, and Checkpoints 1a, 1b, 2 and 3 are all still ahead. What the owner does next: `TODO.md`. Progress log: `CHANGELOG.md`. To run it yourself: `START_HERE.md`.
+**Status (2026-12-20): the code for days 1 to 5 is built and tested on invented data, and revised after a review (D116 to D123). No real data, no agent runs, no results.** The SEC snapshot is not downloaded yet, the comparability table and the questions are not written, and Checkpoints 1a, 1b, 2 and 3 are all still ahead. What the owner does next: `TODO.md`. Progress log: `CHANGELOG.md`. To run it yourself: `START_HERE.md`.
 
 ## The question
 
@@ -33,7 +33,7 @@ None yet. The test set will be scored exactly once, after the scorer and the que
 
 - **Small and descriptive.** About 26 test questions: about 15 traps the table covers, 4 it deliberately leaves out, and 7 controls. Results describe this set; they are not significance tests.
 - **One person's judgment.** The same person writes the comparability table and the answer key. Several safeguards measure how much that matters instead of hiding it (see "Threat to validity: circularity" below). The second labeler is an open-weight model, not a human expert. Asking a professor or other outside expert is the last option, used only for specific labels the automated checks cannot settle (D43).
-- **The pass rules are loose.** Simulation shows H2 would pass 3% to 23% of the time even if the two agents were identical (D100). Whether to tighten it is an open question that must be settled before the lock.
+- **Luck and shared causes.** In simulation, H2 passes 1% to 8% of the time when the two agents are identical, under the two-question drop (D119). Questions that share a cause are not independent, so intervals are too narrow. Results are also shown by cause (D121).
 - **Likely an underestimate.** The answer format has a "comparable" field, which nudges both agents to think about comparability, so real unprompted error rates are probably higher.
 - **One model, five companies, eight quarters, one frozen snapshot.**
 
@@ -178,6 +178,14 @@ These are narrower. Each row is one decision the code had to make. The owner has
 | D113 | Line endings | Unix, in `.gitattributes` | Hashes depend on exact bytes | None of note |
 | D114 | Novelty claim | Narrowed; FinVerify named | The day 1 search missed it | A smaller claim |
 | D115 | Labeler agreement | A warning light, not proof | Four models shared the same blind spots in one study | More rereading |
+| D116 | Report counts | Print the counts D57, D84 and D86 promised | They were computed or described, never shown | Two more tables |
+| D117 | Labeler rerun | `label --rerun` counts changed labels | D94 promised that count | Doubles labeling time |
+| D118 | Scorer bug after the sealed run | Original kept; a corrected version beside it | Neither hide a bug nor rescore quietly | Two sets of numbers; a written rule |
+| D119 | H2 drop | Two questions' worth for condition 1 | Luck passes fall from 3% to 23% to 1% to 8% | A medium real effect is caught less often |
+| D120 | Little baseline error | H2 "not supported (not testable)" | Nothing to reduce | Can look like an excuse |
+| D121 | Causes | Each difference names `TICKER.category`; at most 4 traps per cause; results by cause | Shared causes are not independent evidence | May mean fewer traps |
+| D122 | Negative H1 | Reported first, as a result | Wording fixed before the data | None of note |
+| D123 | Labeler pilot | `label --limit 2` before the full run | The runtime was a guess | A pilot may not be typical |
 
 ## Threat to validity: circularity
 
@@ -254,9 +262,11 @@ Each risk has an ID used in `docs/decisions.md`. "Remaining" is what stays true 
 | L51 | The labeler is too weak to be a useful check | High disagreement that says little about the labels | Cause is recorded for each disagreement; low kappa is not a gate (D38) | A weak labeler that agrees by luck looks like support |
 | L52 | Labels do not repeat on another computer | Someone rerunning the labeler gets different labels and doubts the result | Raw responses, build, weights checksum and processor are recorded; a same-machine rerun is reported | Not measured on a second computer |
 | L53 | Questions were drafted privately before the table was frozen | The table could have been shaped by the questions | Order rule at Checkpoint 1a; push at each checkpoint | Git cannot show files that were never committed |
-| L54 | H2 can be "supported" when the agents are identical | A lucky pass is reported as an effect | Simulated false pass rate published beside the rule; unflagged-rate check; paired interval always shown; margin amendment proposed | 3% to 23% at the current margin with 3 samples, about 30% with 1 sample |
+| L54 | H2 can be "supported" when the agents are identical | A lucky pass is reported as an effect | Simulated false pass rate published beside the rule; unflagged-rate check; paired interval always shown; margin amendment proposed | 1% to 8% under the two-question drop with 3 samples (D119); higher with 1 sample |
 | L55 | The primary interval is too narrow for small groups | A reader trusts it too much | Wilson beside it; raw counts; zero width flagged; no interval on 4 held-out traps | Under-coverage remains at 7 controls |
 | L56 | Someone has already run this test | The novelty claim is wrong | Two searches, on 2026-11-28 and 2026-12-18; claim worded as "we found no"; search repeated before the write-up | New papers appear weekly |
+| L57 | Questions that share a cause are not independent evidence | Intervals too narrow; a result can rest on one company's accounting | Each difference names its cause; at most 4 traps per cause; results by cause and with each cause left out (D121) | The intervals still treat questions as independent |
+| L58 | "Not testable" can read as an excuse for a failed H2 | A reader thinks H2 was dodged | Label only; the verdict stays "not supported"; H1 always reported first (D120, D122) | A judgment about wording |
 
 ## Related work
 

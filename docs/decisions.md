@@ -438,6 +438,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 
 **Limits.** L3.
 
+**Amended by D122:** a result below 30% is reported first, as a result, with wording fixed in advance.
+
 ### D25. H2 rule, with a false-alarm guardrail
 
 **Decision.** H2 is supported if all three hold on the test set:
@@ -460,6 +462,8 @@ One entry per decision. Each entry says what was decided, why, the pros and cons
 **Amended by D35:** conditions 1 and 2 are scored on in-table traps only; held-out traps answer a separate question, H3.
 
 **Amended by D100 and D102:** the rule is unchanged, but simulation shows it can pass by luck. The owner decides on the margin before the lock.
+
+**Amended by D119 and D120:** condition 1 needs a drop of two questions' worth; with too little baseline error, H2 is reported as not supported (not testable).
 
 ### D26. Three samples per question, if the cost is approved
 
@@ -519,6 +523,8 @@ The table rule is written and committed after the table and **before** the quest
 **Limits.** L3.
 
 **Amended by D107:** the percentile bootstrap is too narrow at this size. The owner decides which interval leads before the lock.
+
+**Amended by D121:** the intervals treat questions as independent, so they are too narrow when questions share a cause; results are also shown by cause and with each cause left out.
 
 ### D29. Sealing through Cleanroom v0.2: lock, vault, guard, one run
 
@@ -1118,6 +1124,8 @@ The draw takes the category with the smallest SHA-256 of `footnote-holdout-v1|se
 
 **New risks.** L35, L36, L37.
 
+**Amended by D116:** the held-out name count is now printed in section 5.
+
 ### D58. How the table rule reads "differ" and "affects"
 
 **Decision.** The rule flags a category when the companies' values are not all equal and at least one company's entry says the category affects the question's metric. The fiscal calendar is handled only through the labels: it is flagged when a fiscal label in the question means different calendar quarters for the companies. Different year ends alone are not flagged.
@@ -1539,6 +1547,8 @@ The draw takes the category with the smallest SHA-256 of `footnote-holdout-v1|se
 
 **Limits.** L13.
 
+**Amended by D116:** the category counts are now printed in section 1.
+
 ### D85. An also-accepted category stands in for one missing required category
 
 **Decision.** An answer satisfies the categories when the number of required ones it misses is no more than the number of also-accepted ones it names.
@@ -1566,6 +1576,8 @@ The draw takes the category with the smallest SHA-256 of `footnote-holdout-v1|se
 **Alternatives.** Treating a named category as a flag (contradicts the agent's own verdict, and changes D23).
 
 **Limits.** L4, L13.
+
+**Amended by D116:** the count of hedged misses is now printed next to H1.
 
 ### D87. Reference contestants have no checked values, so never an RNWC
 
@@ -1673,6 +1685,8 @@ The draw takes the category with the smallest SHA-256 of `footnote-holdout-v1|se
 
 **New risks.** L51.
 
+**Amended by D123:** a two-question pilot times the labeler before the full run.
+
 ### D94. What "a rerun gives the same labels" may claim
 
 **Decision.** This narrows a claim in D38. The claim becomes: the same weights file, server build, settings and computer are expected to repeat the labels. Across different computers this is not promised. Run the labeler twice on this machine and report how many labels changed (`rerun_differences`). Publish the raw responses, so the labels can be checked without rerunning anything.
@@ -1688,6 +1702,8 @@ The draw takes the category with the smallest SHA-256 of `footnote-holdout-v1|se
 **Limits.** L24.
 
 **New risks.** L52.
+
+**Amended by D117:** `footnote label --rerun` runs the comparison.
 
 ### D95. The labeler sees every note for a company, and the same category definitions as the agents
 
@@ -1716,6 +1732,8 @@ The draw takes the category with the smallest SHA-256 of `footnote-holdout-v1|se
 **Alternatives.** Cleanroom's count alone (reports reruns, does not stop them). A flag to allow reruns (easy to use quietly).
 
 **Limits.** L16. Someone who deletes the record files can get around this. Git history would show it only if they were committed.
+
+**Amended by D118:** what happens if a scoring bug is found after the sealed run.
 
 ### D97. What the lock covers, and how files are hashed
 
@@ -1778,6 +1796,8 @@ The draw takes the category with the smallest SHA-256 of `footnote-holdout-v1|se
 **Limits.** The simulated rates and correlations are assumptions, not estimates of these agents.
 
 **New risks.** L54.
+
+**Amended by D119 and D121:** the owner approved the two-question drop on 2026-12-20. The claim that more questions are the real fix was wrong: with a fixed margin, more questions do not lower the luck rate, and questions that share a cause add little.
 
 ### D101. A one-sample fallback weakens H2, not only stability
 
@@ -1974,3 +1994,126 @@ The draw takes the category with the smallest SHA-256 of `footnote-holdout-v1|se
 **Alternatives.** Add more models (they share blind spots, so this helps less than it seems). Drop the labeler (loses the warning light).
 
 **Limits.** L24. A note nobody collected stays unseen by both.
+
+---
+
+## Part L. Changes after the review of D45 to D115 (2026-12-20)
+
+A review on 2026-12-20 checked the build decisions against the code and found four promises the code did not keep and one wrong claim. The owner approved five plan changes the same day. No data, question or label existed at the time.
+
+### D116. The report prints the counts that D57, D84 and D86 promised
+
+**Decision.** Section 1 now has a table for each agent: caught, caught naming nothing extra, caught with extra categories, caught by naming all five, and answers that said comparable yet named the right category. Section 5 adds how often each agent names the held-out category on questions where it does not apply. Tests check that both are printed.
+
+**Why.** The review found these counts were either computed and never shown (`category_report`) or only described (the held-out name count). A decision that promises a number the reader never sees is broken without anyone noticing.
+
+**Pros.** The report now matches the decisions. The weaknesses those decisions name are visible as numbers.
+
+**Cons.** Two more tables for the reader.
+
+**Alternatives.** Delete the promises from D57, D84 and D86 (hides exactly the weaknesses they were written to expose).
+
+**Limits.** L13, L35. The counts are descriptive and change no verdict.
+
+### D117. `footnote label --rerun` compares two labeler runs
+
+**Decision.** `footnote label --rerun` runs the labeler again into `labeler/rerun/`, compares each question's flag and categories with the first run, prints the ids that changed and saves them to `rerun_differences.json`. It refuses to run without a finished first run.
+
+**Why.** D94 promised a count of labels that change on a second run. The function existed, but no command called it.
+
+**Pros.** One command gives the number D94 reports.
+
+**Cons.** A second run doubles the labeling time, as D94 already said.
+
+**Alternatives.** Compare the two files by hand (easy to skip, and not repeatable).
+
+**Limits.** L52. The claim covers the same computer only (D94).
+
+### D118. If a scoring bug is found after the sealed run
+
+**Decision.** The key is released only with the locked code, so the first findings always come from the locked scorer, and they are published as they are. If a bug is found later, the fix is committed with its own decision entry and a test that fails on the locked code. The corrected scores are computed from the same released key and the same recorded answers, and published beside the original under the heading "corrected scorer". The original is the pre-registered result and is never replaced. The write-up names every conclusion that differs, and `docs/sealed_attempts.md` lists both.
+
+**Why.** D96 said a fix needs a visible decision entry but gave no procedure. Replacing scores after seeing them is the quiet rerun this project forbids. Refusing ever to fix a real bug would publish a known error.
+
+**Pros.** Nothing is replaced silently, and a real bug can still be fixed in public.
+
+**Cons.** Two sets of numbers. This is a written rule, not code: once released, the key is on the owner's computer.
+
+**Alternatives.** Re-lock and release again (the code refuses, because only one sealed run is allowed). Never correct (publishes a known error). Replace the original (rescoring after seeing results).
+
+**Limits.** L16.
+
+### D119. H2's first condition needs a drop of two questions' worth (amends D25 and D100)
+
+**Decision.** Approved by the owner on 2026-12-20. Condition 1 of H2 now asks for footnote's RNWC rate to be lower by at least two questions' worth (`H2_DROP_QUESTIONS`). Conditions 2 and 3 keep one question's worth (`MARGIN_QUESTIONS`). The check that the unflagged rate also fell (D102) uses the same two-question drop. The lock records both numbers.
+
+**Why.** In simulation, two identical agents pass the one-question rule 3% to 23% of the time with three samples, and 1% to 8% under the two-question rule. A side effect closes a gap found in D102: footnote can no longer pass on wrong figures alone, because two questions of lower RNWC from wrong figures cost two questions of value accuracy, one more than allowed. D100 also said more questions were "the real fix". That was wrong. With a fixed one-question margin, identical agents still pass 21% to 23% of the time at 45 in-table traps (simulation of 2026-12-19). The margin, not the number of questions, sets the luck rate.
+
+**Pros.** A pass means more. One way to game H2 is closed.
+
+**Cons.** A medium real effect, from missing 50% of traps to 30%, now passes 64% to 75% of the time instead of 80% to 94%. It changes an approved rule, which is allowed only because no data, question or label exists.
+
+**Alternatives.** Keep one question (a pass by luck stays likely). Three questions (luck 0% to 2%, but the medium effect passes about 40% of the time). A margin that grows with the number of questions (a fraction, which brings back rounded rates, D105).
+
+**Limits.** L54. The simulated rates and correlations are assumptions.
+
+### D120. H2 is "not testable" when the baseline makes too few errors
+
+**Decision.** If the baseline's RNWC count on in-table traps is below two questions' worth, condition 1 cannot pass. H2 is then labelled "not supported (not testable)", with the reason and a pointer to H1. The verdict stays "not supported" for every count, check and fragility search. Only the label changes.
+
+**Why.** With few baseline errors there is nothing for footnote to reduce, and a plain "not supported" would read as "the table does not help", which the data cannot show. FinVerify's low share of comparability errors (D114) is a reason to expect this may happen.
+
+**Pros.** An honest reading of a likely outcome, fixed before the data.
+
+**Cons.** It can look like an escape hatch. That is why the verdict itself does not change and H1 is always read first.
+
+**Alternatives.** Plain "not supported" (misleading in this case). "Not evaluable" (wrong, because the groups are not empty, and it would drop H2 out of the fragility count).
+
+**Limits.** L58.
+
+**New risks.** L58.
+
+### D121. Each difference names its cause, with a cap per cause and results by cause
+
+**Decision.** Every key entry with a recorded difference names its cause as `TICKER.category`: the company whose accounting creates the difference, and the table field it falls under. The category must be one the difference names. `key-check` and sealing refuse a missing cause, and more than 4 traps on one cause (`key.max_traps_per_cause` in the config). Section 6 of the report shows unflagged answers by cause, and H1 and H2 with each cause left out in turn. The first screen gives the number of distinct causes and says the intervals are too narrow when causes repeat. The bootstrap is unchanged.
+
+**Why.** An agent misses Block's bitcoin accounting for one reason, so every question built on it is close to one observation. In simulation, with 15 traps resting on 6 causes, the spread of a measured miss rate grows from about 12 to 19 points. Raising the number of traps from 19 to 28 then hardly changes how often H1 passes. A fixed format of company plus field stops one cause being split by quarter to get round the cap.
+
+**Pros.** The reader sees how many independent facts the result rests on, and a result carried by one cause is visible.
+
+**Cons.** The cap may mean fewer traps if the filings hold few real differences. Which company "creates" a difference is still the owner's judgment.
+
+**Alternatives.** A bootstrap over causes (with about 6 clusters it is unreliable itself). No cap (one fact could carry the result). More questions (adds little when they share causes).
+
+**Limits.** L3, L57. The cap of 4 is a convention. It can change before Checkpoint 1b, with a decision entry.
+
+**New risks.** L57.
+
+### D122. A negative H1 is reported as a result
+
+**Decision.** The 30% rule is unchanged. If H1 is not supported, section 1 says first that this is a result: the baseline rarely made this error on these questions. H2 is then likely to be not testable (D120). The write-up leads with H1 whichever way it goes.
+
+**Why.** FinVerify found that 8 of 190 errors (4.2%) were comparability errors. It measured something different, but it raises the chance that H1 fails. Fixing the wording now stops a failed H1 being buried or reframed later.
+
+**Pros.** Keeps rule 14, which says negative results stay in.
+
+**Cons.** None of note.
+
+**Alternatives.** Lower the 30% bar now (moves the bar toward the expected result). Add a new hypothesis (not pre-registered).
+
+**Limits.** L3, L56.
+
+### D123. Time the labeler on a pilot before the full run
+
+**Decision.** `footnote label --limit N` labels the first N questions into `labeler/pilot-N/` and prints the seconds per question and a projection for all questions. Run it with N = 2 before the full run. Pilot labels are never used for agreement. Frozen owner labels are still required first.
+
+**Why.** The 8 to 14 hours in `docs/methods.md` was a guess. Two questions measure the real time on this machine.
+
+**Pros.** Cheap, and it replaces a guess with a measurement.
+
+**Cons.** The first questions may be shorter or longer than average.
+
+**Alternatives.** Rely on the guess, or start the full run and wait.
+
+**Limits.** L51.
+

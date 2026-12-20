@@ -251,6 +251,7 @@ def seal_plan(cfg: Mapping[str, Any]) -> SealPlan:
         agent_database=cfg["paths"]["agent_db"],
         checksums_file=cfg["snapshot"]["checksums_file"],
         table_changes=dict(cfg["scoring"].get("table_changes") or {}),
+        max_traps_per_cause=cfg["key"]["max_traps_per_cause"],
     )
 
 

@@ -24,7 +24,7 @@ from footnote import cli, workflow
 from footnote.config import ROOT, load_config
 from footnote.holdout import draw_category
 from footnote.labeler.prompt import Label
-from footnote.schema import CATEGORIES, METRICS, read_jsonl
+from footnote.schema import CATEGORIES, COMPANIES, METRICS, read_jsonl
 
 ACC = "0000000001-25-000001"
 QUOTE = {"accession": ACC, "section": "Synthetic note", "quote": "Synthetic quote."}
@@ -45,6 +45,7 @@ def key_row(i, category, held):
                        "size": part / 1000, "changes_direction": False, "formula": "g1 / g2",
                        "figures": figures},
         "citations": [QUOTE], "expected_caveat": "Synthetic.", "tier": "B",
+        "cause": f"{COMPANIES[int(i[1:]) % 5]}.{category or CATEGORIES[0]}",
     }  # fmt: skip
 
 

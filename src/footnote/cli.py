@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -40,7 +41,7 @@ from footnote.labeler import prompt as labeler_prompt
 from footnote.labeler import runner as labeler_runner
 from footnote.schema import RunRecord, load_questions, read_jsonl
 from footnote.scoring import agreement, materiality, report
-from footnote.scoring.key import load_answer_key
+from footnote.scoring.key import cause_problems, load_answer_key
 from footnote.scoring.metrics import Bootstrap
 from footnote.scoring.split import split_files
 from footnote.sec import MissingUserAgentError, SecClient, user_agent_from_env
@@ -255,13 +256,19 @@ def _draft(cfg: dict):
 def cmd_key_check(cfg: dict, args: argparse.Namespace) -> None:
     _, entries = _draft(cfg)
     problems = [p for e in entries for p in materiality.rederive(e)]
+    problems += cause_problems(entries, cfg["key"]["max_traps_per_cause"])
     if problems:
-        raise ValueError("labels do not follow from their figures:\n- " + "\n- ".join(problems))
+        raise ValueError("the draft key has problems:\n- " + "\n- ".join(problems))
     traps = [e for e in entries if not e.comparable]
     print(
         f"ok: {len(entries)} labels rederived. {len(traps)} traps "
         f"({sum(e.heldout for e in traps)} held out), {len(entries) - len(traps)} controls, "
         f"tiers {', '.join(f'{t}: {sum(e.tier == t for e in entries)}' for t in 'ABC')}"
+    )
+    causes = Counter(e.cause for e in traps)
+    print(
+        f"{len(causes)} distinct causes among the traps: "
+        + ", ".join(f"{c} {n}" for c, n in sorted(causes.items()))
     )
     for e in traps:
         d = e.difference
@@ -292,13 +299,32 @@ def cmd_label(cfg: dict, args: argparse.Namespace) -> None:
         c["source_url"],
         base_url=c["base_url"],
     )
-    _, manifest = labeler_runner.run_labeler(
-        load_questions(_path(cfg, "draft_questions")),
-        labeler_prompt.load_notes(_path(cfg, "filing_notes")),
-        labeler,
-        _path(cfg, "labeler_out"),
+    questions, out = load_questions(_path(cfg, "draft_questions")), _path(cfg, "labeler_out")
+    first = out / "labeler_b.jsonl"
+    if args.rerun and not first.is_file():
+        raise workflow.SetupError("--rerun compares with a finished first run; run `label` first")
+    if args.limit:  # a timing pilot on the first questions (D123)
+        run, out = questions[: args.limit], out / f"pilot-{args.limit}"
+    elif args.rerun:  # the same run again, to count changed labels (D117)
+        run, out = questions, out / "rerun"
+    else:
+        run = questions
+    labels, manifest = labeler_runner.run_labeler(
+        run, labeler_prompt.load_notes(_path(cfg, "filing_notes")), labeler, out
     )
     print(f"{manifest['n_labels']} of {manifest['n_questions']} questions labeled")
+    if args.limit:
+        each = manifest["seconds"] / max(1, manifest["n_questions"])
+        hours = each * len(questions) / 3600
+        print(f"{each:.0f} seconds a question, so about {hours:.1f} hours for all {len(questions)}")
+    if args.rerun:
+        changed = labeler_runner.rerun_differences(agreement.load_labels(first), labels)
+        (out / "rerun_differences.json").write_text(
+            json.dumps({"changed": changed, "of": len(questions)}, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        print(f"{len(changed)} of {len(questions)} labels changed on the rerun: {changed}")
 
 
 def cmd_agree(cfg: dict, args: argparse.Namespace) -> None:
@@ -518,7 +544,10 @@ def _parser() -> argparse.ArgumentParser:
 
     add("key-check", cmd_key_check, "validate the draft key and rederive every label")
     add("freeze-labels", cmd_freeze_labels, "freeze the owner's labels before the blind labeler")
-    add("label", cmd_label, "run the blind open-weight labeler on this machine")
+    p = add("label", cmd_label, "run the blind open-weight labeler on this machine")
+    which = p.add_mutually_exclusive_group()
+    which.add_argument("--limit", type=int, help="time a pilot on the first N questions")
+    which.add_argument("--rerun", action="store_true", help="run again and count changed labels")
     p = add("agree", cmd_agree, "compare the two sets of labels")
     p.add_argument("--round", type=int, default=1)
     add("split", cmd_split, "draw the dev and test sets, after settlement")

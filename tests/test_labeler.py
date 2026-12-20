@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import ast
 import json
 import sys
@@ -273,3 +274,56 @@ def test_a_note_is_immutable():
     note = FilingNote("AFRM", ACC, "s", "t", "0")
     with pytest.raises(AttributeError):
         note.text = "changed"
+
+
+def test_label_command_times_a_pilot_and_counts_rerun_changes(tmp_path, monkeypatch, capsys):
+    from footnote import cli
+
+    sealed = tmp_path / "eval" / "sealed"
+    (sealed / "labeler").mkdir(parents=True)
+    (sealed / "owner_labels.jsonl").write_text("", encoding="utf-8")
+    cfg = {
+        "paths": {
+            "draft_key": str(sealed / "draft_key.jsonl"),
+            "draft_questions": str(sealed / "draft_questions.jsonl"),
+            "filing_notes": str(tmp_path / "notes"),
+            "labeler_out": str(sealed / "labeler"),
+        },
+        "labeler": {
+            "model_name": "m",
+            "weights_path": "w.gguf",
+            "weights_sha256": "0" * 64,
+            "source_url": "https://example.invalid",
+            "base_url": "http://127.0.0.1:8080",
+        },
+    }
+    ids = ["q1", "q2", "q3", "q4"]
+    first = [Label(i, True, (), "p", "", True, None, "r") for i in ids]
+    calls = []
+
+    def fake_run(questions, notes, labeler, out):
+        calls.append(([q for q in questions], out))
+        second = [replace(first[0], comparable=False, categories=("revenue_basis",)), *first[1:]]
+        labels = second[: len(questions)]
+        return labels, {"n_labels": len(labels), "n_questions": len(questions), "seconds": 60.0}
+
+    monkeypatch.setattr(cli, "load_questions", lambda path: ids)
+    monkeypatch.setattr(cli.labeler_prompt, "load_notes", lambda path: [])
+    monkeypatch.setattr(cli.labeler_runner, "run_labeler", fake_run)
+    monkeypatch.setattr(cli.agreement, "load_labels", lambda path: first)
+
+    def run(**kw):
+        cli.cmd_label(cfg, argparse.Namespace(**{"limit": None, "rerun": False, **kw}))
+
+    with pytest.raises(cli.workflow.SetupError, match="finished first run"):
+        run(rerun=True)
+    run(limit=2)
+    assert calls[-1][0] == ["q1", "q2"] and calls[-1][1].name == "pilot-2"
+    assert "30 seconds a question, so about 0.0 hours for all 4" in capsys.readouterr().out
+    (sealed / "labeler" / "labeler_b.jsonl").write_text("", encoding="utf-8")
+    (sealed / "labeler" / "rerun").mkdir()
+    run(rerun=True)
+    assert calls[-1][1].name == "rerun"
+    assert "1 of 4 labels changed on the rerun: ['q1']" in capsys.readouterr().out
+    saved = json.loads((sealed / "labeler" / "rerun" / "rerun_differences.json").read_text())
+    assert saved == {"changed": ["q1"], "of": 4}

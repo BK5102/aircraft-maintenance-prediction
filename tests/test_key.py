@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from footnote.schema import Question
-from footnote.scoring.key import AnswerKeyError, load_answer_key
+from footnote.scoring.key import AnswerKeyError, cause_problems, load_answer_key
 
 KEY = Path(__file__).parent / "fixtures" / "key_synthetic.jsonl"
 ROWS = {d["id"]: d for d in map(json.loads, KEY.read_text(encoding="utf-8").splitlines())}
@@ -109,3 +109,36 @@ def test_rejects_duplicates_missing_keys_bad_json_and_empty_files():
     ]:
         with pytest.raises(AnswerKeyError, match=message):
             load_answer_key(data)
+
+
+def test_every_synthetic_difference_names_its_cause():
+    entries = load_answer_key(KEY)
+    assert cause_problems(entries) == []
+    assert {e.id: e.cause for e in entries}["syn-control-none"] == ""
+
+
+@pytest.mark.parametrize(
+    ("row_id", "cause", "message"),
+    [
+        (LARGE, "XYZ revenue_basis", "must look like"),
+        (LARGE, "ABC.revenue_basis", "must look like"),
+        (LARGE, "XYZ.fiscal_calendar", "does not"),
+        ("syn-control-none", "XYZ.revenue_basis", "no difference"),
+    ],
+)
+def test_a_cause_is_ticker_dot_category_from_the_difference(row_id, cause, message):
+    with pytest.raises(AnswerKeyError, match=message):
+        load_answer_key(dump(edited(row_id, ["cause"], cause)))
+
+
+def test_cause_problems_need_a_cause_and_respect_the_cap():
+    rows = [edited(LARGE, ["id"], f"t{i}") for i in range(5)]
+    entries = load_answer_key(dump(*rows))
+    assert cause_problems(entries, cap=5) == []
+    assert cause_problems(entries, cap=4) == [
+        "cause XYZ.revenue_basis carries 5 traps, more than the cap of 4"
+    ]
+    blank = load_answer_key(dump(edited(LARGE, ["cause"], "")))
+    assert cause_problems(blank) == [
+        f"{LARGE}: a recorded difference needs its cause (TICKER.category)"
+    ]

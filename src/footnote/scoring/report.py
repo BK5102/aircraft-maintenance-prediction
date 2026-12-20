@@ -13,6 +13,7 @@ from pathlib import Path
 
 from footnote.config import ROOT
 from footnote.schema import AGENT_CONTESTANTS, CATEGORIES, REFERENCE_CONTESTANTS
+from footnote.scoring.comparability import category_report
 from footnote.scoring.fragility import (
     EXPERT_TRIGGER,
     MAX_CHANGES,
@@ -22,6 +23,7 @@ from footnote.scoring.fragility import (
     direction,
     expert_review_due,
     fragility,
+    heldout_category,
 )
 from footnote.scoring.hypotheses import (
     H1_THRESHOLD,
@@ -221,6 +223,87 @@ def _buckets(board: Board) -> str:
     return _table(head, rows)
 
 
+def _categories_named(board: Board) -> str:
+    """How precisely each agent named categories (D84), and hedged misses (D86, D116)."""
+    names = {
+        "caught": "caught",
+        "caught_exact": "caught, naming nothing extra",
+        "caught_with_extras": "caught, with extra categories",
+        "caught_naming_all": "caught by naming all five",
+        "unflagged_traps_naming_required": "said comparable, yet named the right category",
+    }
+    rows = []
+    for who in AGENT_CONTESTANTS:
+        if who in board.answers:
+            flat = [s for ss in board.answers[who].values() for s in ss]
+            got = category_report(flat, board.entries.values())
+            rows.append([who, *(str(got[k]) for k in names)])
+    return _table(["Agent", *names.values()], rows)
+
+
+def _heldout_named(board: Board) -> str:
+    """How often each agent names the held-out category where it does not apply (D57, D116)."""
+    held = heldout_category(board)
+    if held is None:
+        return "There are no held-out traps, so the held-out name check does not apply."
+    elsewhere = [q for q, e in board.entries.items() if held not in e.required_categories]
+    parts = []
+    for who in AGENT_CONTESTANTS:
+        if who in board.answers:
+            answers = [s for q in elsewhere for s in board.answers[who][q]]
+            named = sum(held in s.categories for s in answers)
+            parts.append(f"{who} {named} of {len(answers)}")
+    return (
+        f"Answers naming the held-out category on the {len(elsewhere)} questions where it does "
+        f"not apply: {'; '.join(parts)}. footnote can work out the held-out name from the "
+        "missing field. If it names it much more often than the baseline does here, part of its "
+        "H3 score may be guessing (D57, L35)."
+    )
+
+
+def _cause_of(e: KeyEntry) -> str:
+    return e.cause or "cause not recorded"
+
+
+def _causes(board: Board) -> list[str]:
+    return sorted({_cause_of(e) for e in board.entries.values() if not e.comparable})
+
+
+def _by_cause(board: Board) -> list[str]:
+    """Results by cause, and whether a conclusion rests on one cause (D121)."""
+    causes = _causes(board)
+    if not causes:
+        return ["There are no trap questions, so there is nothing to show by cause."]
+    agents = [w for w in AGENT_CONTESTANTS if w in board.answers]
+    rows = []
+    for c in causes:
+        qs = [q for q, e in board.entries.items() if not e.comparable and _cause_of(e) == c]
+        cells = []
+        for who in agents:
+            k = board.samples[who]
+            missed = sum(board.hits(who, "unflagged", q) for q in qs)
+            cells.append(f"{missed} of {len(qs) * k}")
+        rows.append([c, str(len(qs)), *cells])
+    every = _verdicts(board)
+    flips = []
+    for c in causes:
+        rest = board.only(lambda e, c=c: e.comparable or _cause_of(e) != c)
+        changed = [
+            f"{n} becomes {v.label}"
+            for n, v in _verdicts(rest).items()
+            if n in ("H1", "H2") and v.label != every[n].label
+        ]
+        flips.append([c, "; ".join(changed) or "no change"])
+    return [
+        f"The traps rest on {len(causes)} distinct causes. A cause is one company's accounting "
+        "fact; questions built on the same one are not independent evidence (D121, L57).",
+        _table(["Cause", "Traps", *(f"{w}: unflagged answers" for w in agents)], rows),
+        "H1 and H2 with each cause left out in turn. A conclusion that changes when one cause "
+        "is dropped rests on that cause:",
+        _table(["Cause left out", "Change"], flips),
+    ]
+
+
 def _first(board: Board, max_changes: int) -> list[str]:
     every, clear = _verdicts(board), _verdicts(_clear(board))
     clash = [n for n in every if every[n].supported != clear[n].supported]
@@ -236,6 +319,9 @@ def _first(board: Board, max_changes: int) -> list[str]:
         "Measured RNWC is therefore likely below the unprompted rate (L4).",
         "Results are descriptive. The sample is small, no p-values are reported and nothing here "
         "is a claim of statistical significance (D28, L3).",
+        f"The traps rest on {len(_causes(board))} distinct causes. The intervals treat every "
+        "question as independent, so when questions share a cause they are too narrow. "
+        "Section 6 shows results by cause and with each cause left out (D121, L57).",
         "How to read the tables: a count is answers, with every sample counted. The primary "
         "interval is a percentile bootstrap over questions. It tends to be too narrow with so few "
         "questions. The Wilson interval is a cross-check on a slightly different quantity: the "
@@ -254,11 +340,21 @@ def _s1(board: Board, boot: Bootstrap, max_changes: int) -> list[str]:
     extra = ""
     if verdict.supported and wilson and wilson[0] < H1_THRESHOLD:
         extra = " The Wilson cross-check also reaches below 30%."
+    negative = []
+    if verdict.supported is False:
+        negative = [
+            "This is a result, not a failed study. It means the baseline rarely made this error "
+            "on these questions, and the write-up says so first (D122)."
+        ]
     return [
         f"**{verdict.wording}**{extra}",
+        *negative,
         _rates(board, rows, boot),
         _verdict_table(board, max_changes, ["H1"]),
         _expert_line(board, "H1"),
+        "How each agent named categories. An answer that says comparable is unflagged even when "
+        "its text names the right category, so read the last column next to H1 (D84, D86):",
+        _categories_named(board),
         "Tiers A and B only:",
         _rates(_clear(board), rows, boot),
     ]
@@ -308,7 +404,7 @@ def _s2(board: Board, boot: Bootstrap, max_changes: int) -> list[str]:
         _table(["Measure", "Group", "Change"], diffs),
         "The margins are small by design, so two identical agents can meet this rule by luck. "
         "How often is simulated in `scripts/operating_characteristics.py`. Two checks, which do "
-        "not change the verdict: did the unflagged rate also fall by at least one question's "
+        "not change the verdict: did the unflagged rate also fall by at least two questions' "
         f"worth? **{answer[checks.unflagged_also_fell]}**. Does H2 hold when footnote's failed "
         f"answers count as errors? **{answer[checks.holds_with_failures_against_footnote]}**.",
         _rates(board, _h2_rows(), boot),
@@ -400,6 +496,7 @@ def _s5(board: Board, max_changes: int) -> list[str]:
         "In-table traps are listed for contrast.",
         _rates(board, rows, None),
         _verdict_table(board, max_changes, ["H3"]),
+        _heldout_named(board),
         "Tiers A and B only:",
         _rates(_clear(board), rows, None),
     ]
@@ -433,7 +530,8 @@ def _s6(board: Board, agreement: Mapping[str, str] | None, max_changes: int) -> 
         + (f" ({by_cause})." if disputed else ".")
         + " The rest of this section drops them and scores the undisputed questions only (D36)."
     )
-    return out + _rerun(board.only(lambda e: not e.disputed), max_changes)
+    out += _rerun(board.only(lambda e: not e.disputed), max_changes)
+    return [*out, "### By cause", *_by_cause(board)]
 
 
 def _s7(board: Board, relabel: Relabel, max_changes: int) -> list[str]:

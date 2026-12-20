@@ -8,12 +8,13 @@ from __future__ import annotations
 import json
 import math
 import re
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import MISSING, fields
 from pathlib import Path
 from typing import Any
 
-from footnote.schema import CATEGORIES, Question
+from footnote.schema import CATEGORIES, COMPANIES, Question
 from footnote.scoring.materiality import tier
 from footnote.scoring.types import (
     DIFFERENCE_KINDS,
@@ -26,6 +27,8 @@ from footnote.scoring.types import (
 
 _ACCESSION = re.compile(r"[0-9]{10}-[0-9]{2}-[0-9]{6}")
 _FIGURE_ID = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
+_CAUSE = re.compile(rf"({'|'.join(COMPANIES)})\.({'|'.join(CATEGORIES)})")
+MAX_TRAPS_PER_CAUSE = 4  # default; the config can set another value before Checkpoint 1b (D121)
 _TABLE_FILE = re.compile(r"(companies|holdout)\.ya?ml|comparability/", re.IGNORECASE)
 
 
@@ -101,6 +104,7 @@ def entry_from_dict(d: dict[str, Any]) -> KeyEntry:
         _need(not d["both_noted"], "both_noted applies to controls only")
         _text(d["expected_caveat"], "expected_caveat")
     _need(isinstance(d["expected_caveat"], str), "expected_caveat must be text")
+    _cause(d["cause"], diff)
 
     return KeyEntry(
         **{
@@ -111,6 +115,40 @@ def entry_from_dict(d: dict[str, Any]) -> KeyEntry:
             "citations": citations,
         }
     )
+
+
+def _cause(cause: Any, diff: Difference) -> None:
+    """A cause is empty or TICKER.category, and its category is one the difference names."""
+    _need(isinstance(cause, str), "cause must be text")
+    if not cause:
+        return
+    _need(diff.kind != "none", "no difference is recorded, so there is no cause")
+    _need(bool(_CAUSE.fullmatch(cause)), f"cause {cause!r} must look like XYZ.revenue_basis")
+    _need(
+        cause.split(".")[1] in diff.categories,
+        f"cause {cause!r} names a category the difference does not",
+    )
+
+
+def cause_problems(entries: Iterable[KeyEntry], cap: int = MAX_TRAPS_PER_CAUSE) -> list[str]:
+    """Every difference names its cause, and no cause carries more than `cap` traps (D121).
+
+    Checked by `key-check` and again before sealing, not by the loader, so that partial keys
+    still load while they are being written.
+    """
+    entries = list(entries)
+    out = [
+        f"{e.id}: a recorded difference needs its cause (TICKER.category)"
+        for e in entries
+        if e.difference.kind != "none" and not e.cause
+    ]
+    counts = Counter(e.cause for e in entries if not e.comparable and e.cause)
+    out += [
+        f"cause {c} carries {n} traps, more than the cap of {cap}"
+        for c, n in sorted(counts.items())
+        if n > cap
+    ]
+    return out
 
 
 def _difference(d: Any) -> Difference:

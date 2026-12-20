@@ -66,7 +66,10 @@ def rows(items) -> str:
 
 def entry(i: str, *cats: str, heldout=False) -> KeyEntry:
     diff = Difference("categorical", cats) if cats else Difference("none")
-    return KeyEntry(i, not cats, cats, (), heldout, False, diff, (QUOTE,), "Synthetic.", "A")
+    cause = f"XYZ.{cats[0]}" if cats else ""
+    return KeyEntry(
+        i, not cats, cats, (), heldout, False, diff, (QUOTE,), "Synthetic.", "A", cause=cause
+    )
 
 
 def question(i: str) -> Question:

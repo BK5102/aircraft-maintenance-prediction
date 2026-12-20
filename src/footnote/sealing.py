@@ -35,7 +35,7 @@ from footnote.ingest import SnapshotError, verify_checksums
 from footnote.schema import RunRecord, load_questions, read_jsonl
 from footnote.scoring import fragility, hypotheses, materiality
 from footnote.scoring.agreement import key_mismatches, load_owner_labels
-from footnote.scoring.key import load_answer_key
+from footnote.scoring.key import cause_problems, load_answer_key
 from footnote.scoring.split import check_pair
 
 SEALED_DIRS = ("eval/sealed", "comparability/sealed")
@@ -73,10 +73,13 @@ RULES: dict[str, Any] = {
     "H1_threshold": str(hypotheses.H1_THRESHOLD),
     "H2": (
         "supported if, on in-table traps and against the baseline, footnote's RNWC rate is lower "
-        "by at least the margin, its value accuracy is lower by at most the margin, and its "
+        "by at least the drop, its value accuracy is lower by at most the margin, and its "
         "false alarm rate on controls is higher by at most the margin (D25, D35)"
     ),
     "H2_margin_questions": hypotheses.MARGIN_QUESTIONS,
+    "H2_drop_questions": hypotheses.H2_DROP_QUESTIONS,
+    "H2_not_testable": "condition 1 cannot pass when the baseline's in-table RNWC count is below "
+    "the drop; the verdict is then 'not supported (not testable)' (D120)",
     "H3": "descriptive counts only: footnote catches more held-out traps than the baseline (D35)",
     "materiality_threshold": materiality.THRESHOLD,
     "sensitivity_thresholds": [0.05, 0.20],
@@ -132,6 +135,7 @@ class SealPlan:
     attempts_log: str = "docs/sealed_attempts.md"
     sources: Mapping[str, Sequence[str]] = field(default_factory=lambda: dict(SOURCES))
     require_pushed: bool = True
+    max_traps_per_cause: int = 4  # D121
 
     def path(self, name: str) -> Path:
         return self.root / getattr(self, name)
@@ -314,6 +318,7 @@ def check_key(plan: SealPlan) -> list[str]:
         out += materiality.rederive(e)
         if not e.comparable and e.heldout != (category in e.required_categories):
             out.append(f"{e.id}: the held-out flag does not match the held-out category")
+    out += cause_problems(entries, plan.max_traps_per_cause)
     if held := [e.id for e in dev if e.heldout]:
         out.append(f"held-out questions in dev: {held}")
 

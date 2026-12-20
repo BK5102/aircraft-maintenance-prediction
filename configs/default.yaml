@@ -84,6 +84,11 @@ scoring:
   bootstrap: {seed: 20261128, n_boot: 10000}
   table_changes: {}     # full commit hash -> decision id, for a table change after Checkpoint 1a
 
+key:
+  # Questions that share a cause are not independent, so no cause may carry more traps than
+  # this (D121). The owner may change it before Checkpoint 1b, with a decision entry.
+  max_traps_per_cause: 4
+
 split:
   seed: null            # set from a public beacon round announced first
   n_dev: 8

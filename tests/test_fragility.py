@@ -80,7 +80,7 @@ def test_search_equals_listing_every_combination(seed):
 
 def test_the_example_really_reverses_the_conclusion():
     checked = 0
-    for seed in range(6):
+    for seed in range(12):
         b = random_board(seed)
         for name, rule in conclusions(b).items():
             f = fragility(b, rule, 2)
@@ -148,10 +148,10 @@ def test_full_size_search_stays_fast_and_expert_trigger_is_tier_c_only():
         assert fragility(b, rule).verdict == official(b)[name]
 
     flat = ["RRR"] * 26
-    level = board(es, baseline=flat, footnote=["RRR"] * 25 + ["CCC"])
+    level = board(es, baseline=flat, footnote=["RRR"] * 24 + ["CCC", "CCC"])
     every = fragility(level, conclusions(level)["H2"])
-    assert every.changes == 1  # flipping that control into a trap gives footnote its one question
-    assert expert_review_due(level, "H2").example == ("q25",)
+    assert every.changes == 2  # flipping both controls into traps gives footnote its two questions
+    assert expert_review_due(level, "H2").example == ("q24", "q25")
     tier_a = level.relabelled(lambda e: entry(e.id, "control", tier="A") if e.comparable else e)
     assert expert_review_due(tier_a, "H2") is None
 

@@ -147,3 +147,25 @@ def test_dev_reports_go_to_artifacts_and_sealed_ones_to_docs(tmp_path):
     with pytest.raises(PermissionError, match="banner"):
         write_report(Report("dev", "numbers"), "artifacts/dev.md", root=tmp_path)
     assert write_report(Report("sealed", "x"), "docs/findings.md", root=tmp_path).exists()
+
+
+def test_promised_counts_are_printed():
+    text = build_report(*inputs(), relabel, boot=BOOT).text
+    h1 = text.split("## 1. H1")[1].split("## 2. H2")[0]
+    assert "said comparable, yet named the right category" in h1  # D84, D86
+    assert "caught, naming nothing extra" in h1
+    h3 = text.split("## 5. H3")[1].split("## 6.")[0]
+    assert "Answers naming the held-out category on the" in h3  # D57
+    assert "baseline 0 of" in h3
+
+
+def test_results_by_cause_and_with_each_cause_left_out():
+    es, scored = inputs()
+    text = build_report(es, scored, relabel, boot=BOOT).text
+    assert "cause not recorded" in text
+    one = [replace(e, cause=f"XYZ.{CAT}") if not e.comparable else e for e in es]
+    text = build_report(one, scored, relabel, boot=BOOT).text
+    assert "The traps rest on 1 distinct causes" in text
+    section = text.split("### By cause")[1]
+    assert f"| XYZ.{CAT} | 6 |" in section
+    assert "H1 becomes not evaluable" in section  # every trap shares the one cause
