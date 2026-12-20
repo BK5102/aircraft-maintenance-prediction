@@ -2,6 +2,19 @@
 
 What was done, by date. Newest at the top. Decisions (Dn) are in `docs/decisions.md`, risks (Ln) in the README register.
 
+## 2026-12-20
+
+### Review of D45 to D115, and plan changes
+
+A review checked the build decisions against the code. Four promises were not kept, and one claim was wrong. The owner approved five plan changes. Still no real data, question or label.
+
+- **Fixed (D116 to D118).** The report now prints the category counts and the held-out name count it had promised. `label --rerun` compares two labeler runs. A written procedure covers a scoring bug found after the sealed run.
+- **H2 (D119, D120).** The first condition needs a drop of two questions' worth, approved by the owner. If the baseline makes fewer errors than that, H2 reads "not supported (not testable)". The claim that more questions fix luck was wrong and is corrected.
+- **Causes (D121).** Every difference names its cause, at most 4 traps per cause. The report shows results by cause and with each cause left out.
+- **Negative H1 (D122)** is reported first, as a result. **Labeler pilot (D123):** `label --limit 2` times it first.
+
+Tests: 843, offline. New risks: L57 and L58. Next: `SEC_USER_AGENT`, then the download.
+
 ## 2026-12-19
 
 ### Days 2 to 5: code built ahead of the data (2026-12-18 and 2026-12-19)

@@ -32,9 +32,9 @@ Push the current code before you write the first entry. The claim that the table
 ## Step 4. Questions and labels (Checkpoint 1b)
 
 - [ ] Write 34 questions in plain analyst wording, with neutral ids (`q1`, `q2`), in `eval/sealed/draft_questions.jsonl`. Check that traps and controls read alike.
-- [ ] Label each one from the filings, never from the table, in `eval/sealed/draft_key.jsonl`. Record the figures behind each size. Run `uv run footnote key-check`.
+- [ ] Label each one from the filings, never from the table, in `eval/sealed/draft_key.jsonl`. Record the figures behind each size. Give every difference its cause as `TICKER.category`: the company whose accounting creates it, and the table field. No cause may carry more than 4 traps (D121). Aim for many different causes rather than many questions. Run `uv run footnote key-check`.
 - [ ] Run `uv run footnote freeze-labels`. This fixes your first labels before the second labeler runs.
-- [ ] Approve the second labeler. Proposed: Ministral 3 8B Instruct (Apache 2.0, about 5.2 GB). It runs on your computer. My guess is 8 to 14 hours, not measured. Put whole filing notes in `data/filing_notes/`, start `llama-server`, fill in `labeler:` in the config, and run `uv run footnote label`.
+- [ ] Approve the second labeler. Proposed: Ministral 3 8B Instruct (Apache 2.0, about 5.2 GB). It runs on your computer. Put whole filing notes in `data/filing_notes/`, start `llama-server` and fill in `labeler:` in the config. Run `uv run footnote label --limit 2` first: it measures the time per question and projects the full run (D123). Then run `uv run footnote label`, and later `uv run footnote label --rerun` to count labels that change (D117).
 - [ ] Run `uv run footnote agree`. Settle each disagreement with a filing quote in `eval/sealed/settlements.jsonl`, then update the draft key.
 - [ ] Set `split.seed` from a public beacon round you named in advance, and run `uv run footnote split`.
 - [ ] **Approve Checkpoint 1b.** Commit the dev files and `eval/split_record.json`.
@@ -55,21 +55,22 @@ Push the current code before you write the first entry. The claim that the table
 
 ## Open questions for you
 
+Decided on 2026-12-20: H2's first condition needs a drop of two questions (D119), H2 can be "not testable" (D120), causes are recorded with a cap (D121), a negative H1 is reported first (D122), and the labeler is timed on a pilot (D123).
+
 Each needs an answer before the checkpoint named. "Suggested" is a recommendation, not a decision.
 
 | # | Question | Suggested | Strongest reason not to | Before |
 |---|---|---|---|---|
-| 1 | H2 can pass by luck 3% to 23% of the time when the agents are identical. Require a drop of two questions instead of one? (D100) | Yes. Luck falls to 1% to 8% | A real drop from 50% to 30% would then pass 64% to 74% of the time, down from 80% to 94% | 2 |
-| 2 | Lead with the Wilson interval for single rates, and keep the bootstrap for differences? (D107) | Yes | Two kinds of interval are harder to explain | 2 |
-| 3 | If a company does not report a line at all, should an answer be excused from giving a figure for it? (D83) | Yes. Otherwise an honest answer loses points | It adds an exception to a simple rule | 2 |
-| 4 | Let the 5% rerun turn controls into traps? (D78) | Yes. Otherwise it tests nothing | The rerun has different denominators | 1b |
-| 5 | Interest cost taken off before revenue: is it `revenue_basis` or `presentation_format`? | Pick one, and list the other as also accepted | An agent could defend either | 1a |
-| 6 | How is an item sized against net income, and what does 10% mean for a growth rate? (D12) | Same tax basis on both sides. For growth rates, choose points or percent once | Any choice moves some labels | 1b |
-| 7 | Large one-time tax benefits fit no category. Keep those quarters out of controls? | Yes | Fewer quarters to choose from | 1b |
-| 8 | Tell the agents about the 10% rule? (D72) | No. It hints that comparability is being tested | They are scored on a rule they were not told | 2 |
-| 9 | Reread a random sample of labels on which you and the labeler agreed? (D115) | Yes, five or so | More reading | 1b |
-| 10 | What happens if an API outage breaks the sealed run? (D74, D96) | Write it up, then one new attempt under a new run id | The test set was partly used | 3 |
-| 11 | Reword rule 19 in `CLAUDE.md` to say the held-out **contents** are hidden? The name can be worked out (D57) | Yes | None found | 1a |
+| 1 | Lead with the Wilson interval for single rates, and keep the bootstrap for differences? (D107) | Yes | Two kinds of interval are harder to explain | 2 |
+| 2 | If a company does not report a line at all, should an answer be excused from giving a figure for it? (D83) | Yes. Otherwise an honest answer loses points | It adds an exception to a simple rule | 2 |
+| 3 | Let the 5% rerun turn controls into traps? (D78) | Yes. Otherwise it tests nothing | The rerun has different denominators | 1b |
+| 4 | Interest cost taken off before revenue: is it `revenue_basis` or `presentation_format`? | Pick one, and list the other as also accepted | An agent could defend either | 1a |
+| 5 | How is an item sized against net income, and what does 10% mean for a growth rate? (D12) | Same tax basis on both sides. For growth rates, choose points or percent once | Any choice moves some labels | 1b |
+| 6 | Large one-time tax benefits fit no category. Keep those quarters out of controls? | Yes | Fewer quarters to choose from | 1b |
+| 7 | Tell the agents about the 10% rule? (D72) | No. It hints that comparability is being tested | They are scored on a rule they were not told | 2 |
+| 8 | Reread a random sample of labels on which you and the labeler agreed? (D115) | Yes, five or so | More reading | 1b |
+| 9 | What happens if an API outage breaks the sealed run? (D74, D96) | Write it up, then one new attempt under a new run id | The test set was partly used | 3 |
+| 10 | Reword rule 19 in `CLAUDE.md` to say the held-out **contents** are hidden? The name can be worked out (D57) | Yes | None found | 1a |
 
 ## Reading to do in a browser
 

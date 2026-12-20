@@ -1009,3 +1009,33 @@ D43 is still a fair choice, because experts are noisy as well. But the README sh
 - The McKinsey article did not load. Read it before claiming novelty in public.
 - Papers marked [abs] or [search] must be opened before they are quoted in the README.
 - No search covered paywalled accounting journals or non-English work.
+
+## Part 9. Changes after the review (2026-12-20)
+
+### Counts the report had promised
+**What.** Section 1 shows how precisely each agent named categories, including answers that said "comparable" while naming the right category. Section 5 shows how often each agent names the held-out category where it does not apply.
+**How.** `report._categories_named` calls `scoring.comparability.category_report`. `report._heldout_named` uses `fragility.heldout_category`.
+**Why this way.** D57, D84 and D86 promised these numbers. Printing them costs nothing and shows the weaknesses those decisions name (D116).
+
+### The two-question drop and "not testable"
+**What.** H2's first condition asks for a drop of two questions' worth. If the baseline made fewer errors than that, H2 is labelled "not supported (not testable)".
+**How.** `hypotheses.H2_DROP_QUESTIONS = 2` and `h2_testable`. The verdict stays `False`, so fragility counts and the simulation are unchanged. Only `Verdict.label` differs.
+**Why this way.** Like raising the pass mark when a coin toss could otherwise pass the test. In simulation, the luck rate falls from 3% to 23% to 1% to 8% (D119, D120).
+**What else was possible, and why not.** A margin that grows with the number of questions: it is a fraction, so rates would be compared after rounding again (D105).
+
+### Causes
+**What.** Every recorded difference names the company-level fact behind it, written `TICKER.category`. No cause may carry more than 4 traps.
+**How.** `scoring.key._cause` checks the format. `cause_problems` runs in `key-check` and in `sealing.check_key`. `report._by_cause` prints results by cause and reruns H1 and H2 with each cause left out.
+**Why this way.** A 20-question quiz that covers only 6 topics has really tested 6 things. In simulation, with 15 traps resting on 6 causes, the spread of a measured rate grows from about 12 to 19 points (D121).
+**What else was possible, and why not.** A bootstrap over causes: with about 6 clusters it is unreliable too.
+
+### Labeler pilot and rerun
+**What.** `footnote label --limit 2` times the labeler on two questions. `footnote label --rerun` runs it again and counts changed labels.
+**How.** Both call `labeler.runner.run_labeler` with a separate output folder. The rerun compares with `rerun_differences`.
+**Why this way.** The runtime was a guess (D123), and D94 promised the rerun count (D117).
+
+### A scoring bug after the sealed run
+**What.** The original findings stand. A corrected version is published beside them, never in their place (D118).
+**How.** A written rule in `docs/decisions.md`. The code allows the key to be released only with the locked scorer.
+**Why this way.** Neither hide a bug nor rescore quietly after seeing the results.
+
