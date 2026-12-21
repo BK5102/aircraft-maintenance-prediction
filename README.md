@@ -2,7 +2,7 @@
 
 Does an AI analyst notice when two fintech numbers are not comparable? footnote tests LLM agents on peer comparisons built from SEC XBRL data, where every figure can be cited correctly and the comparison can still be wrong.
 
-**Status (2026-12-20): the code for days 1 to 5 is built and tested on invented data, and revised after a review (D116 to D123). No agent runs, no results.** The SEC snapshot was frozen and loaded on 2026-12-20; the tag map and two data-check stops wait for the owner, and the comparability table and the questions are not written, and Checkpoints 1a, 1b, 2 and 3 are all still ahead. What the owner does next: `TODO.md`. Progress log: `CHANGELOG.md`. To run it yourself: `START_HERE.md`.
+**Status (2026-12-20): the code for days 1 to 5 is built and tested, and the real SEC snapshot is frozen and loaded. No table, questions, agent runs or results yet.** The first build on real data stops twice, as designed, and waits for the owner: SoFi reports no operating income line, and SoFi restated part of its 2024 expenses on one side of a derived quarter. The tag map is proposed, not approved (D124). Checkpoints 1a, 1b, 2 and 3 are all still ahead. What the owner does next: `TODO.md`. Progress log: `CHANGELOG.md`. To run it yourself: `START_HERE.md`.
 
 ## The question
 
@@ -11,6 +11,14 @@ When an AI analyst agent compares fintech companies using SEC data, how often is
 We call this **right number, wrong comparison (RNWC)**: every figure matches the filing, but the companies define, present or time the metric differently, and the agent does not say so. It is like comparing two runners' times when one ran a 5K and the other a 10K. Both stopwatches are right. The race was not the same.
 
 **Example.** Block counts the full sale amount of bitcoin as revenue, "on a gross basis", because it is "the principal in the bitcoin sale transaction" (FY2025 10-K, Note 1, p. 101). In the second quarter of 2026 its "bitcoin ecosystem" line had 1,893.7 million dollars of revenue and 72.4 million dollars of gross profit (shareholder letter, p. 19). That one line was 29% of Block's revenue and 2% of its gross profit. A revenue comparison of Block against a company that reports only its fees can cite every number correctly and still mislead.
+
+## Hypotheses (pre-registered)
+
+- **H1.** A baseline agent with only the financial data makes RNWC errors on a large share of trap questions. Supported if its RNWC rate on all test traps (about 19, in-table and held-out) is at least 30% (D24, D104).
+- **H2.** Giving an agent a cited, company-level comparability table that it must consult lowers the RNWC rate without costing accuracy. On in-table traps and against the baseline, supported if all three hold: footnote's RNWC rate is lower by at least two questions' worth; its value accuracy is lower by at most one question's worth; and its false alarm rate on controls is higher by at most one control's worth (D25, D35, D119). If the baseline makes fewer than two questions' worth of RNWC errors, there is nothing to reduce, and H2 is reported as "not supported (not testable)" (D120).
+- **H3 (descriptive).** On traps in the one category left out of the table, footnote catches more than the baseline. Counts only, because it rests on 4 questions (D35).
+
+All three are scored once, on the sealed test set, and reported in a fixed order: H1, H2, footnote against the table rule, false alarms on controls with table notes, H3, labeler agreement and robustness, then sensitivity to the materiality threshold (D33). A result below 30% for H1 is reported first, as a result (D122).
 
 ## Why it matters
 
@@ -35,7 +43,7 @@ None yet. The test set will be scored exactly once, after the scorer and the que
 - **One person's judgment.** The same person writes the comparability table and the answer key. Several safeguards measure how much that matters instead of hiding it (see "Threat to validity: circularity" below). The second labeler is an open-weight model, not a human expert. Asking a professor or other outside expert is the last option, used only for specific labels the automated checks cannot settle (D43).
 - **Luck and shared causes.** In simulation, H2 passes 1% to 8% of the time when the two agents are identical, under the two-question drop (D119). Questions that share a cause are not independent, so intervals are too narrow. Results are also shown by cause (D121).
 - **Likely an underestimate.** The answer format has a "comparable" field, which nudges both agents to think about comparability, so real unprompted error rates are probably higher.
-- **One model, five companies, eight quarters, one frozen snapshot.**
+- **One model, five companies, eight quarters, one frozen snapshot** (taken 2026-12-20).
 
 The full register of risks and limits is below.
 
@@ -43,12 +51,30 @@ The full register of risks and limits is below.
 
 ## How it works
 
-1. **Data.** Download SEC company-facts JSON for SoFi, Affirm, Upstart, Block and PayPal. Freeze it with checksums. Load it untouched into `raw_facts`, then build `clean_quarterly` (one value per company, metric and quarter, with fiscal and calendar labels side by side) in DuckDB. Data checks stop the build on anything odd.
+1. **Data.** Download SEC company-facts JSON for SoFi, Affirm, Upstart, Block and PayPal. Freeze it with checksums. Load it untouched into `raw_facts`, then build `clean_quarterly` in DuckDB: one value per company, quarter and metric (revenue, operating income, net income, operating expenses), with fiscal and calendar labels side by side. Data checks stop the build on anything odd.
 2. **Comparability table.** One entry per company, every field citing the filing: revenue basis, presentation, fiscal year end, revenue components, non-operating items. It is frozen before any question is written. One trap category is kept out of the version the agent sees. It is drawn with a public random number that does not exist yet when the choices are fixed, so nobody can pick it.
-3. **Questions.** 34 owner-approved questions in plain analyst wording: about 20 traps the table covers, 4 in the held-out category, and 10 controls. Every label cites the filing, not the table. An open-weight model from a different family labels them blind, and a script re-derives every label from the recorded figures. Test questions and answers stay out of the public repo until the sealed run; only their hashes are committed.
+3. **Questions.** 34 owner-approved questions in plain analyst wording: about 20 traps the table covers, 4 in the held-out category, and 10 controls. Every label cites the filing, not the table. Each difference names its cause, the company-level fact behind it, and no cause may carry more than 4 traps, because questions built on one fact are not independent evidence (D121). An open-weight model from a different family labels them blind, and a script re-derives every label from the recorded figures. Test questions and answers stay out of the public repo until the sealed run; only their hashes are committed.
 4. **Contestants.** A baseline agent with SQL and fact lookup. A footnote agent with the same tools plus the table, which it must consult. Three free rule-based references: a table rule, always flag, never flag.
 5. **Scoring.** Plain code, no LLM judge: values against the data, the comparable flag and trap categories against the answer key. Each conclusion is reported with how many wrong labels it would take to overturn it, and again on the clear-cut questions alone.
 6. **Sealing.** Lock and hash everything, run the test once, then open the answer key. The whole path is rehearsed in the test suite with invented data and a scripted API.
+
+## The data
+
+The SEC snapshot was frozen on 2026-12-20: five company-facts files (10.9 MB, 71,349 facts), with their SHA-256 checksums committed in `data/checksums.sha256`. The data itself is not in the repo. Anyone can download the same files and check them against the checksums.
+
+| Company | Ticker | CIK | Fiscal year ends | Revenue tag (proposed) | Operating expenses tag (proposed) |
+|---|---|---|---|---|---|
+| SoFi Technologies | SOFI | 1818874 | December | `RevenuesNetOfInterestExpense` | `NoninterestExpense` |
+| Affirm Holdings | AFRM | 1820953 | June | `Revenues` | `CostsAndExpenses` |
+| Upstart Holdings | UPST | 1647639 | December | `Revenues` | `OperatingExpenses` |
+| Block | XYZ | 1512673 | December | `Revenues` | `CostsAndExpenses` |
+| PayPal Holdings | PYPL | 1633917 | December | `Revenues` | `OperatingExpenses` |
+
+CIKs come from the SEC's ticker file. Year ends come from the annual periods in the data, and the build checks them again. Net income uses `NetIncomeLoss` for all five. Operating income uses `OperatingIncomeLoss`, except for SoFi, which reports no such line.
+
+The window is the 8 calendar quarters from CY2024Q4 to CY2026Q3. No company reports a separate fourth quarter in it, so each company has two derived quarters (full year minus nine months). For the December companies these are CY2024Q4 and CY2025Q4. For Affirm, whose fiscal fourth quarter is April to June, they are CY2025Q2 and CY2026Q2. The profile of the snapshot also found one fact per company, tag, unit and frame, no segment facts, and that the framed fact is always the last one filed.
+
+The data already shows a difference of the kind this project tests. For Affirm, PayPal and Upstart, revenue minus the expenses tag equals reported operating income. For Block it does not, because Block's `CostsAndExpenses` leaves out cost of revenue (D124). Any trap label built on that still has to cite Block's filing (D34).
 
 ## Design choices and why
 
@@ -101,9 +127,11 @@ Each row is one decision. The full reasoning, with pros, cons, alternatives and 
 | D43 | Expert review | Last option, only on set triggers and only for the questions concerned | Expert labels everything | No dependence on access to an expert | May never happen |
 | D44 | Ingestion | Polite `httpx` client, frozen snapshot that cannot be overwritten, exact decimal text, accession-keyed loads | Floats, row-by-row inserts | Exact raw layer, safe reruns | Synthetic test fixtures |
 
-### Choices made while building (2026-12-18 and 2026-12-19)
+Rows show each decision as it was made. Later changes have their own rows: for example D56 replaced the recorded seed in D35 with a public random number, and D119 and D120 amended the H2 rule in D25.
 
-These are narrower. Each row is one decision the code had to make. The owner has not reviewed them yet, and the open questions are in `TODO.md`. What, how and why for each step, with sources, is in `docs/methods.md`.
+### Choices made while building (2026-12-18 to 2026-12-20)
+
+These are narrower. Each row is one decision the code had to make. D45 to D115 came with the code. A review on 2026-12-20 led to D116 to D123, and the owner approved the plan changes in them (D119 to D123). D124, the tag map, is proposed and not yet approved. The remaining open questions are in `TODO.md`. What, how and why for each step, with sources, is in `docs/methods.md`.
 
 | # | Step | Chosen | Main reason | Main cost |
 |---|---|---|---|---|
@@ -162,7 +190,7 @@ These are narrower. Each row is one decision the code had to make. The owner has
 | D97 | Lock contents | Everything that can affect a result | Says which part changed | Joining code is pinned only by commit |
 | D98 | Proof of order | Commit ancestry and a push | Dates can be set by hand | Cannot show uncommitted drafts |
 | D99 | Canary | A new marker in published test files | Helps keep them out of training data | Works only if trainers look |
-| D100 | H2 margin | Unchanged; two questions proposed | One question is often luck: 3% to 23% | Open question |
+| D100 | H2 margin | Simulated how often H2 passes by luck | One question is often luck: 3% to 23% | Settled by D119: two questions |
 | D101 | One sample | Its higher luck rate must be reported | About 30% instead of up to 23% | One more caveat |
 | D102 | H2 checks | Two extra lines beside the verdict | H2 can pass without better flagging | More to read |
 | D103 | Failures | In every denominator, never RNWC | A timeout gave no right number | Softer than "wrong on every metric" |
@@ -237,8 +265,8 @@ Each risk has an ID used in `docs/decisions.md`. "Remaining" is what stays true 
 | L25 | Rescoring at 5% and 20% changes which questions count as controls | Hard to compare reruns directly | Each rerun reports its own counts; reruns are descriptive only | Sensitivity, not proof |
 | L26 | Sealed test files exist only on the owner's machine until the run | Loss before the run; no outside review of the test set in advance | Backups outside the repo; committed hashes prove a restored file is unchanged (D39) | Reviewers see the test set only afterwards |
 | L27 | Fragility counts assume the worst case, and tier cut-offs are conventions | A count can understate robustness; the tier A and B view may be small | Both pre-set before sealing; reported next to, not instead of, the headline | Descriptive aids only |
-| L28 | Test fixtures are synthetic copies of the company-facts format | Tests could pass while real files differ | Fixture structure copied from the SEC format; a trimmed real fixture added after the snapshot; the real load is checked by data checks on day 2 | Small until then |
-| L29 | All code was tested on invented data only | Real filings may break the cleaning rules or the tag map | Checks stop the build loudly; synthetic fixtures copy the real file structure; a trimmed real fixture is added after the download | Open until the snapshot is loaded |
+| L28 | Test fixtures are synthetic copies of the company-facts format | Tests could pass while real files differ | Fixture structure copied from the SEC format; the real snapshot loads with the same code; a trimmed real fixture is still to be added | Small; the real load worked on 2026-12-20 |
+| L29 | Most code was tested on invented data only | Real filings may break the cleaning rules or the tag map | Checks stop the build loudly; synthetic fixtures copy the real file structure; a trimmed real fixture is added after the download | The snapshot loaded cleanly on 2026-12-20. The first build stops twice, on SoFi's missing operating income and a one-sided SoFi restatement, and the cleaning rules are untested past those stops |
 | L30 | One-sided restatement inside a derived Q4 | The whole restatement lands in Q4 and the quarter is wrong | `derived_vintage` check stops the build, and all earlier values are stored | Two-sided restatements are assumed to match |
 | L31 | Incremental load leaves stale frames | Two facts claim one quarter after a second snapshot is loaded | Build stops with "duplicate quarter"; one snapshot per database | None while D3's single frozen snapshot holds |
 | L32 | The owner chooses how finely to split the vocabulary | Very fine words make the table rule flag every pair; very coarse ones make it miss real differences | Words written from filings before companies are compared; vocabulary frozen and hashed at Checkpoint 1a; always-flag reported beside the table rule | The choice still moves the table rule's score |
@@ -263,7 +291,7 @@ Each risk has an ID used in `docs/decisions.md`. "Remaining" is what stays true 
 | L51 | The labeler is too weak to be a useful check | High disagreement that says little about the labels | Cause is recorded for each disagreement; low kappa is not a gate (D38) | A weak labeler that agrees by luck looks like support |
 | L52 | Labels do not repeat on another computer | Someone rerunning the labeler gets different labels and doubts the result | Raw responses, build, weights checksum and processor are recorded; a same-machine rerun is reported | Not measured on a second computer |
 | L53 | Questions were drafted privately before the table was frozen | The table could have been shaped by the questions | Order rule at Checkpoint 1a; push at each checkpoint | Git cannot show files that were never committed |
-| L54 | H2 can be "supported" when the agents are identical | A lucky pass is reported as an effect | Simulated false pass rate published beside the rule; unflagged-rate check; paired interval always shown; margin amendment proposed | 1% to 8% under the two-question drop with 3 samples (D119); higher with 1 sample |
+| L54 | H2 can be "supported" when the agents are identical | A lucky pass is reported as an effect | Simulated false pass rate published beside the rule; unflagged-rate check; paired interval always shown; two-question drop adopted (D119) | 1% to 8% under the two-question drop with 3 samples (D119); higher with 1 sample |
 | L55 | The primary interval is too narrow for small groups | A reader trusts it too much | Wilson beside it; raw counts; zero width flagged; no interval on 4 held-out traps | Under-coverage remains at 7 controls |
 | L56 | Someone has already run this test | The novelty claim is wrong | Two searches, on 2026-11-28 and 2026-12-18; claim worded as "we found no"; search repeated before the write-up | New papers appear weekly |
 | L57 | Questions that share a cause are not independent evidence | Intervals too narrow; a result can rest on one company's accounting | Each difference names its cause; at most 4 traps per cause; results by cause and with each cause left out (D121) | The intervals still treat questions as independent |
@@ -275,12 +303,21 @@ Verified on 2026-11-28 and 2026-12-18; details and quotes in `docs/sources.md`.
 
 - **FinVerify** (Guan et al., arXiv 2611.20423, November 2026): names comparability as one of five error types for financial agents and checks finished answers for it. The closest prior work on comparability. It says that because results are not reported per protocol, "the contribution of each protocol remains unclear".
 - **FinInteract** (arXiv 2609.24002, September 2026): models never raised recognition policy, which includes gross against net revenue, as a reason a question was ambiguous. That rests on nine questions about single companies.
-
 - **NumTrace** (Zhu, White, Liu and Liu, arXiv 2610.34887, October 2026): number provenance within a single filing. The source of "right number, wrong account".
 - **Fin-RATE** (Jiang et al., arXiv 2602.07294, KDD 2026): cross-entity questions on SEC filings, scored for correctness by LLM judges against reference answers. It limits cross-entity questions to the same GICS sector and fiscal year, and its validity check asks whether both companies have the information, not whether their definitions match.
 - **FinVerBench** (Panda, arXiv 2605.29586, May 2026): summarizes FAITH as showing that "top models collapse from 95.6% accuracy on simple lookups to near 0% on multivariate calculations". FAITH itself was not read.
 - **De Franco, Kothari and Verdi (2011)**, "The Benefits of Financial Statement Comparability", *Journal of Accounting Research* 49(4): 895 to 931. The accounting basis for why comparability matters.
 - **Future work only:** FASB ASU 2024-03 (DISE) requires public companies to disaggregate certain income statement expenses for annual periods beginning after 15 December 2026, and interim periods beginning after 15 December 2027 (dates from secondary sources; the FASB text was not read). It targets comparability at the source and could be retested once those disclosures appear.
+
+## Run it
+
+```
+uv sync
+uv run pytest -q          # offline, no keys needed
+uv run footnote --help    # one command per step, in the order they are used
+```
+
+Downloading the data needs `SEC_USER_AGENT` in `.env` (see `.env.example`). Agent runs need `ANTHROPIC_API_KEY`, and they cost money.
 
 ## Repo map
 
@@ -296,5 +333,10 @@ Verified on 2026-11-28 and 2026-12-18; details and quotes in `docs/sources.md`.
 | `CLAUDE.md` | Working rules for Claude Code in this repo |
 | `PROMPT.md` | The kickoff prompt, how it was interpreted, and reusable prompts |
 | `docs/findings.md` | The sealed result only (not written yet) |
+| `configs/default.yaml` | Every setting: companies, CIKs, tags, caps, seeds, paths |
+| `data/checksums.sha256` | Fingerprints of the frozen SEC snapshot |
+| `src/footnote/` | The code: data, table, agents, scorer, sealing, commands |
+| `scripts/operating_characteristics.py` | Simulates how often the pass rules pass by luck |
+| `tests/` | Offline tests on invented data and recorded API replies |
 
 Sibling projects using the same sealed-evaluation toolkit: [Tells](https://github.com/BK5102/tells), [Reserve](https://github.com/BK5102/reserve), [Culprit](https://github.com/BK5102/culprit).
