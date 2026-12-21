@@ -6,11 +6,16 @@ companies:
   # fiscal_year_end_month: from the 10-K cover page. The build checks it against the data.
   # tags: metric -> ordered us-gaap tags, chosen from `footnote profile`. [] means the company
   #       does not report that line, which also needs a cited allowlist entry.
-  - {ticker: SOFI, cik: 1818874, fiscal_year_end_month: 12, tags: null}
-  - {ticker: AFRM, cik: 1820953, fiscal_year_end_month: 6, tags: null}
-  - {ticker: UPST, cik: 1647639, fiscal_year_end_month: 12, tags: null}
-  - {ticker: XYZ, cik: 1512673, fiscal_year_end_month: 12, tags: null}
-  - {ticker: PYPL, cik: 1633917, fiscal_year_end_month: 12, tags: null}
+  - {ticker: SOFI, cik: 1818874, fiscal_year_end_month: 12, 
+     tags: {revenue: [RevenuesNetOfInterestExpense], operating_income: [], net_income: [NetIncomeLoss], operating_expenses: [NoninterestExpense]}}
+  - {ticker: AFRM, cik: 1820953, fiscal_year_end_month: 6, 
+     tags: {revenue: [Revenues], operating_income: [OperatingIncomeLoss], net_income: [NetIncomeLoss], operating_expenses: [CostsAndExpenses]}}
+  - {ticker: UPST, cik: 1647639, fiscal_year_end_month: 12, 
+     tags: {revenue: [Revenues], operating_income: [OperatingIncomeLoss], net_income: [NetIncomeLoss], operating_expenses: [OperatingExpenses]}}
+  - {ticker: XYZ, cik: 1512673, fiscal_year_end_month: 12, 
+     tags: {revenue: [Revenues], operating_income: [OperatingIncomeLoss], net_income: [NetIncomeLoss], operating_expenses: [CostsAndExpenses]}}
+  - {ticker: PYPL, cik: 1633917, fiscal_year_end_month: 12, 
+     tags: {revenue: [Revenues], operating_income: [OperatingIncomeLoss], net_income: [NetIncomeLoss], operating_expenses: [OperatingExpenses]}}
 cik_checked: 2026-12-20
 
 # Standard tags worth profiling. A candidate here is not a mapping.

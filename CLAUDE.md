@@ -7,7 +7,7 @@ Read this first in every session. It says what the project is, how it is laid ou
 footnote tests whether an AI analyst agent notices when two fintech numbers are not comparable. Two agents (a baseline with raw SEC data, and one that must consult a cited comparability table) answer peer-comparison questions about SoFi, Affirm, Upstart, Block and PayPal. Three free rule-based references (a table rule, always flag, never flag) are scored alongside them. A deterministic scorer counts "right number, wrong comparison" (RNWC) errors: every figure matches the filing, but the comparison is invalid and the agent does not flag it.
 
 - `PLAN.md`: what gets built and when.
-- `docs/decisions.md`: why each choice was made (D1 to D123 so far; D33 to D38 deal with circularity, D41 to D43 with label trust, D45 to D115 with the build, D116 to D123 with the 2026-12-20 review).
+- `docs/decisions.md`: why each choice was made (D1 to D124 so far; D33 to D38 deal with circularity, D41 to D43 with label trust, D45 to D115 with the build, D116 to D123 with the 2026-12-20 review).
 - `README.md`: the summary, the design table, the circularity safeguards, and the risk register (L1 to L58).
 - `PROMPT.md`: the kickoff prompt and how it was changed.
 - `TODO.md`: what only the owner can do, in order, and the open questions.

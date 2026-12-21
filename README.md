@@ -186,6 +186,7 @@ These are narrower. Each row is one decision the code had to make. The owner has
 | D121 | Causes | Each difference names `TICKER.category`; at most 4 traps per cause; results by cause | Shared causes are not independent evidence | May mean fewer traps |
 | D122 | Negative H1 | Reported first, as a result | Wording fixed before the data | None of note |
 | D123 | Labeler pilot | `label --limit 2` before the full run | The runtime was a guess | A pilot may not be typical |
+| D124 | Tag map | One standard tag per company and metric, from the profile; proposed, not approved | Covers all 8 quarters | Block's operating expenses leave out cost of revenue |
 
 ## Threat to validity: circularity
 

@@ -2117,3 +2117,17 @@ A review on 2026-12-20 checked the build decisions against the code and found fo
 
 **Limits.** L51.
 
+### D124. The proposed tag map (not yet approved by the owner)
+
+**Decision.** Proposed on 2026-12-20, from `footnote profile` on the frozen snapshot. Revenue: `RevenuesNetOfInterestExpense` for SoFi, `Revenues` for the other four. Operating income: `OperatingIncomeLoss`, with `[]` for SoFi, which reports no such line. Net income: `NetIncomeLoss` for all five. Operating expenses: each company's own total, which is `NoninterestExpense` for SoFi, `CostsAndExpenses` for Affirm and Block, and `OperatingExpenses` for Upstart and PayPal. The owner approves or changes this before Checkpoint 1a.
+
+**Why.** Each chosen tag covers all 8 quarters in the window (6 reported, 2 derived), and no other candidate does. The other candidates are components or have stopped being used, for example `RevenueFromContractWithCustomerExcludingAssessedTax`. For Affirm, PayPal and Upstart, revenue minus the chosen expense tag equals reported operating income in CY2026Q3 (187, 1,402 and 36.0 million dollars). For Block it does not, because Block's `CostsAndExpenses` leaves out cost of revenue. That is a difference in what the companies report, so it belongs in the comparability table and the labels, not in the data layer (D7, D10).
+
+**Pros.** One tag per company and metric across all 8 quarters, all standard us-gaap tags, with the gaps visible.
+
+**Cons.** "Operating expenses" means different things for Block and for the others, so a naive comparison of that metric misleads. That is the subject of the study, but the owner must decide whether the metric stays.
+
+**Alternatives.** Drop operating expenses as a metric (removes a clear source of traps). Build a matching total for Block from two tags (a derived figure in the data layer, which D7 rules out). Use `NetIncomeLossAvailableToCommonStockholdersBasic` for net income (missing for some quarters and companies).
+
+**Limits.** L8. The first build stops twice: SoFi's missing operating income (D83) and a one-sided restatement of SoFi's 2024 nine-month expenses (D47, D48). Both wait for the owner.
+
