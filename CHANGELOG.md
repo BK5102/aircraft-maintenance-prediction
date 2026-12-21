@@ -2,6 +2,49 @@
 
 What was done, by date. Newest at the top. Decisions (Dn) are in `docs/decisions.md`, risks (Ln) in the README register.
 
+## 2026-12-20
+
+### The SEC snapshot (2026-12-20)
+
+- CIKs from the SEC ticker file: SOFI 1818874, AFRM 1820953, UPST 1647639, XYZ 1512673, PYPL 1633917. Fiscal year ends from the 10-K periods in the data: June for Affirm, December for the rest.
+- Snapshot frozen on 2026-12-20: 5 company-facts files, 71,349 facts, checksums in `data/checksums.sha256`. A second load added nothing.
+- The profile answers the open data questions: one fact per company, tag, unit and frame; no segment facts; the framed fact is always the last filed one; no discrete fourth quarter in the window, so each company has two derived quarters.
+- The first build with a proposed tag map stops twice. SoFi has no operating income line (D83 is the open question). SoFi restated its 2024 nine-month noninterest expense from 1,767.3 to 1,742.5 million dollars, while the 2024 full year stayed at 2,409.8 million, so the derived fourth quarter would mix vintages (D47, D48). Both wait for the owner.
+
+### Review of D45 to D115, and plan changes
+
+A review checked the build decisions against the code. Four promises were not kept, and one claim was wrong. The owner approved five plan changes. Still no real data, question or label.
+
+- **Fixed (D116 to D118).** The report now prints the category counts and the held-out name count it had promised. `label --rerun` compares two labeler runs. A written procedure covers a scoring bug found after the sealed run.
+- **H2 (D119, D120).** The first condition needs a drop of two questions' worth, approved by the owner. If the baseline makes fewer errors than that, H2 reads "not supported (not testable)". The claim that more questions fix luck was wrong and is corrected.
+- **Causes (D121).** Every difference names its cause, at most 4 traps per cause. The report shows results by cause and with each cause left out.
+- **Negative H1 (D122)** is reported first, as a result. **Labeler pilot (D123):** `label --limit 2` times it first.
+
+Tests: 843, offline. New risks: L57 and L58. Next: `SEC_USER_AGENT`, then the download.
+
+## 2026-12-19
+
+### Days 2 to 5: code built ahead of the data (2026-12-18 and 2026-12-19)
+
+Built and tested on invented data only. No SEC data was downloaded, no table, question or label was written, no model was called, and no checkpoint was passed (D45).
+
+- **Data layer (D46 to D53).** Quarter labels from dates, the derived fourth quarter, seven checks that stop the build, cited allowlists that must be in use, and a reconciliation the owner types by hand.
+- **Comparability table (D54 to D60).** A loader that refuses uncited or pair-level text, a held-out draw that uses a public random number announced first, and the three reference contestants.
+- **Sandbox (D61 to D67).** DuckDB's own settings stopped file reads but leaked the database path, and its interrupt let one query run 45 seconds. The agents' SQL now runs in a separate process that is killed at 10 seconds, after its parse tree is checked against an allowlist.
+- **Agents (D68 to D76).** Tool loop, structured answers, recordings, and a cost guard that reserves the worst case before each call.
+- **Scoring (D77 to D89).** Materiality rule and tiers, label re-derivation, value matching, an exact formula parser.
+- **Labels and sealing (D90 to D99).** The split, agreement on frozen first labels, the blind labeler, and a lock that allows one sealed run in total.
+- **Statistics (D100 to D110).** Pass rules, intervals, fragility counts, the fixed-order report, and a simulation of the rules themselves.
+- **Joining it up (D111 to D115).** 20 new commands, an end-to-end dev test, and a full rehearsal of the sealed run in a throwaway repository.
+
+What the checks turned up:
+- **H2 can pass by luck** 3% to 23% of the time when the agents are identical. The rule is unchanged. The owner decides before the lock.
+- **Closer prior work exists.** FinVerify (November 2026) already names comparability as an error type. The README's claim is narrower now.
+- **Block's bitcoin example is verified** from its own documents. The Vals AI figure is verified for a newer version of that benchmark.
+- **Corrections to the plan:** the split comes after settlement, the 5% rerun must move labels both ways, the held-out name can be inferred, and labeler reruns are promised on the same computer only.
+
+Tests: 832, offline. New risks: L29 to L56. Next: `TODO.md`, starting with `SEC_USER_AGENT`.
+
 ## 2026-11-28
 
 ### Day 1: sources, scaffold, ingestion (in progress)

@@ -7,9 +7,11 @@ Read this first in every session. It says what the project is, how it is laid ou
 footnote tests whether an AI analyst agent notices when two fintech numbers are not comparable. Two agents (a baseline with raw SEC data, and one that must consult a cited comparability table) answer peer-comparison questions about SoFi, Affirm, Upstart, Block and PayPal. Three free rule-based references (a table rule, always flag, never flag) are scored alongside them. A deterministic scorer counts "right number, wrong comparison" (RNWC) errors: every figure matches the filing, but the comparison is invalid and the agent does not flag it.
 
 - `PLAN.md`: what gets built and when.
-- `docs/decisions.md`: why each choice was made (D1 to D44 so far; D33 to D38 deal with circularity, D41 to D43 with label trust).
-- `README.md`: the summary, the design table, the circularity safeguards, and the risk register (L1 to L28).
+- `docs/decisions.md`: why each choice was made (D1 to D124 so far; D33 to D38 deal with circularity, D41 to D43 with label trust, D45 to D115 with the build, D116 to D123 with the 2026-12-20 review).
+- `README.md`: the summary, the design table, the circularity safeguards, and the risk register (L1 to L58).
 - `PROMPT.md`: the kickoff prompt and how it was changed.
+- `TODO.md`: what only the owner can do, in order, and the open questions.
+- `docs/methods.md`: what, how and why for each step, with sources.
 
 **Where things stand:** read the Status line and Part 5 status column in `PLAN.md`, and the latest entry in `CHANGELOG.md`, at the start of every session. Update both, and the README status line, at the end of any session that changes the project.
 
@@ -55,27 +57,32 @@ Never change an old decision silently. Add a new entry that names the one it rep
 
 The owner's personal notes, summaries written for the owner, and practice material go **only** in `local/` (gitignored). Never put them in a tracked file, a commit message, a PR, an issue or a code comment. Tracked docs hold technical reasoning only: decisions, pros, cons, alternatives, limits and risks. Before every commit, check the staged diff for this kind of material. The owner's full instruction is in Claude's memory for this project.
 
-## Repo layout (planned)
+## Repo layout
 
 ```
 footnote/
-  CLAUDE.md  PROMPT.md  PLAN.md  START_HERE.md  README.md  CHANGELOG.md
+  CLAUDE.md  PROMPT.md  PLAN.md  START_HERE.md  README.md  CHANGELOG.md  TODO.md
   pyproject.toml  uv.lock  .env.example
   src/footnote/
-    config.py  cli.py  sec.py (polite SEC client)
+    config.py  cli.py  workflow.py (joins the parts)  schema.py (shared formats)  sec.py (polite SEC client)
     ingest.py         SEC company-facts download, snapshot checksums, raw_facts, incremental load
     clean.py          tag map, frames, duration check, derived Q4, clean_quarterly
     checks.py         data checks that fail loudly, cited allowlists
     comparability.py  loads and validates companies.yaml (citation required on every field)
+    holdout.py        the announced draw that hides one category
+    sealing.py        the lock, preflight, and the one sealed run
     agents/           tools.py  sandbox.py (agent.duckdb)  prompts.py  harness.py  llm.py (cassettes, cost cap)
     references.py     table rule, always flag, never flag
-    scoring/          value.py  comparability.py  metrics.py  formula.py  (the only code that reads the answer key)
-  comparability/      companies.yaml (agent-facing)  table_rule  sealed/holdout.yaml (gitignored until the run)
-  eval/               questions_dev.jsonl  answer_key_dev.jsonl  labeler_b_dev.jsonl  cassettes/  runs/
-                      sealed/ (gitignored until the run: questions_test.jsonl  answer_key_test.jsonl  labeler_b_test.jsonl)
+    labeler/          prompt.py  runner.py  (blind open-weight labeler)
+    scoring/          types.py  key.py  formula.py  value.py  comparability.py  materiality.py  agreement.py
+                      split.py  metrics.py  hypotheses.py  fragility.py  report.py  (with sealing.py, cli.py and workflow.py, the only code that reads the answer key)
+  comparability/      TEMPLATE.yaml  draw.json  companies.yaml (agent-facing)  sealed/ (draft.yaml, holdout.yaml)
+  eval/               questions_dev.jsonl  answer_key_dev.jsonl  split_record.json  cassettes/  runs/  locks/
+                      sealed/ (gitignored until the run: drafts, test questions and key, labels, sealed runs and cassettes)
   local/              gitignored: private notes (D40)
-  configs/            default.yaml  test.yaml
-  docs/               decisions.md  sources.md  findings.md
+  scripts/            operating_characteristics.py (how often the rules pass by luck)
+  configs/            default.yaml  allowlist.yaml  reconciliation.yaml
+  docs/               decisions.md  methods.md  sources.md  findings.md  sealed_attempts.md
   data/               gitignored except checksums.sha256
   tests/              fixtures/ (trimmed public company-facts JSON, hand-written cassettes)
 ```
@@ -92,6 +99,29 @@ uv run footnote ciks        # look up CIKs from SEC's ticker file (needs SEC_USE
 uv run footnote download    # download the frozen snapshot and record checksums (refuses to overwrite)
 uv run footnote verify      # check the snapshot against data/checksums.sha256
 uv run footnote load        # verify, then load into raw_facts (skips known accessions)
+uv run footnote profile     # which standard tags each company uses, and open data questions
+uv run footnote build       # build clean_quarterly and run every data check
+uv run footnote reconcile   # write the hand-check template, or check the filled one
+uv run footnote agent-db    # copy clean_quarterly into the agents' sandbox database
+uv run footnote table-check # validate the comparability table or its draft
+uv run footnote draw-announce --at TIME   # fix the draft and name a future beacon round
+uv run footnote draw-split  # run the announced draw, write companies.yaml and holdout.yaml
+uv run footnote key-check   # validate the draft key and rederive every label
+uv run footnote freeze-labels             # freeze the owner's labels before the blind labeler
+uv run footnote label       # run the blind open-weight labeler on this machine (hours)
+uv run footnote label --limit 2           # time a pilot on the first two questions first
+uv run footnote label --rerun             # run again and count changed labels
+uv run footnote agree       # compare the two sets of labels
+uv run footnote split       # draw the dev and test sets, after settlement
+uv run footnote dev-run ID --live|--replay   # dev questions; --live costs money
+uv run footnote dev-report ID             # score a dev run into artifacts/, never a finding
+uv run footnote estimate ID               # project the sealed run's cost
+uv run footnote spend       # dev spending against its cap
+uv run footnote seal        # seal the key and write the lock (Checkpoint 2)
+uv run footnote preflight ID --approval NOTE    # every reason the sealed run may not start
+uv run footnote sealed-run ID --approval NOTE   # once only; costs money (Checkpoint 3)
+uv run footnote findings ID # open the key and write docs/findings.md
+uv run python scripts/operating_characteristics.py   # simulate the pass rules (minutes)
 ```
 
 Add each new command here in the same commit that adds it.
@@ -124,12 +154,15 @@ Add each new command here in the same commit that adds it.
 
 ## Claude API facts this project depends on
 
-Checked against the Claude API reference on 2026-11-28. Recheck the docs before writing agent code (day 4), because the API changes.
+Checked against the Claude API reference on 2026-11-28 and again on 2026-12-18, when the agent code was written. Recheck before the sealed run, because the API changes.
 
 - The model is `claude-opus-5-5` (from config). Thinking cannot be disabled on it; effort is the only control and must be set explicitly (its default is `medium`).
 - It rejects `temperature`, `top_p` and `top_k`. Outputs cannot be made repeatable, which is why D26 uses three samples.
 - It rejects forced `tool_choice` (`any` or a named tool). Use `auto` with `strict: true` tools, or structured output, for the final answer.
 - Do **not** enable the server-side refusal fallback. It answers with a different model, which breaks rule 6. A refusal is recorded and scored as a failed answer.
+- Some refusals are billed (categories `bio`, `frontier_llm` and `reasoning_extraction`).
+- Assistant turns, including thinking blocks, must go back to the API unchanged.
+- Prices per million tokens: input 4, output 20, cache write 5, cache read 0.20 dollars. Thinking is billed as output.
 - Use the official `anthropic` Python SDK and our own tool loop (D16), not Managed Agents or the Agent SDK.
 
 ## Workflow
