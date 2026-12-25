@@ -8,6 +8,7 @@ Before an aircraft's next flight, should it be sent for inspection? This project
 - `docs/decisions.md`: one entry per choice. Options considered and the reason for the choice.
 - `docs/data.md`: facts about the dataset, checked against the files.
 - `docs/sources.md`: every outside claim, with its source and a quote.
+- `results/`: committed output of the full run. Regenerate with `uv run amp run`, never edit by hand.
 
 ## Writing rules (all docs, comments, commit messages and chat)
 
@@ -35,7 +36,10 @@ uv run ruff check . && uv run ruff format --check .
 uv run amp features   # build the per-flight feature table from data/raw/ngafid/2days
 uv run amp run        # nested cross-validation, writes results/
 uv run amp report     # print the main numbers from results/summary.csv
+uv run amp run --quick  # smoke run, writes to artifacts/quick/
 ```
+
+The full run takes about 100 minutes with `--n-jobs 8`. Do not run the test suite at the same time; it slows both.
 
 Add each new command here in the same commit that adds it.
 

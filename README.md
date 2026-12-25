@@ -57,11 +57,30 @@ The deep model is not trained here (D13). One pass over the training flights tak
 
 ## Result
 
-RESULTS PENDING: filled in from results/summary.csv after the run.
+Main split (the authors' folds), 5 seeds. Cost per flight is total cost divided by 11,446 flights; lower is better. Gradient boosting shows the mean, with the range across seeds in brackets. Logistic regression gives the same result in every seed under this split, because nothing in it is random. Source: `results/summary.csv`.
+
+| Cost per flight | R = 5 | R = 10 | R = 20 | R = 50 | R = 100 |
+|---|---|---|---|---|---|
+| Logistic regression | 0.511 | 0.511 | 0.512 | 0.515 | 0.519 |
+| Gradient boosting | 0.470 (0.465 to 0.472) | 0.495 (0.491 to 0.499) | 0.513 (0.505 to 0.520) | 0.510 (0.507 to 0.515) | 0.513 (0.507 to 0.523) |
+| Always inspect | 0.511 | 0.511 | 0.511 | 0.511 | 0.511 |
+| Never inspect | 2.45 | 4.89 | 9.79 | 24.47 | 48.94 |
+| Seeds where gradient boosting costs less than logistic regression | 5 of 5 | 5 of 5 | 2 of 5 | 4 of 5 | 4 of 5 |
+
+1. **Gradient boosting ranks flights better.** ROC AUC (the chance that a random "before" flight gets a higher score than a random "after" flight) is 0.775 (0.773 to 0.776) against 0.749, higher in every seed. Accuracy at a 0.5 threshold is 0.702 against 0.695.
+2. **Logistic regression never beats "always inspect".** At every cost ratio its cheapest threshold inspects all but 4 flights: it has 1 missed problem and 5,841 of the 5,844 possible false alarms. It costs 0.5107 per flight against 0.5106 for inspecting everything.
+3. **Gradient boosting beats "always inspect" only when R is about 10 or lower.** At R = 5 it misses 122 problem flights and avoids about 1,078 false alarms. From R = 20 upward it also inspects almost every flight, and its difference from logistic regression is inside the spread across seeds.
+4. **The break-even cost ratio is not stable.** Gradient boosting is cheaper at R = 5 and 10 in every seed. Above that, the cheaper model changes two or three times, and the ratio at which gradient boosting becomes cheaper again is 17.5, 23.9, 24.5 and 75.5 in four seeds, with no change in the fifth (`results/break_even.csv`). It cannot be reported as one number.
+5. **The leakage check finds no effect.** A random flight-level split gives the same ROC AUC (0.749 and 0.775). Leaving out whole maintenance types lowers it to 0.722 and 0.737: both models do worse on problem types they have not seen.
+6. **No sign that a fault becomes easier to detect closer to maintenance.** Flights 1 day before maintenance score the same as flights 2 days before: ROC AUC 0.773 against 0.777 for gradient boosting, 0.749 against 0.749 for logistic regression (D17, `results/auc_by_days_before.csv`).
+7. **Both models rely mostly on oil pressure** (its 95th percentile and standard deviation over the flight; `results/top_features.csv`).
 
 ## What the result means
 
-PENDING
+- **Better ranking did not lead to cheaper decisions above R = 10.** In this data 49% of flights are "before maintenance" flights. A model should send a flight for inspection when its chance of a problem is above 1 / (1 + R): 0.17 at R = 5, 0.02 at R = 50 (the same rule decision curve analysis uses; S16). Almost every flight scores above that, so inspecting everything is close to the cheapest choice, whatever the model.
+- **A real fleet is different.** Flights in the two days before unscheduled maintenance are a small share of all flights, not half. At a real share the cheapest choice changes (D16). Results at assumed real shares of 1%, 5% and 10% are PENDING: they need a run with cost ratios down to 0.05.
+- **What the models detect.** The models separate flights before maintenance from flights after it. The 1-day and 2-day check gives no evidence that they detect a developing fault, rather than the changes servicing makes (new parts, new oil). The claim stops at "separates before from after".
+- **Answer so far.** Gradient boosting ranks flights better than logistic regression and gives cheaper decisions when a missed problem costs 10 false alarms or fewer. When a missed problem costs more than that, neither model does better than inspecting every flight in this data.
 
 ## Limits
 
@@ -91,9 +110,11 @@ Download `2days.tar.gz` (about 1.1 GB) from Zenodo record 6624956 into `data/raw
 
 ```
 uv run amp features   # build the per-flight feature table
-uv run amp run        # cross-validate both models over all cost ratios and seeds
-uv run amp report     # write results/summary.csv and the cost curve plot
+uv run amp run        # cross-validate both models over all cost ratios and seeds; writes results/
+uv run amp report     # print the main numbers from results/summary.csv
 ```
+
+The full run took about 102 minutes on a laptop CPU with 8 parallel jobs. `uv run amp run --quick` is a short smoke run that writes to `artifacts/quick/`.
 
 ## Repository map
 
@@ -102,7 +123,11 @@ uv run amp report     # write results/summary.csv and the cost curve plot
 - `src/aircraft_maintenance/splits.py`: folds, the random-split check and split fingerprints.
 - `src/aircraft_maintenance/scoring.py`: cost, threshold choice per cost ratio and summaries across seeds.
 - `src/aircraft_maintenance/plots.py`: the cost curve plot.
+- `src/aircraft_maintenance/models.py`: the two models and their tuning grids.
+- `src/aircraft_maintenance/experiment.py`: nested cross-validation, pooled costs, break-even and summaries.
+- `src/aircraft_maintenance/analysis.py`: the 1-day against 2-day check.
 - `src/aircraft_maintenance/cli.py`: the `amp` commands.
+- `results/`: the committed output of the full run (summary, cost curves, break-even, fold record, plots).
 - `tests/`: tests, with trimmed fixtures of the real data.
 - `docs/decisions.md`: every design choice, the options that lost, and the limits.
 - `docs/sources.md`: every outside claim, its primary source and exact quote.

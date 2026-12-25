@@ -218,3 +218,66 @@ One entry per choice. Each entry lists every option considered, why each one los
 **Reason.** A developing fault should be easier to see closer to the maintenance, so the 1-day AUC should be higher. If the two AUCs are the same, the models detect a state that does not change over those two days. That state could be a fault that is already fully present, or the difference between before and after servicing. In that case the README must limit its claim to "the models separate flights before maintenance from flights after it".
 
 **Limits.** Two days is a short window, so a real fault may not change much between them. The groups differ in size (3,451 flights 1 day before, 2,151 flights 2 days before), which changes the AUC's noise but not its expected value. This check cannot prove a fault is present. It can only show that the evidence for one is weak.
+
+## D16. Report costs at realistic shares of problem flights
+
+**Decision.** Besides the data's own share of problem flights (5,602 of 11,446, 49%), report cost and the break-even ratio at assumed real shares of 1%, 5% and 10%. The data is reweighted, not changed: a cost ratio R at real share pi behaves like an effective ratio R x w on the data, with w = pi (1 - 0.49) / (0.49 (1 - pi)) (`scoring.prevalence_weight`, `scoring.cost_per_flight_at_rate`). Status: the functions exist and are tested; the results need a new run (see Limits).
+
+**Options considered.**
+- Report the data's 49% only. Lost: in a real fleet, flights in the two days before unscheduled maintenance are a small share of all flights, so costs at 49% do not describe a real decision.
+- Subsample "before" flights down to a real share. Lost: it throws away most problem flights and makes the estimates noisy.
+- Reweight through the cost ratio. Chosen: it uses every flight and is exact for expected cost.
+
+**Reason.** At 49%, inspecting every flight is close to the cheapest choice for any R of 5 or more, so the comparison says little about a real fleet. Reweighting gives the comparison at the shares an operator would face.
+
+**Limits.** The real share for this fleet is not published; 1%, 5% and 10% are assumptions, UNVERIFIED. The effective ratios run from about 0.05 to 12, but the first full run chose thresholds only for R from 5 to 100 and did not save the inner out-of-fold predictions. Choosing the new thresholds on test predictions would leak, so the cost ratio grid must be extended down to 0.05 and the experiment run again. This entry was written after the first run's results were seen; the reweighting itself was decided before the run.
+
+## D18. Gradient boosting implementation and tuning
+
+**Decision.** Gradient boosting is scikit-learn's HistGradientBoostingClassifier. Its grid is learning rate 0.05 or 0.1, 15 or 31 leaves, and L2 penalty 0 or 1 (8 settings). Rounds are chosen by early stopping: a stratified random 10% of the training rows, patience 20 rounds, at most 1,000 (the most kept in the run was 616). Logistic regression searches C = 0.01, 0.1, 1 and 10. Each model keeps the setting with the lowest out-of-fold log loss inside the training folds; ties go to the first grid entry.
+
+**Options considered.**
+- LightGBM or XGBoost. Lost: a new dependency for the same model family; scikit-learn's version is close in speed at this size and handles missing values directly.
+- Larger grids or random search. Lost: run time grows with the grid, and the run already takes about 100 minutes on a laptop.
+- Tune by cost instead of log loss. Lost: cost depends on R, so it would mean a different model per ratio. Log loss measures the probabilities themselves, and the threshold then handles R (D8).
+
+**Reason.** Standard, documented choices with no extra dependency. A small grid keeps the run on a laptop.
+
+**Limits.** The early stopping rows are drawn at random, not by fold, so flights close to training flights can end training a little late. A larger grid might raise gradient boosting's scores. Written after the run; the choices were made before it.
+
+## D19. Thresholds reuse the tuning predictions
+
+**Decision.** The out-of-fold predictions that choose the model setting (D18) also choose the threshold for each cost ratio (D8).
+
+**Options considered.**
+- A third level of nesting, so that threshold choice uses predictions not used for tuning. Lost: about 4 times the run time.
+- Choose thresholds on test predictions. Lost: leaks test labels into the decision.
+- Reuse the tuning predictions. Chosen.
+
+**Reason.** It keeps test data out of every choice at a quarter of the run time of the strictest option.
+
+**Limits.** The setting and threshold are both chosen to look good on the same predictions, which gives a small optimistic bias in the training estimate. The test folds are not affected, and they are what the README reports. Written after the run; the choice was made before it.
+
+## D20. Inner folds and the leave-out-types folds
+
+**Decision.** Every scheme uses 4 inner folds inside each training part. In the main scheme they are the 4 remaining authors' folds. In the leave-out-types scheme the outer folds come from GroupKFold over maintenance type with shuffling, so the held-out types change with the seed and fold sizes are unequal. The threshold printed for a pooled result is the mean of the 5 fold thresholds; costs use each fold's own threshold.
+
+**Options considered.**
+- New random inner folds in the main scheme. Lost: it would break the authors' grouping inside the training data.
+- A fixed assignment of maintenance types to folds. Lost: the result would depend on one arbitrary grouping of 19 types; changing it with the seed shows the spread.
+
+**Reason.** Inner folds follow the same rule as outer folds, so tuning sees the same kind of split as testing.
+
+**Limits.** With 19 types in 5 folds, some folds hold many more flights than others. Written after the run; the choices were made before it.
+
+## D21. How the top features are found
+
+**Decision.** Logistic regression: C is chosen by cross-validated log loss over the authors' 5 folds (it came out at 1), then the model is refit on all flights and its coefficients on standardized features are reported. Gradient boosting: permutation importance, the drop in ROC AUC when one feature's values are shuffled, on each test fold of the main scheme for seed 0, averaged over the 5 folds.
+
+**Options considered.**
+- Gradient boosting's built-in split counts. Lost: they favour features with many distinct values and do not measure effect on the predictions.
+- SHAP values. Lost: a new dependency and more run time for a summary that only describes the models.
+
+**Reason.** Both methods are standard and easy to explain. They are used only to describe what the models rely on, not to choose anything.
+
+**Limits.** Correlated features split importance between them: oil pressure's mean and 95th percentile have opposite-sign coefficients for this reason. One seed only for permutation importance. Written after the run; the choices were made before it.
