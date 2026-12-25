@@ -32,6 +32,9 @@ Before an aircraft's next flight, should it be sent for inspection? This project
 uv sync
 uv run pytest -q
 uv run ruff check . && uv run ruff format --check .
+uv run amp features   # build the per-flight feature table from data/raw/ngafid/2days
+uv run amp run        # nested cross-validation, writes results/
+uv run amp report     # print the main numbers from results/summary.csv
 ```
 
 Add each new command here in the same commit that adds it.

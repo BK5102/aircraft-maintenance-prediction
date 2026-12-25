@@ -8,6 +8,11 @@ measure how much leakage raises scores (D6).
 Input contract: a metadata DataFrame with one row per flight and the columns
 `flight_id`, `aircraft_id` (may be all missing), `event_id` and `label`
 (1 = flight before maintenance, 0 = flight after maintenance).
+
+The public NGAFID files have no aircraft or event ID (D12). The experiment therefore uses
+the cross-validation fold functions at the end of this module: `outer_folds` and
+`inner_folds` for the three split schemes, and `fold_assignment_fingerprint` to record
+the assignment before any model is fit.
 """
 
 from __future__ import annotations
@@ -19,7 +24,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import StratifiedGroupKFold, train_test_split
+from sklearn.model_selection import (
+    GroupKFold,
+    StratifiedGroupKFold,
+    StratifiedKFold,
+    train_test_split,
+)
 
 GROUP_COLUMNS = ("aircraft_id", "event_id")
 SPLIT_FORMAT_VERSION = 1
@@ -276,3 +286,128 @@ def leakage_report(meta: pd.DataFrame, train_ids: Iterable, test_ids: Iterable) 
         "label_rate_train": float(y[in_train].mean()) if n_train else float("nan"),
         "label_rate_test": float(y[in_test].mean()) if n_test else float("nan"),
     }
+
+
+# Cross-validation fold assignments for the three split schemes (D12).
+#
+# Each function returns one integer fold number per row of `meta`, in the row order of
+# `meta`. Row i is in the test part of outer fold k when the returned array has value k
+# at position i.
+
+SCHEME_MAIN = "main"
+SCHEME_RANDOM = "random"
+SCHEME_NEW_TYPES = "new_types"
+SCHEMES = (SCHEME_MAIN, SCHEME_RANDOM, SCHEME_NEW_TYPES)
+
+
+def original_folds(meta: pd.DataFrame) -> np.ndarray:
+    """The dataset authors' folds, from the `original_fold` column (D12).
+
+    The values are renumbered 0 to k-1 in sorted order, so the result can be used the
+    same way as the other fold functions. The seed has no effect on this scheme.
+    """
+    _check_meta(meta)
+    if "original_fold" not in meta.columns:
+        raise ValueError("metadata has no 'original_fold' column")
+    if meta["original_fold"].isna().any():
+        raise ValueError("original_fold has missing values")
+    _, folds = np.unique(meta["original_fold"].to_numpy(), return_inverse=True)
+    return folds.astype(np.int64)
+
+
+def random_folds(meta: pd.DataFrame, n_splits: int = 5, seed: int = 0) -> np.ndarray:
+    """Random flight-level folds, stratified by label. They ignore every grouping.
+
+    Use these only to measure how much leakage raises scores (D6, D12).
+    """
+    _check_meta(meta)
+    y = meta["label"].to_numpy().astype(int)
+    splitter = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    return _folds_from_splitter(splitter.split(np.zeros(len(y)), y), len(y))
+
+
+def type_folds(
+    meta: pd.DataFrame,
+    n_splits: int = 5,
+    seed: int = 0,
+    column: str = "maintenance_type",
+) -> np.ndarray:
+    """Folds that hold out whole maintenance types (D12).
+
+    Uses GroupKFold with shuffle=True and random_state=seed: the types are put in a
+    random order and split into n_splits parts with as equal a number of types as
+    possible. Fold sizes in flights are therefore not equal; a fold that holds the
+    largest type is much larger than the others. Each seed gives a different set of
+    held-out types.
+    """
+    _check_meta(meta)
+    if column not in meta.columns:
+        raise ValueError(f"metadata has no '{column}' column")
+    if meta[column].isna().any():
+        raise ValueError(f"{column} has missing values")
+    groups = meta[column].astype(str).to_numpy()
+    n_groups = len(np.unique(groups))
+    if n_groups < n_splits:
+        raise ValueError(f"only {n_groups} distinct {column} values for {n_splits} folds")
+    splitter = GroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    return _folds_from_splitter(splitter.split(np.zeros(len(groups)), groups=groups), len(groups))
+
+
+def outer_folds(meta: pd.DataFrame, scheme: str, seed: int = 0, n_splits: int = 5) -> np.ndarray:
+    """Outer fold number per row of `meta` for one split scheme."""
+    if scheme == SCHEME_MAIN:
+        folds = original_folds(meta)
+        if len(np.unique(folds)) != n_splits:
+            raise ValueError(
+                f"original_fold has {len(np.unique(folds))} values, expected {n_splits}"
+            )
+        return folds
+    if scheme == SCHEME_RANDOM:
+        return random_folds(meta, n_splits=n_splits, seed=seed)
+    if scheme == SCHEME_NEW_TYPES:
+        return type_folds(meta, n_splits=n_splits, seed=seed)
+    raise ValueError(f"unknown scheme '{scheme}'; expected one of {SCHEMES}")
+
+
+def inner_folds(
+    meta_train: pd.DataFrame, scheme: str, seed: int = 0, n_splits: int = 4
+) -> np.ndarray:
+    """Inner fold number per row of the training part of one outer fold.
+
+    The inner folds follow the same rule as the outer folds of the scheme, so tuning and
+    threshold choice face the same kind of split as the test fold:
+
+    - main: the authors' folds that remain in the training part (4 of 5). `n_splits` is
+      ignored; the number of inner folds is the number of remaining authors' folds.
+    - random: stratified random folds, shuffled with `seed`.
+    - new_types: whole maintenance types held out, shuffled with `seed`.
+    """
+    if scheme == SCHEME_MAIN:
+        return original_folds(meta_train)
+    if scheme == SCHEME_RANDOM:
+        return random_folds(meta_train, n_splits=n_splits, seed=seed)
+    if scheme == SCHEME_NEW_TYPES:
+        return type_folds(meta_train, n_splits=n_splits, seed=seed)
+    raise ValueError(f"unknown scheme '{scheme}'; expected one of {SCHEMES}")
+
+
+def fold_assignment_fingerprint(ids: Iterable, folds: Iterable) -> str:
+    """SHA-256 of the lines "<flight_id>:<fold>", sorted as text and joined by newlines.
+
+    Order does not matter. Changing the fold of any single flight changes the value.
+    """
+    ids = _native(list(ids))
+    folds = [int(f) for f in folds]
+    if len(ids) != len(folds):
+        raise ValueError(f"{len(ids)} ids and {len(folds)} fold numbers")
+    text = "\n".join(sorted(f"{i}:{f}" for i, f in zip(ids, folds, strict=True)))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _folds_from_splitter(splits, n: int) -> np.ndarray:
+    folds = np.full(n, -1, dtype=np.int64)
+    for k, (_, test) in enumerate(splits):
+        folds[test] = k
+    if (folds < 0).any():
+        raise ValueError("some rows were not assigned to a fold")
+    return folds

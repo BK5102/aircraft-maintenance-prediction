@@ -6,14 +6,20 @@ import pytest
 
 from aircraft_maintenance.splits import (
     SplitIntegrityError,
+    fold_assignment_fingerprint,
     group_column,
     group_folds,
+    inner_folds,
     leakage_report,
     load_split,
     make_test_split,
+    original_folds,
+    outer_folds,
+    random_folds,
     random_split,
     save_split,
     split_fingerprint,
+    type_folds,
 )
 
 
@@ -180,3 +186,73 @@ def test_meta_with_duplicate_flight_ids_is_rejected():
     meta.loc[1, "flight_id"] = meta.loc[0, "flight_id"]
     with pytest.raises(ValueError, match="not unique"):
         make_test_split(meta)
+
+
+def make_fold_meta(n_types=7, per_type=20):
+    """Metadata with the authors' fold column and maintenance types, as in the real data."""
+    rows = []
+    for t in range(n_types):
+        for i in range(per_type):
+            rows.append(
+                {
+                    "flight_id": len(rows) * 2 + 1,
+                    "label": i % 2,
+                    "maintenance_type": f"type {t}",
+                    "original_fold": 10 + i * 5 // per_type,
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def test_original_folds_renumber_the_authors_folds():
+    meta = make_fold_meta()
+    folds = original_folds(meta)
+    assert set(folds) == {0, 1, 2, 3, 4}
+    assert (folds == meta["original_fold"].to_numpy() - 10).all()
+    assert (outer_folds(meta, "main", seed=3) == folds).all()
+
+
+def test_original_folds_need_the_column():
+    with pytest.raises(ValueError, match="original_fold"):
+        original_folds(make_fold_meta().drop(columns="original_fold"))
+
+
+def test_random_folds_are_stratified_and_seeded():
+    meta = make_fold_meta()
+    a = random_folds(meta, 5, seed=0)
+    assert set(a) == set(range(5))
+    for k in range(5):
+        assert meta["label"].to_numpy()[a == k].mean() == pytest.approx(0.5, abs=0.1)
+    assert (random_folds(meta, 5, seed=0) == a).all()
+    assert (random_folds(meta, 5, seed=1) != a).any()
+
+
+def test_type_folds_never_split_a_type():
+    meta = make_fold_meta()
+    for seed in range(3):
+        folds = type_folds(meta, 5, seed=seed)
+        per_type = pd.Series(folds).groupby(meta["maintenance_type"]).nunique()
+        assert (per_type == 1).all()
+        assert set(folds) == set(range(5))
+    with pytest.raises(ValueError, match="distinct"):
+        type_folds(meta[meta["maintenance_type"].isin(["type 0", "type 1"])], 5)
+
+
+def test_inner_folds_follow_the_scheme():
+    meta = make_fold_meta()
+    train = meta[meta["original_fold"] != 10]
+    assert len(set(inner_folds(train, "main"))) == 4
+    assert len(set(inner_folds(train, "random", seed=0, n_splits=4))) == 4
+    inner = inner_folds(train, "new_types", seed=0, n_splits=4)
+    assert (pd.Series(inner).groupby(train["maintenance_type"].to_numpy()).nunique() == 1).all()
+    with pytest.raises(ValueError, match="unknown scheme"):
+        outer_folds(meta, "by_date")
+
+
+def test_fold_assignment_fingerprint_is_order_free_and_sensitive():
+    ids, folds = [3, 1, 2], [0, 1, 1]
+    fp = fold_assignment_fingerprint(ids, folds)
+    assert fp == fold_assignment_fingerprint([1, 2, 3], [1, 1, 0])
+    assert fp != fold_assignment_fingerprint(ids, [0, 1, 0])
+    with pytest.raises(ValueError):
+        fold_assignment_fingerprint(ids, [0, 1])
