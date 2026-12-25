@@ -225,7 +225,7 @@ Status values: Verified (primary read); Verified (secondary only, primary not re
 
 **Source.** DOT&E, FY2024 Annual Report, section "F-35 Joint Strike Fighter (JSF)", reliability discussion of mean flight hours between removal (MFHBR), page 11 of the section PDF. https://www.dote.osd.mil/Portals/97/pub/reports/FY2024/dod/2024f-35jsf.pdf. The DOT&E server returned HTTP 403; the text was read from the Internet Archive copy of that same URL.
 
-**Exact quote.** "While all removals are actions triggered by the need to conduct maintenance, not all removed components actually failed. Some removed components are later determined to have not failed when tested at the repair site  to  which can be caused by many factors including training issues, incorrect aircraft diagnostics, or maintainer error, amongst others."
+**Exact quote.** "While all removals are actions triggered by the need to conduct maintenance, not all removed components actually failed. Some removed components are later determined to have not failed when tested at the repair site – which can be caused by many factors including training issues, incorrect aircraft diagnostics, or maintainer error, amongst others."
 
 **Status.** Verified (primary read, archived copy of the official file).
 
