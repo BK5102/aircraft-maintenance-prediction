@@ -11,6 +11,7 @@ dependencies = [
     "pyarrow>=17.0",
     "scikit-learn>=1.5",
     "matplotlib>=3.9",
+    "torch>=2.16.0",
 ]
 
 [project.scripts]
@@ -21,6 +22,16 @@ dev = [
     "pytest>=8.3",
     "ruff>=0.12",
 ]
+
+# torch comes from the PyTorch CPU wheel index on every platform. The default PyPI wheel for
+# Linux pulls several GB of CUDA libraries, which CI (ubuntu) and a laptop CPU do not use.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
 
 [build-system]
 requires = ["hatchling"]

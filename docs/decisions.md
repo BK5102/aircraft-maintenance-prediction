@@ -124,3 +124,28 @@ One entry per choice. Each entry lists every option considered, why each one los
 **Reason.** A data problem should be found and documented, not hidden.
 
 **Limits.** The run stops until the gap is understood and a documented rule is added.
+
+## D10. The published deep model is re-implemented in PyTorch, with its leaks removed
+
+**Decision.** `deep.py` re-implements the published ConvMHSA model (five convolution layers, then four self-attention encoder layers; 10,153,857 parameters, the same count as the published Keras model). It keeps the published input format: the last 4,096 seconds of each flight, 23 sensors. It changes three things: sensor scaling is fit on training flights only; early stopping uses a validation split taken from the training flights; and it has only the binary (before or after maintenance) output. Details are in `docs/published_benchmark.md`.
+
+**Options considered.**
+- Run the authors' TensorFlow notebook unchanged. Lost: it selects the best epoch by loss on the test fold and then reports that fold, and its scaling uses test flights. Both inflate the reported accuracy.
+- Design a new deep model. Lost: it would add a second change (a new architecture) to the comparison.
+- A faithful PyTorch port with the leaks removed. Chosen.
+
+**Reason.** The comparison needs the model the field already reports, evaluated without test data influencing training. PyTorch runs on the same machine and in the same test suite as the other models.
+
+**Limits.** The published best binary result (76.1%) came from a version with two outputs (binary and maintenance type). Only the binary output is ported, so a small difference from the published number is expected for that reason as well.
+
+## D11. torch is installed from the PyTorch CPU wheel index
+
+**Decision.** `pyproject.toml` takes torch from `https://download.pytorch.org/whl/cpu` on every platform.
+
+**Options considered.**
+- The default PyPI wheel. Lost: on Linux it pulls several GB of CUDA libraries that CI does not use.
+- The CPU index. Chosen.
+
+**Reason.** Smaller installs on CI and on the laptop. GPU training, if used, runs elsewhere with its own install.
+
+**Limits.** A GPU machine needs a different torch install command.
