@@ -1,0 +1,140 @@
+{
+ "started_utc": "2026-12-25T04:10:45+00:00",
+ "finished_utc": "2026-12-25T05:52:47+00:00",
+ "run_time_s": 6122.5,
+ "config": {
+  "schemes": [
+   "main",
+   "random",
+   "new_types"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "n_outer": 5,
+  "n_inner": 4,
+  "cost_ratios": [
+   5.0,
+   5.664735,
+   6.417844,
+   7.271077,
+   8.237745,
+   9.332928,
+   10.0,
+   10.573713,
+   11.979456,
+   13.572088,
+   15.376456,
+   17.420709,
+   19.73674,
+   20.0,
+   22.36068,
+   25.333464,
+   28.701472,
+   32.517246,
+   36.840315,
+   41.738123,
+   47.28708,
+   50.0,
+   53.573755,
+   60.696223,
+   68.765602,
+   77.907781,
+   88.265384,
+   100.0
+  ],
+  "quick": false,
+  "n_jobs": 8,
+  "permutation_repeats": 5,
+  "top_k": 15,
+  "grids": {
+   "logistic regression": [
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 1.0
+    },
+    {
+     "C": 10.0
+    }
+   ],
+   "gradient boosting": [
+    {
+     "learning_rate": 0.05,
+     "max_leaf_nodes": 15,
+     "l2_regularization": 0.0
+    },
+    {
+     "learning_rate": 0.05,
+     "max_leaf_nodes": 15,
+     "l2_regularization": 1.0
+    },
+    {
+     "learning_rate": 0.05,
+     "max_leaf_nodes": 31,
+     "l2_regularization": 0.0
+    },
+    {
+     "learning_rate": 0.05,
+     "max_leaf_nodes": 31,
+     "l2_regularization": 1.0
+    },
+    {
+     "learning_rate": 0.1,
+     "max_leaf_nodes": 15,
+     "l2_regularization": 0.0
+    },
+    {
+     "learning_rate": 0.1,
+     "max_leaf_nodes": 15,
+     "l2_regularization": 1.0
+    },
+    {
+     "learning_rate": 0.1,
+     "max_leaf_nodes": 31,
+     "l2_regularization": 0.0
+    },
+    {
+     "learning_rate": 0.1,
+     "max_leaf_nodes": 31,
+     "l2_regularization": 1.0
+    }
+   ]
+  }
+ },
+ "model_settings": {
+  "logistic_max_iter": 10000,
+  "boosting_max_iter": 1000,
+  "boosting_validation_fraction": 0.1,
+  "boosting_n_iter_no_change": 20
+ },
+ "convergence_warnings": 0,
+ "folds_fingerprint": "fa1e3f9ad41c248ce23051c9ee835e8b74aab720834a2dbc77637809ef9457c2",
+ "n_flights": 11446,
+ "n_label_1": 5602,
+ "n_features": 162,
+ "feature_table_sha256": "7c62b45c30ab110a77a75930b4d9918376b8d1d9b6708fa288ea121f6fd2c0b2",
+ "data_checksum": "83d70602c5cda57bba3512035c8abab0  2days.tar.gz",
+ "git": {
+  "commit": "fb2b5d7a798a562cb39808f5bf1df114a07e98fb",
+  "uncommitted_changes": true
+ },
+ "versions": {
+  "python": "3.12.3",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scikit-learn": "1.10.0",
+  "matplotlib": "3.11.2",
+  "joblib": "1.6.0"
+ },
+ "platform": "Windows-11-10.0.26300-SP0",
+ "cpu_count": 8
+}
