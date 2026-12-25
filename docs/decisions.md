@@ -149,3 +149,19 @@ One entry per choice. Each entry lists every option considered, why each one los
 **Reason.** Smaller installs on CI and on the laptop. GPU training, if used, runs elsewhere with its own install.
 
 **Limits.** A GPU machine needs a different torch install command.
+
+## D12. Split by the authors' folds, because the data has no aircraft or event ID (replaces D6 and D7)
+
+**Decision.** The public files have no aircraft ID, no maintenance event ID and no dates (the authors removed them; paper Section 3.5). Models are evaluated with 5-fold cross-validation over the authors' own `fold` column. Each fold is tested once. Thresholds and any tuning are chosen on folds inside the training data only (nested cross-validation). The fold assignment is fingerprinted before any model is run. Two extra checks are reported: a random flight-level split, to measure how much leakage inflates scores, and leaving out whole maintenance types, to test problems the model has never seen.
+
+**Options considered.**
+- Group by aircraft (D6). Lost: no aircraft ID exists.
+- Group by maintenance event (D6 fallback). Lost: no event ID exists. Rebuilding events from the flight order gave 2,863 events, more than the 2,111 in the whole full dataset, so the rebuild is wrong.
+- One locked 20% test split (D7). Lost: without groups, the authors' folds are the best available grouping, and using all 5 gives every flight one test prediction instead of 20%.
+- Random flight-level split. Lost as the main split: flights from the same aircraft and event can fall on both sides. Kept only to measure leakage.
+- Leave whole maintenance types out. Lost as the main split: it answers a different question (new problem types). Kept as an extra check.
+- The authors' folds. Chosen.
+
+**Reason.** Within each maintenance type, the authors' folds are contiguous blocks of the flight index. The data was extracted event by event, so nearby index values are likely to belong to the same event, and contiguous blocks keep most of them together. It is also the protocol the published results used, so the comparison with them is direct.
+
+**Limits.** Whether the blocks keep each event's flights together is UNVERIFIED. Flights at the edge of a block may share an event with flights in the next block. The random-split check shows how much this kind of leakage can matter.
