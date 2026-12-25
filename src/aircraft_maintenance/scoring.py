@@ -364,3 +364,41 @@ def break_even_by_seed(
         }
     )
     return pd.DataFrame(rows, columns=["seed", "status", "break_even", "n_crossings"])
+
+
+def prevalence_weight(pi_data: float, pi_real: float) -> float:
+    """Factor that converts the cost ratio from the data's problem rate to a real rate (D16).
+
+    The data has a share `pi_data` of flights before maintenance. A real fleet has a share
+    `pi_real`. Scoring at the real rate is the same as scoring the data with each missed
+    problem weighted by w = pi_real (1 - pi_data) / (pi_data (1 - pi_real)). So a cost ratio
+    R at the real rate behaves like an effective ratio R x w on the data.
+    """
+    for name, value in (("pi_data", pi_data), ("pi_real", pi_real)):
+        if not 0 < value < 1:
+            raise ValueError(f"{name} must be strictly between 0 and 1, got {value}")
+    return pi_real * (1 - pi_data) / (pi_data * (1 - pi_real))
+
+
+def cost_per_flight_at_rate(
+    missed: float, false_alarms: float, n_pos: int, n_neg: int, cost_ratio: float, pi_real: float
+) -> float:
+    """Expected cost per flight in a fleet whose share of problem flights is `pi_real` (D16).
+
+    Uses the miss rate among problem flights (missed / n_pos) and the false alarm rate among
+    healthy flights (false_alarms / n_neg) measured on the data:
+    cost = cost_ratio x pi_real x miss rate + (1 - pi_real) x false alarm rate.
+    """
+    if n_pos <= 0 or n_neg <= 0:
+        raise ValueError("both classes must be present")
+    return cost_ratio * pi_real * (missed / n_pos) + (1 - pi_real) * (false_alarms / n_neg)
+
+
+def threshold_probability(cost_ratio: float) -> float:
+    """The probability threshold that decision curve analysis uses for cost ratio R (S16).
+
+    Acting (inspecting) is worth it when the probability of a problem is above 1 / (1 + R).
+    """
+    if cost_ratio <= 0:
+        raise ValueError("cost_ratio must be positive")
+    return 1.0 / (1.0 + cost_ratio)

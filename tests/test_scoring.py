@@ -236,3 +236,37 @@ def test_break_even_by_seed_has_a_mean_curve_row():
     out = break_even_by_seed(pd.DataFrame(rows), "complex", "simple")
     assert list(out["seed"]) == [0, 1, "mean curve"]
     assert out["break_even"].iloc[-1] == pytest.approx(5 + 5 * (0.02 / 0.03))
+
+
+def test_prevalence_weight_is_one_at_the_data_rate_and_small_for_rare_problems():
+    from aircraft_maintenance.scoring import prevalence_weight
+
+    assert prevalence_weight(0.49, 0.49) == pytest.approx(1.0)
+    w = prevalence_weight(0.49, 0.01)
+    assert w == pytest.approx(0.01 * 0.51 / (0.49 * 0.99))
+    assert 0.010 < w < 0.011
+    with pytest.raises(ValueError):
+        prevalence_weight(0.0, 0.5)
+
+
+def test_cost_at_rate_matches_reweighted_counts():
+    from aircraft_maintenance.scoring import cost_per_flight_at_rate, prevalence_weight
+
+    n_pos, n_neg, missed, fa, r = 40, 60, 10, 15, 20.0
+    pi_data = n_pos / (n_pos + n_neg)
+    pi_real = 0.05
+    direct = cost_per_flight_at_rate(missed, fa, n_pos, n_neg, r, pi_real)
+    # Same ranking quantity, written as an effective cost ratio on the data's counts.
+    w = prevalence_weight(pi_data, pi_real)
+    scale = (1 - pi_real) / n_neg
+    assert direct == pytest.approx(scale * (r * w * missed + fa))
+    # At the data's own rate it equals the plain cost per flight.
+    plain = (r * missed + fa) / (n_pos + n_neg)
+    assert cost_per_flight_at_rate(missed, fa, n_pos, n_neg, r, pi_data) == pytest.approx(plain)
+
+
+def test_threshold_probability_for_cost_ratio():
+    from aircraft_maintenance.scoring import threshold_probability
+
+    assert threshold_probability(1) == pytest.approx(0.5)
+    assert threshold_probability(50) == pytest.approx(1 / 51)

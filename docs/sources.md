@@ -251,3 +251,15 @@ Status values: Verified (primary read); Verified (secondary only, primary not re
 - A 2024 to 2026 GAO, DoD Inspector General, Army, Navy or Air Force document giving a no-fault-found or cannot-duplicate removal rate for military aircraft. Searches returned only studies from the 1980s to early 2010s, which are not cited here.
 - The AeroGuard paper on ijsrem.com (see S10).
 - C3 AI's own press release text (HTTP 403; see S7).
+
+## S16. Decision curve analysis: the established method for judging a model by its decisions
+
+**Claim as it may be written.** Medicine judges prediction models by decision curve analysis: the net benefit of acting on the model, across a range of probability thresholds, compared with treating everyone or no one. A threshold probability p corresponds to a cost ratio R = (1 - p) / p, so this project's cost curves are the same comparison in maintenance terms.
+
+**Source.** Andrew J. Vickers and Elena B. Elkin, "Decision Curve Analysis: A Novel Method for Evaluating Prediction Models", Medical Decision Making 26(6): 565 to 574, November/December 2006. https://doi.org/10.1177/0272989X06295361 (read from the PubMed Central copy, PMC2577036).
+
+**Exact quote.** "To place a value on this result, we fix a − c, the value of a true-positive result, at 1. We then obtain the value of a false-positive result, b − d, as -pt / (1 − pt)."
+
+**How it maps to this project.** Total cost here is R x missed + 1 x false alarms. Since missed = problems - caught, minimizing it ranks thresholds the same way as maximizing caught - false alarms / R. Net benefit is caught - false alarms x p / (1 - p), divided by the number of cases. The two match when 1 / R = p / (1 - p), so R = (1 - p) / p and p = 1 / (1 + R). R = 50 corresponds to a threshold probability of about 0.0196.
+
+**Status.** Verified (primary read of the formula through the PubMed Central copy and secondary summaries; journal page confirms volume, issue and pages).
