@@ -165,3 +165,17 @@ One entry per choice. Each entry lists every option considered, why each one los
 **Reason.** Within each maintenance type, the authors' folds are contiguous blocks of the flight index. The data was extracted event by event, so nearby index values are likely to belong to the same event, and contiguous blocks keep most of them together. It is also the protocol the published results used, so the comparison with them is direct.
 
 **Limits.** Whether the blocks keep each event's flights together is UNVERIFIED. Flights at the edge of a block may share an event with flights in the next block. The random-split check shows how much this kind of leakage can matter.
+
+## D13. Compare two models only: logistic regression and gradient boosting (replaces D4 part b, D10 and D11)
+
+**Decision.** The comparison uses two models on the same per-flight summaries: logistic regression (the simple baseline) and gradient boosting (the complex model). The published deep learning model (ConvMHSA) is not trained. Its published result is reported as context only, with the leak found in its protocol (`docs/published_benchmark.md`). The PyTorch port and the torch dependency are removed; they remain in git history (commit 594e8c6).
+
+**Options considered.**
+- Train the deep model on the laptop CPU. Lost: one pass over the training flights took about 85 minutes on the laptop, and the published schedule would take about 770 hours per fold. A model cut short to fit would be undertrained, which makes the comparison unfair to it.
+- Train it on a free cloud GPU (Kaggle or Colab). Lost: it adds an outside account and a second environment for a model the question does not need.
+- Keep both models plus the deep model. Lost: the deep model changes two things at once (raw per-second input and a complex architecture), so a difference could not be assigned to either.
+- Two models on the same inputs. Chosen.
+
+**Reason.** The question is whether a more complex model makes better inspect-or-fly decisions than a simple one. Gradient boosting is the standard complex model for tabular data. Giving both models the same inputs means any difference comes from model complexity alone. This also keeps every result reproducible on a laptop in minutes.
+
+**Limits.** Per-second recordings may contain patterns that flight summaries lose, such as a short temperature spike. Without a sequence model, this project cannot say whether those patterns matter. Training the published model on a GPU, without its leak, is listed as future work.
