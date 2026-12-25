@@ -30,7 +30,7 @@ One entry per choice. Each entry lists every option considered, why each one los
 
 **Reason.** It is the largest public, non-simulated set of fleet flight recordings linked to maintenance logs. The authors describe it as "the largest publicly available, non-simulated, fleet-wide aircraft flight recording and maintenance log data". Its sensors are named (for example engine RPM, oil temperature, oil pressure, exhaust gas temperature), so model inputs can be explained. It has published deep learning results to compare against.
 
-**Limits.** The aircraft are Cessna 172 training aircraft at flight schools, not military jets. Labels say whether a flight came before or after a maintenance event, not how long until a failure.
+**Limits.** The aircraft are Cessna 172 training aircraft at a flight school, not military jets. Labels say whether a flight came before or after a maintenance event, not how long until a failure.
 
 ## D3. Baseline: logistic regression on per-flight summaries
 
@@ -179,3 +179,16 @@ One entry per choice. Each entry lists every option considered, why each one los
 **Reason.** The question is whether a more complex model makes better inspect-or-fly decisions than a simple one. Gradient boosting is the standard complex model for tabular data. Giving both models the same inputs means any difference comes from model complexity alone. This also keeps every result reproducible on a laptop in minutes.
 
 **Limits.** Per-second recordings may contain patterns that flight summaries lose, such as a short temperature spike. Without a sequence model, this project cannot say whether those patterns matter. Training the published model on a GPU, without its leak, is listed as future work.
+
+## D14. Repeat every run with 5 random seeds
+
+**Decision.** Each split scheme runs with seeds 0 to 4. The seed controls gradient boosting's random steps, the inner fold shuffles and the random-split check. Results show the mean, standard deviation, minimum and maximum across seeds.
+
+**Options considered.**
+- One run. Lost: a single run cannot show whether a difference between models is larger than run-to-run variation.
+- 10 or more seeds. Lost: more run time for little extra information at this data size; the spread across 5 seeds already shows whether the ranking is stable.
+- 5 seeds. Chosen.
+
+**Reason.** A difference between two models matters only if it is larger than the variation from random choices in training. Five seeds show that variation at low cost.
+
+**Limits.** Five values give a rough spread, not a confidence interval. The authors' folds are fixed, so seeds do not vary the main split itself.

@@ -1,5 +1,110 @@
 # aircraft-maintenance-prediction
 
-Before an aircraft's next flight, should it be sent for inspection? This project compares a simple baseline with complex models on real fleet data, and scores each model by the total cost of false alarms and missed problems.
+Before an aircraft's next flight, should it be sent for inspection? This project compares a simple model (logistic regression) with a complex one (gradient boosting) on real fleet flight recordings, and scores each by the total cost of the problems it misses and the false alarms it raises.
 
-Work in progress. The full README is written once results exist.
+## The problem
+
+Maintenance prediction systems read aircraft sensor data and flag aircraft that may need work. They make two kinds of error. A **false alarm** sends an aircraft for inspection, or removes a part, when nothing is wrong. A **missed problem** clears an aircraft to fly when it has a fault. Both errors are common and both are expensive. Sources and exact quotes are in [docs/sources.md](docs/sources.md).
+
+- The Pentagon's independent test office reported that F-35 production aircraft (Block 2B) went **0.71 flight hours between diagnostic false alarms, against a requirement of 50**, and logged **14 false alarms for every valid maintenance event** (DOT&E FY2017 Annual Report, data as of February 2017; S13).
+- In April 2021 Gregory Ulmer of Lockheed Martin told the House Armed Services Committee that when the F-35 was first fielded its diagnostic system produced false alarms "on the order of 60 percent". He said most of that has since been fixed (S1).
+- GAO found that the **mission capable rate** (the share of time an aircraft can fly and perform at least one mission) fell for **34 of 53** US military aircraft fleets between fiscal years 2016 and 2025. Maintenance for these fleets cost **$27.5 billion** in fiscal year 2024 (GAO-27-109568; S2).
+- GAO also found that the military services "generally lack metrics to evaluate the results of predictive maintenance" (GAO-23-105556; S9).
+- Delta TechOps: "There is no single accuracy threshold that automatically triggers maintenance action," and "The analytic itself does not make maintenance decisions" (Alice Belcher, Aviation Week, October 2026; S5).
+
+**Unscheduled maintenance** is work done because a problem was found, not because a fixed interval came due. This project predicts it.
+
+What is missing: prediction models are usually reported by accuracy, the share of correct decisions. Accuracy counts a missed problem and a false alarm as equally bad. In maintenance they are not. Scania's experts priced a missed truck failure at up to 500 and an unnecessary workshop check at 7 to 10, and wrote that "the cost of false negative prediction is much higher than that of false positive prediction" (S11). Navy metrics rest on the premise that "unplanned maintenance is more expensive" (S9). A model can have the higher accuracy and still lead to the more expensive decisions.
+
+## The question
+
+Across a range of assumed costs for a missed problem relative to a false alarm, does gradient boosting lead to cheaper inspect-or-fly decisions than logistic regression, on the same inputs?
+
+This matters because complex models cost more to build, validate and explain to the engineers who must act on them. Logistic regression gives one coefficient per input that an engineer can read and check. A complex model should be used only if it leads to better decisions, and accuracy alone cannot show that.
+
+## Data
+
+The NGAFID aviation maintenance dataset (Yang and Desell, NeurIPS 2022 datasets track; Zenodo record 6624956; CC BY 4.0; S12). The authors call it "the largest publicly available, non-simulated, fleet-wide aircraft flight recording and maintenance log data". This project uses the authors' benchmark subset, `2days`:
+
+- 11,446 real flights (not simulated) of Cessna 172 training aircraft at a flight school, 17,542.7 recorded hours.
+- 5,602 flights one or two days **before** an unscheduled maintenance event (label 1) and 5,844 flights one or two days **after** it (label 0).
+- 19 maintenance types, such as intake gasket leak or engine running rough.
+- 23 named sensors recorded every second, including engine RPM, oil temperature, oil pressure, cylinder head and exhaust gas temperatures.
+- The download's md5 checksum matches Zenodo's and is recorded in `data/checksums.md5`.
+
+The authors removed the aircraft serial number and the flight dates from the public files, and there is no maintenance event ID. So flights cannot be grouped by aircraft or by event, and a split that keeps each aircraft on one side is not possible. The split therefore uses the authors' own 5 folds, which are contiguous blocks of flights within each maintenance type (D12). Full counts and data quality checks are in [docs/data.md](docs/data.md).
+
+## Method
+
+1. **Features.** Each flight becomes one row: for each sensor, the mean, standard deviation, minimum, maximum, 5th and 95th percentile and the share of missing seconds, plus flight duration (162 columns). *Why:* both models get the same inputs, an engineer can read each one, and the whole run fits on a laptop. Missing values are filled and inputs scaled inside the model pipeline, fit on training data only.
+2. **Two models.** Logistic regression is the baseline (D3). Gradient boosting is the complex model, the standard choice for tabular data (D13). *Why:* with identical inputs, any difference in cost comes from model complexity alone.
+3. **Cost scoring.** Each flight is decided "inspect" or "fly". Total cost = (missed problems x R) + (false alarms x 1), for cost ratios R = 5, 10, 20, 50 and 100. R = 50, from Scania's published cost table, is marked as a real-world reference (D5, S11). "Always inspect" and "never inspect" are scored as reference lines, and accuracy is also reported. *Why:* no public cost figure exists for these aircraft, so one ratio would decide the result. The range shows where, if anywhere, the ranking of the two models changes.
+4. **Thresholds.** For each cost ratio, the probability threshold for "inspect" is the one with the lowest cost on out-of-fold predictions inside the training folds. It is then applied unchanged to the test fold. Ties go to the lower threshold, which inspects more (D8). *Why:* a fixed 0.5 threshold is right only when both errors cost the same, and choosing the threshold on test data would overstate performance.
+5. **Split.** 5-fold cross-validation over the authors' folds. Each fold is tested once. Thresholds and any tuning use only folds inside the training data (nested cross-validation). The fold assignment is fingerprinted before any model runs (D12). *Why:* it is the best grouping the public data allows, it gives every flight one test prediction, and it is the protocol the published results used.
+6. **Two extra checks.** A random flight-level split, to measure how much leakage between training and test data raises scores. Leaving out whole maintenance types, to test problems the model has never seen (D12).
+7. **Repeats.** Everything runs with 5 random seeds, and results show the mean and the range across seeds.
+
+Every choice, with the options that lost and why, is in [docs/decisions.md](docs/decisions.md).
+
+## What the published benchmark got wrong
+
+The dataset authors report 76.1% binary accuracy for their deep learning model, ConvMHSA (always predicting "after" scores 51.1%). Their code used the test fold as its validation data and kept the weights from the epoch with the lowest loss on that fold, out of 200 epochs, then reported that same fold. It also scaled each sensor with minimum and maximum values computed from all the data, test flights included. Both steps let test data influence the model, so the published number is likely too high. The size of the effect is not reported. The model's training loss was 0.003 against a test loss of 0.526, and the paper reports no false alarm rate, missed problem rate or cost. Details and code references are in [docs/published_benchmark.md](docs/published_benchmark.md).
+
+This project keeps test data out of every fitted step: imputation, scaling, model fitting and threshold choice.
+
+The deep model is not trained here (D13). One pass over the training flights takes an estimated 85 minutes on the laptop CPU and the published schedule would take about 770 hours per fold, and the model changes two things at once (raw per-second input and a complex architecture), so a difference could not be assigned to either.
+
+## Result
+
+RESULTS PENDING: filled in from results/summary.csv after the run.
+
+## What the result means
+
+PENDING
+
+## Limits
+
+- The aircraft are small Cessna 172 training aircraft at one flight school, not military jets or airliners. One fleet only.
+- There are no aircraft or event IDs, so flights from the same aircraft, and possibly the same event, can fall in different folds. Some leakage may remain (D12, UNVERIFIED in docs/data.md).
+- The cost ratio is assumed. It is shown as a range, and the reference value of 50 comes from trucks, not aircraft.
+- Per-flight summaries lose patterns within a flight, such as a short temperature spike.
+- Labels say whether a flight was one or two days before or after maintenance, not how long until a failure. A "before" flight is not known to show the problem.
+- Readings are stored as float16, about three significant digits. Some readings are physically impossible, for example cylinder head temperatures down to -297.5 and exhaust gas temperatures down to -336.3. They are kept as recorded.
+
+## What I would do next
+
+1. Train the published sequence model on a GPU, with its leak removed, to test whether per-second patterns add value over summaries.
+2. Get data with aircraft IDs and split by aircraft.
+3. Replace the assumed cost ratio with real cost figures from a maintenance organization.
+4. Test on the full dataset: 28,935 flights and 36 maintenance types.
+5. Calibrate the predicted probabilities, so that a predicted 30% means a problem about 30% of the time.
+
+## Run it
+
+```
+uv sync
+uv run pytest -q
+```
+
+Download `2days.tar.gz` (about 1.1 GB) from Zenodo record 6624956 into `data/raw/ngafid/` and check it against `data/checksums.md5`. Steps are in [docs/data.md](docs/data.md). Then:
+
+```
+uv run amp features   # build the per-flight feature table
+uv run amp run        # cross-validate both models over all cost ratios and seeds
+uv run amp report     # write results/summary.csv and the cost curve plot
+```
+
+## Repository map
+
+- `src/aircraft_maintenance/data.py`: loads the flight header and per-second readings, with a restricted unpickler.
+- `src/aircraft_maintenance/features.py`: the per-flight summary features.
+- `src/aircraft_maintenance/splits.py`: folds, the random-split check and split fingerprints.
+- `src/aircraft_maintenance/scoring.py`: cost, threshold choice per cost ratio and summaries across seeds.
+- `src/aircraft_maintenance/plots.py`: the cost curve plot.
+- `src/aircraft_maintenance/cli.py`: the `amp` commands.
+- `tests/`: tests, with trimmed fixtures of the real data.
+- `docs/decisions.md`: every design choice, the options that lost, and the limits.
+- `docs/sources.md`: every outside claim, its primary source and exact quote.
+- `docs/data.md`: dataset facts, counts and data quality checks.
+- `docs/published_benchmark.md`: the authors' protocol, results and leaks.
+- `data/checksums.md5`: checksum of the downloaded archive.
