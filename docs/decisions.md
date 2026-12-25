@@ -205,3 +205,16 @@ One entry per choice. Each entry lists every option considered, why each one los
 **Reason.** It turns the comparison into one number an operator can act on: if one missed problem costs more than the break-even number of false alarms, the complex model's decisions are cheaper; below it, the simple model is enough. A tie counts as "not cheaper", because a complex model that only matches the simple one does not pay for its extra cost.
 
 **Limits.** Costs change in steps as thresholds move, so the cheaper model can change more than once; all changes are listed. Straight-line interpolation between grid points is an approximation. A break-even point inside the seed spread is not a reliable difference, so the spread across seeds is reported beside it.
+
+## D17. Check whether the models detect a fault or only recent servicing
+
+**Decision.** After the run, compute ROC AUC twice for each scheme, model and seed: flights 1 day before maintenance against all "after" flights, and flights 2 days before against the same "after" flights (`analysis.auc_by_days_before`). Report both and their difference.
+
+**Options considered.**
+- No check. Lost: the label is "before or after maintenance", so a model can score well by detecting changes that servicing makes (new parts, new oil, recalibrated sensors), not a fault. Without a check the README could not say which.
+- Compare "after" flights 1 day and 2 days after maintenance. Lost: it tests how fast the servicing change fades, not whether a fault is present before it.
+- Compare 1 day before with 2 days before, against the same "after" flights. Chosen.
+
+**Reason.** A developing fault should be easier to see closer to the maintenance, so the 1-day AUC should be higher. If the two AUCs are the same, the models detect a state that does not change over those two days. That state could be a fault that is already fully present, or the difference between before and after servicing. In that case the README must limit its claim to "the models separate flights before maintenance from flights after it".
+
+**Limits.** Two days is a short window, so a real fault may not change much between them. The groups differ in size (3,451 flights 1 day before, 2,151 flights 2 days before), which changes the AUC's noise but not its expected value. This check cannot prove a fault is present. It can only show that the evidence for one is weak.
