@@ -1,21 +1,20 @@
 [project]
-name = "footnote"
-version = "0.0.1"
-description = "Does an AI analyst notice when two fintech numbers are not comparable? An evaluation on SEC XBRL data."
+name = "aircraft-maintenance-prediction"
+version = "0.1.0"
+description = "Before an aircraft's next flight, should it be sent for inspection? A comparison of a simple baseline and complex models on real fleet data, scored by the cost of false alarms and missed problems."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 dependencies = [
-    "anthropic>=2.23.0",
-    "cleanroom",
-    "duckdb>=2.0.1",
-    "httpx>=0.27",
-    "python-dotenv>=1.0",
-    "pyyaml>=6.0",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "pyarrow>=17.0",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.9",
 ]
 
 [project.scripts]
-footnote = "footnote.cli:main"
+amp = "aircraft_maintenance.cli:main"
 
 [dependency-groups]
 dev = [
@@ -28,15 +27,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/footnote"]
-
-[tool.uv.sources]
-# Shared sealing toolkit from the Tells repo, installed from a tag, never copied (D29).
-cleanroom = { git = "https://github.com/BK5102/tells", tag = "cleanroom-v0.2", subdirectory = "packages/cleanroom" }
+packages = ["src/aircraft_maintenance"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests"]
 addopts = "--import-mode=importlib -ra"
 
 [tool.ruff]
@@ -44,4 +38,4 @@ line-length = 100
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]
+select = ["E", "F", "I", "B", "UP"]

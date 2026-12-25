@@ -8,23 +8,16 @@ __pycache__/
 build/
 dist/
 
-# Secrets (keys and the SEC User-Agent email live here)
+# Secrets
 .env
 .claude/settings.local.json
 
-# Data: raw SEC snapshots and DuckDB files are rebuilt locally; checksums are committed
+# Data is downloaded locally (see docs/data.md); only checksums are committed
 data/*
-!data/checksums.sha256
-!data/README.md
-*.duckdb
-*.duckdb.wal
+!data/checksums.md5
 
-# Sealed evaluation files: never in git before the sealed run, only their hashes (D39)
-eval/sealed/
-comparability/sealed/
-
-# Private notes, never committed (D40)
-local/
-
-# Run outputs
+# Model outputs are rebuilt by the commands; the final figures and tables are committed under results/
 artifacts/
+
+# Private notes, never committed
+local/

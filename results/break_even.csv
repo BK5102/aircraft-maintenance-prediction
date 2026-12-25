@@ -1,0 +1,19 @@
+scheme,seed,status,break_even,n_crossings
+main,0,the cheaper model changes within the range tested,75.48701223,2
+main,1,the cheaper model changes within the range tested,24.51920009,3
+main,2,the cheaper model changes within the range tested,23.94666244,2
+main,3,the cheaper model changes within the range tested,17.50905091,2
+main,4,complex model cheaper at every cost ratio tested,,0
+main,mean curve,the cheaper model changes within the range tested,22.99253819,2
+random,0,complex model cheaper at every cost ratio tested,,0
+random,1,complex model cheaper at every cost ratio tested,,0
+random,2,the cheaper model changes within the range tested,18.99227453,5
+random,3,complex model cheaper at every cost ratio tested,,0
+random,4,the cheaper model changes within the range tested,67.04387447,2
+random,mean curve,complex model cheaper at every cost ratio tested,,0
+new_types,0,the cheaper model changes within the range tested,,1
+new_types,1,the cheaper model changes within the range tested,19.95480122,2
+new_types,2,the cheaper model changes within the range tested,23.55087343,2
+new_types,3,complex model cheaper at every cost ratio tested,,0
+new_types,4,the cheaper model changes within the range tested,15.25501624,2
+new_types,mean curve,the cheaper model changes within the range tested,24.44024669,2
