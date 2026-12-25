@@ -1,3 +1,3 @@
-# Hashes are computed over bytes, so every checkout must have the same line endings (D3, D34, D39).
+# Same line endings on every machine, so file checksums match.
 * text=auto eol=lf
 *.png binary

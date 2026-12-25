@@ -18,6 +18,6 @@ jobs:
         run: uv sync --locked
       - name: Lint
         run: uv run ruff check . && uv run ruff format --check .
-      # Tests use synthetic fixtures and recorded cassettes only. CI never calls the SEC or Anthropic (D30).
+      # Tests use small synthetic fixtures. CI never downloads the dataset.
       - name: Test
         run: uv run pytest -q
