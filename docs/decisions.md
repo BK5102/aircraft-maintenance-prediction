@@ -192,3 +192,16 @@ One entry per choice. Each entry lists every option considered, why each one los
 **Reason.** A difference between two models matters only if it is larger than the variation from random choices in training. Five seeds show that variation at low cost.
 
 **Limits.** Five values give a rough spread, not a confidence interval. The authors' folds are fixed, so seeds do not vary the main split itself.
+
+## D15. Report the break-even cost ratio
+
+**Decision.** R is the cost ratio: the cost of one missed problem divided by the cost of one false alarm. For each seed, and for the mean curve across seeds, the analysis finds the value of R at which gradient boosting's decisions first cost less than logistic regression's. Between two tested ratios, the point is found by straight-line interpolation of the cost difference. If gradient boosting is never cheaper, or always cheaper, in the range 5 to 100, that is reported instead. Every change of the cheaper model is listed, not only the first.
+
+**Options considered.**
+- Report cost at a few fixed ratios only. Lost: the reader must compare many numbers to see where, if anywhere, the ranking changes.
+- Pick the single ratio 50 (Scania) as the answer. Lost: the ratio for these aircraft is unknown (D5).
+- Report the break-even ratio, with the cost table kept beside it. Chosen.
+
+**Reason.** It turns the comparison into one number an operator can act on: if one missed problem costs more than the break-even number of false alarms, the complex model's decisions are cheaper; below it, the simple model is enough. A tie counts as "not cheaper", because a complex model that only matches the simple one does not pay for its extra cost.
+
+**Limits.** Costs change in steps as thresholds move, so the cheaper model can change more than once; all changes are listed. Straight-line interpolation between grid points is an approximation. A break-even point inside the seed spread is not a reliable difference, so the spread across seeds is reported beside it.

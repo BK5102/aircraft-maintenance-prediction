@@ -185,3 +185,54 @@ def test_summarise_across_seeds():
     assert math.isclose(row["cost_per_flight_min"], 0.3)
     assert math.isclose(row["cost_per_flight_max"], 0.5)
     assert row["n_seeds"] == 3
+
+
+def test_break_even_interpolates_the_crossing():
+    from aircraft_maintenance.scoring import CROSSES, break_even_ratio
+
+    res = break_even_ratio([5, 10, 20, 50], [0.02, 0.01, -0.01, -0.03])
+    assert res["status"] == CROSSES
+    assert res["break_even"] == pytest.approx(15.0)
+    assert len(res["crossings"]) == 1
+
+
+def test_break_even_when_complex_never_or_always_cheaper():
+    from aircraft_maintenance.scoring import (
+        COMPLEX_ALWAYS_CHEAPER,
+        COMPLEX_NEVER_CHEAPER,
+        break_even_ratio,
+    )
+
+    never = break_even_ratio([5, 10, 20], [0.0, 0.01, 0.02])
+    assert never["status"] == COMPLEX_NEVER_CHEAPER and never["break_even"] is None
+    always = break_even_ratio([5, 10, 20], [-0.01, -0.02, -0.01])
+    assert always["status"] == COMPLEX_ALWAYS_CHEAPER and always["break_even"] is None
+
+
+def test_break_even_reports_every_change_of_sign():
+    from aircraft_maintenance.scoring import break_even_ratio
+
+    res = break_even_ratio([20, 5, 10, 50], [0.01, -0.01, 0.01, -0.02])
+    assert [c["direction"] for c in res["crossings"]] == [
+        "simple becomes as cheap",
+        "complex becomes cheaper",
+    ]
+    assert res["crossings"][0]["cost_ratio"] == pytest.approx(7.5)
+    assert res["break_even"] == pytest.approx(30.0)
+
+
+def test_break_even_by_seed_has_a_mean_curve_row():
+    from aircraft_maintenance.scoring import break_even_by_seed
+
+    rows = []
+    for seed in (0, 1):
+        for r, simple, complex_ in [(5, 0.10, 0.12), (10, 0.20, 0.19), (20, 0.30, 0.25)]:
+            rows.append(
+                {"seed": seed, "model": "simple", "cost_ratio": r, "cost_per_flight": simple}
+            )
+            rows.append(
+                {"seed": seed, "model": "complex", "cost_ratio": r, "cost_per_flight": complex_}
+            )
+    out = break_even_by_seed(pd.DataFrame(rows), "complex", "simple")
+    assert list(out["seed"]) == [0, 1, "mean curve"]
+    assert out["break_even"].iloc[-1] == pytest.approx(5 + 5 * (0.02 / 0.03))

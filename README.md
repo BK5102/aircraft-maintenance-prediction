@@ -18,7 +18,7 @@ What is missing: prediction models are usually reported by accuracy, the share o
 
 ## The question
 
-Across a range of assumed costs for a missed problem relative to a false alarm, does gradient boosting lead to cheaper inspect-or-fly decisions than logistic regression, on the same inputs?
+Across a range of assumed costs for a missed problem relative to a false alarm, does gradient boosting lead to cheaper inspect-or-fly decisions than logistic regression, on the same inputs? If it does, from what cost ratio onward?
 
 This matters because complex models cost more to build, validate and explain to the engineers who must act on them. Logistic regression gives one coefficient per input that an engineer can read and check. A complex model should be used only if it leads to better decisions, and accuracy alone cannot show that.
 
@@ -38,11 +38,12 @@ The authors removed the aircraft serial number and the flight dates from the pub
 
 1. **Features.** Each flight becomes one row: for each sensor, the mean, standard deviation, minimum, maximum, 5th and 95th percentile and the share of missing seconds, plus flight duration (162 columns). *Why:* both models get the same inputs, an engineer can read each one, and the whole run fits on a laptop. Missing values are filled and inputs scaled inside the model pipeline, fit on training data only.
 2. **Two models.** Logistic regression is the baseline (D3). Gradient boosting is the complex model, the standard choice for tabular data (D13). *Why:* with identical inputs, any difference in cost comes from model complexity alone.
-3. **Cost scoring.** Each flight is decided "inspect" or "fly". Total cost = (missed problems x R) + (false alarms x 1), for cost ratios R = 5, 10, 20, 50 and 100. R = 50, from Scania's published cost table, is marked as a real-world reference (D5, S11). "Always inspect" and "never inspect" are scored as reference lines, and accuracy is also reported. *Why:* no public cost figure exists for these aircraft, so one ratio would decide the result. The range shows where, if anywhere, the ranking of the two models changes.
+3. **Cost scoring.** Each flight is decided "inspect" or "fly". R is the cost ratio: the cost of one missed problem divided by the cost of one false alarm. R = 50 means one missed problem costs as much as 50 unnecessary inspections. Total cost = (missed problems x R) + (false alarms x 1), computed for R from 5 to 100. R = 50, from Scania's published cost table, is marked as a real-world reference (D5, S11). "Always inspect" and "never inspect" are scored as reference lines, and accuracy is also reported. *Why:* no public cost figure exists for these aircraft, so one ratio would decide the result. The range shows where, if anywhere, the ranking of the two models changes.
 4. **Thresholds.** For each cost ratio, the probability threshold for "inspect" is the one with the lowest cost on out-of-fold predictions inside the training folds. It is then applied unchanged to the test fold. Ties go to the lower threshold, which inspects more (D8). *Why:* a fixed 0.5 threshold is right only when both errors cost the same, and choosing the threshold on test data would overstate performance.
 5. **Split.** 5-fold cross-validation over the authors' folds. Each fold is tested once. Thresholds and any tuning use only folds inside the training data (nested cross-validation). The fold assignment is fingerprinted before any model runs (D12). *Why:* it is the best grouping the public data allows, it gives every flight one test prediction, and it is the protocol the published results used.
 6. **Two extra checks.** A random flight-level split, to measure how much leakage between training and test data raises scores. Leaving out whole maintenance types, to test problems the model has never seen (D12).
 7. **Repeats.** Everything runs with 5 random seeds, and results show the mean and the range across seeds.
+8. **Break-even cost ratio.** The value of R at which gradient boosting's decisions start to cost less than logistic regression's, if there is one (D15). *Why:* it turns the comparison into one number. If a missed problem costs more than that many false alarms, the complex model pays for itself; below it, the simple model is enough.
 
 Every choice, with the options that lost and why, is in [docs/decisions.md](docs/decisions.md).
 

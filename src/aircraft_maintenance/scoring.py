@@ -258,3 +258,109 @@ def summarise_across_seeds(
     out.columns = [f"{col}_{stat}" for col, stat in out.columns]
     out["n_seeds"] = grouped[seed_column].nunique()
     return out.reset_index()
+
+
+COMPLEX_ALWAYS_CHEAPER = "complex model cheaper at every cost ratio tested"
+COMPLEX_NEVER_CHEAPER = "complex model never cheaper at any cost ratio tested"
+CROSSES = "the cheaper model changes within the range tested"
+
+
+def cost_difference(
+    curves: pd.DataFrame,
+    complex_model: str,
+    simple_model: str,
+    value_column: str = "cost_per_flight",
+) -> pd.DataFrame:
+    """Cost of the complex model minus cost of the simple model, at each cost ratio.
+
+    `curves` has columns `model`, `cost_ratio` and `value_column`, one row per model and
+    ratio (one seed). A negative difference means the complex model's decisions cost less.
+    """
+    wide = curves.pivot_table(index="cost_ratio", columns="model", values=value_column)
+    for name in (complex_model, simple_model):
+        if name not in wide.columns:
+            raise ValueError(f"curves has no model named {name!r}")
+    diff = (wide[complex_model] - wide[simple_model]).rename("difference")
+    return diff.reset_index().sort_values("cost_ratio", ignore_index=True)
+
+
+def break_even_ratio(ratios, differences) -> dict:
+    """Find the cost ratio at which the complex model starts to cost less (D15).
+
+    `differences` is complex cost minus simple cost at each ratio in `ratios`. Returns:
+    - `status`: one of COMPLEX_ALWAYS_CHEAPER, COMPLEX_NEVER_CHEAPER, CROSSES.
+    - `break_even`: the first ratio, interpolated linearly between the two grid points
+      around the change, at which the difference goes from zero or positive (simple model
+      as cheap or cheaper) to negative (complex model cheaper). None if that never happens.
+    - `crossings`: every ratio where the cheaper model changes, with the direction.
+
+    A difference of exactly zero counts as "not cheaper", because a complex model that only
+    ties the simple one does not justify its extra cost.
+    """
+    r = np.asarray(ratios, dtype=float)
+    d = np.asarray(differences, dtype=float)
+    if r.shape != d.shape or r.size == 0:
+        raise ValueError("ratios and differences must be non-empty and the same length")
+    order = np.argsort(r)
+    r, d = r[order], d[order]
+    cheaper = d < 0
+    crossings = []
+    for i in range(1, r.size):
+        if cheaper[i] == cheaper[i - 1]:
+            continue
+        d0, d1 = d[i - 1], d[i]
+        if d0 == d1:
+            point = r[i]
+        else:
+            point = r[i - 1] + (r[i] - r[i - 1]) * (d0 / (d0 - d1))
+        direction = "complex becomes cheaper" if cheaper[i] else "simple becomes as cheap"
+        crossings.append({"cost_ratio": float(point), "direction": direction})
+    if cheaper.all():
+        status = COMPLEX_ALWAYS_CHEAPER
+    elif not cheaper.any():
+        status = COMPLEX_NEVER_CHEAPER
+    else:
+        status = CROSSES
+    first = next(
+        (c["cost_ratio"] for c in crossings if c["direction"] == "complex becomes cheaper"),
+        None,
+    )
+    return {"status": status, "break_even": first, "crossings": crossings}
+
+
+def break_even_by_seed(
+    curves: pd.DataFrame,
+    complex_model: str,
+    simple_model: str,
+    seed_column: str = "seed",
+    value_column: str = "cost_per_flight",
+) -> pd.DataFrame:
+    """Break-even cost ratio for each seed, plus one row for the mean curve across seeds.
+
+    Returns columns `seed` ("mean curve" for the across-seed row), `status`, `break_even`
+    and `n_crossings`.
+    """
+    rows = []
+    for seed, part in curves.groupby(seed_column, sort=True):
+        diff = cost_difference(part, complex_model, simple_model, value_column)
+        res = break_even_ratio(diff["cost_ratio"], diff["difference"])
+        rows.append(
+            {
+                "seed": seed,
+                "status": res["status"],
+                "break_even": res["break_even"],
+                "n_crossings": len(res["crossings"]),
+            }
+        )
+    mean_curves = curves.groupby(["model", "cost_ratio"], as_index=False)[value_column].mean()
+    diff = cost_difference(mean_curves, complex_model, simple_model, value_column)
+    res = break_even_ratio(diff["cost_ratio"], diff["difference"])
+    rows.append(
+        {
+            "seed": "mean curve",
+            "status": res["status"],
+            "break_even": res["break_even"],
+            "n_crossings": len(res["crossings"]),
+        }
+    )
+    return pd.DataFrame(rows, columns=["seed", "status", "break_even", "n_crossings"])
