@@ -84,3 +84,43 @@ One entry per choice. Each entry lists every option considered, why each one los
 **Reason.** In use, a model is applied to new flights, often of aircraft it has not seen. A group split measures that.
 
 **Limits.** To be filled in once the data is inspected.
+
+## D7. How the test split is drawn and locked
+
+**Decision.** The test split is the first fold of a `StratifiedGroupKFold` with 5 folds (about 20% of flights). No group (aircraft, or maintenance event if there is no aircraft ID) is on both sides, and the share of "before maintenance" flights is kept close on both sides. The sorted flight IDs of both sides are hashed with SHA-256, and the hash is saved with the split. Loading the split checks the hash.
+
+**Options considered.**
+- `GroupShuffleSplit`. Lost: it keeps groups apart but ignores the label balance, so the test set could have a very different share of problem flights.
+- A random flight-level split. Lost as the main split (see D6). It is kept only to measure leakage, and it is stratified by label so that grouping is the only difference.
+- `StratifiedGroupKFold`, first fold. Chosen.
+
+**Reason.** It keeps groups apart and the label balance close at the same time. The hash makes it possible to show that the test set did not change after tuning started.
+
+**Limits.** The test share is close to 20%, not exact. The real share is reported.
+
+## D8. The decision threshold is chosen for each cost ratio on validation data
+
+**Decision.** A model outputs a probability. A flight is sent for inspection when the probability is at or above a threshold. For each cost ratio, the threshold with the lowest total cost on out-of-fold validation predictions inside the training split is chosen, and then applied unchanged to the test set. Candidate thresholds are the midpoints between distinct validation scores, plus "inspect all" and "inspect none". When several thresholds tie, the lowest is kept.
+
+**Options considered.**
+- A fixed threshold of 0.5. Lost: it is right only when a missed problem and a false alarm cost the same.
+- Choosing the threshold on the test set. Lost: that uses test labels and overstates performance.
+- Using raw validation scores as candidates. Lost: a new flight with exactly that score would be decided by one validation point. Midpoints avoid this.
+- Per-ratio threshold on validation data. Chosen.
+
+**Reason.** The threshold is part of the decision rule. Tuning it to the cost ratio is what an operator would do, and doing it on validation data keeps the test set untouched. Ties go to the lower threshold because it inspects more and misses fewer problems, and missed problems cost more. This also means the chosen threshold never rises as the cost ratio rises.
+
+**Limits.** With few validation problems at a high cost ratio, the chosen threshold can be noisy. The spread across seeds shows this.
+
+## D9. Partly missing aircraft IDs stop the run
+
+**Decision.** If the aircraft ID column exists but some flights have no ID, the split code raises an error instead of guessing.
+
+**Options considered.**
+- Fall back to the maintenance event ID. Lost: it would mix two grouping rules in one split without saying so.
+- Treat the missing IDs as one group. Lost: unrelated flights would be forced together.
+- Raise an error. Chosen.
+
+**Reason.** A data problem should be found and documented, not hidden.
+
+**Limits.** The run stops until the gap is understood and a documented rule is added.

@@ -1,0 +1,260 @@
+"""Score inspect-or-fly decisions by their total cost (D5).
+
+A model gives each flight a probability that the aircraft has a problem. A flight is
+sent for inspection when that probability is at or above a threshold. Two errors are
+possible:
+
+- missed problem (false negative): label 1, not inspected. Costs `cost_ratio`.
+- false alarm (false positive): label 0, inspected. Costs 1.
+
+Total cost = missed * cost_ratio + false_alarms * 1. The threshold for each cost ratio
+is chosen on validation (out-of-fold) predictions from the training split, never on the
+test split. The test split is then scored once at that fixed threshold.
+"""
+
+from __future__ import annotations
+
+import warnings
+from collections.abc import Iterable, Mapping
+
+import numpy as np
+import pandas as pd
+from sklearn.metrics import (
+    accuracy_score,
+    average_precision_score,
+    balanced_accuracy_score,
+    brier_score_loss,
+    roc_auc_score,
+)
+
+SCANIA_REFERENCE_RATIO = 50.0
+EXACT_RATIOS = (5.0, 10.0, 20.0, 50.0, 100.0)
+ALWAYS_INSPECT = "always inspect"
+NEVER_INSPECT = "never inspect"
+NO_MODEL_NAMES = (ALWAYS_INSPECT, NEVER_INSPECT)
+CURVE_COLUMNS = [
+    "cost_ratio",
+    "threshold",
+    "missed",
+    "false_alarms",
+    "total_cost",
+    "cost_per_flight",
+]
+
+
+def default_cost_ratios(n: int = 25, low: float = 5.0, high: float = 100.0) -> np.ndarray:
+    """Cost ratios from `low` to `high`, evenly spaced on a log scale, plus 5, 10, 20, 50, 100.
+
+    Values are rounded to 6 decimals so that the exact points are not repeated.
+    """
+    grid = np.round(np.geomspace(low, high, n), 6)
+    exact = [r for r in EXACT_RATIOS if low <= r <= high]
+    return np.unique(np.concatenate([grid, exact]))
+
+
+def _arrays(y_true, p) -> tuple[np.ndarray, np.ndarray]:
+    y = np.asarray(y_true).astype(int).ravel()
+    s = np.asarray(p, dtype=float).ravel()
+    if y.shape != s.shape:
+        raise ValueError(f"y_true has {y.size} values and p has {s.size}")
+    if y.size == 0:
+        raise ValueError("no flights to score")
+    if not np.isin(y, (0, 1)).all():
+        raise ValueError("y_true must contain only 0 and 1")
+    if not np.isfinite(s).all():
+        raise ValueError("p contains NaN or infinite values")
+    return y, s
+
+
+def confusion_at_threshold(y_true, p, threshold: float) -> dict:
+    """Counts of each outcome when flights with p >= threshold are inspected.
+
+    Keys: missed (false negatives), false_alarms (false positives), true_positives,
+    true_negatives, inspected, n.
+    """
+    y, s = _arrays(y_true, p)
+    inspect = s >= threshold
+    return {
+        "missed": int(np.sum((y == 1) & ~inspect)),
+        "false_alarms": int(np.sum((y == 0) & inspect)),
+        "true_positives": int(np.sum((y == 1) & inspect)),
+        "true_negatives": int(np.sum((y == 0) & ~inspect)),
+        "inspected": int(inspect.sum()),
+        "n": int(y.size),
+    }
+
+
+def total_cost(fn: float, fp: float, cost_ratio: float) -> float:
+    """Total cost: missed problems times cost_ratio plus false alarms times 1."""
+    return float(fn) * float(cost_ratio) + float(fp)
+
+
+def candidate_thresholds(p) -> np.ndarray:
+    """Every threshold that gives a different set of inspected flights.
+
+    These are: one value at or below the lowest score (inspect all), the midpoints
+    between consecutive distinct scores, and one value above the highest score
+    (inspect none). Midpoints are used so that a new flight whose score equals a
+    validation score is not decided by where that single score fell.
+    """
+    s = np.unique(np.asarray(p, dtype=float))
+    low = min(0.0, s[0])
+    high = np.nextafter(max(1.0, s[-1]), np.inf)
+    mids = (s[:-1] + s[1:]) / 2.0
+    return np.concatenate([[low], mids, [high]])
+
+
+def _costs_for_thresholds(
+    y: np.ndarray, s: np.ndarray, thresholds: np.ndarray, cost_ratio: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    pos = np.sort(s[y == 1])
+    neg = np.sort(s[y == 0])
+    missed = np.searchsorted(pos, thresholds, side="left")
+    false_alarms = neg.size - np.searchsorted(neg, thresholds, side="left")
+    cost = missed * float(cost_ratio) + false_alarms
+    return missed, false_alarms, cost
+
+
+def best_threshold(y_true, p, cost_ratio: float) -> float:
+    """The threshold that gives the lowest total cost on these predictions.
+
+    Call this on validation (out-of-fold) predictions only, never on the test split.
+    When several thresholds give the same lowest cost, the lowest threshold is
+    returned. That choice inspects more flights and misses fewer problems, which is
+    the cheaper error to accept when a missed problem costs more than a false alarm.
+    """
+    if cost_ratio <= 0:
+        raise ValueError("cost_ratio must be positive")
+    y, s = _arrays(y_true, p)
+    thresholds = candidate_thresholds(s)
+    _, _, cost = _costs_for_thresholds(y, s, thresholds, cost_ratio)
+    return float(thresholds[int(np.argmin(cost))])
+
+
+def thresholds_for_ratios(y_val, p_val, ratios: Iterable[float] | None = None) -> dict:
+    """Best threshold for each cost ratio, chosen on validation predictions."""
+    ratios = default_cost_ratios() if ratios is None else ratios
+    return {float(r): best_threshold(y_val, p_val, float(r)) for r in ratios}
+
+
+def cost_curve(
+    y_true_test,
+    p_test,
+    thresholds_by_ratio: Mapping[float, float],
+    model: str | None = None,
+) -> pd.DataFrame:
+    """Score the test split at the threshold fixed in advance for each cost ratio.
+
+    `thresholds_by_ratio` maps cost ratio to threshold and should come from
+    `thresholds_for_ratios` on validation predictions. Returns one row per ratio with
+    the columns in CURVE_COLUMNS, plus a `model` column if `model` is given.
+    """
+    y, s = _arrays(y_true_test, p_test)
+    rows = []
+    for ratio in sorted(thresholds_by_ratio):
+        t = float(thresholds_by_ratio[ratio])
+        c = confusion_at_threshold(y, s, t)
+        cost = total_cost(c["missed"], c["false_alarms"], ratio)
+        rows.append(
+            {
+                "cost_ratio": float(ratio),
+                "threshold": t,
+                "missed": c["missed"],
+                "false_alarms": c["false_alarms"],
+                "total_cost": cost,
+                "cost_per_flight": cost / y.size,
+            }
+        )
+    df = pd.DataFrame(rows, columns=CURVE_COLUMNS)
+    if model is not None:
+        df.insert(0, "model", model)
+    return df
+
+
+def no_model_costs(y_true, ratios: Iterable[float] | None = None) -> pd.DataFrame:
+    """Cost of the two decisions that need no model, at each cost ratio.
+
+    "always inspect": every flight is inspected, so every label 0 flight is a false
+    alarm and nothing is missed. "never inspect": no flight is inspected, so every
+    label 1 flight is missed. Same columns as `cost_curve`, with a `model` column.
+    The threshold column is NaN because no score is used.
+    """
+    y = np.asarray(y_true).astype(int).ravel()
+    if y.size == 0:
+        raise ValueError("no flights to score")
+    if not np.isin(y, (0, 1)).all():
+        raise ValueError("y_true must contain only 0 and 1")
+    n_pos = int(y.sum())
+    n_neg = int(y.size - n_pos)
+    ratios = default_cost_ratios() if ratios is None else ratios
+    rows = []
+    for ratio in sorted(float(r) for r in ratios):
+        for name, missed, false_alarms in (
+            (ALWAYS_INSPECT, 0, n_neg),
+            (NEVER_INSPECT, n_pos, 0),
+        ):
+            cost = total_cost(missed, false_alarms, ratio)
+            rows.append(
+                {
+                    "model": name,
+                    "cost_ratio": ratio,
+                    "threshold": np.nan,
+                    "missed": missed,
+                    "false_alarms": false_alarms,
+                    "total_cost": cost,
+                    "cost_per_flight": cost / y.size,
+                }
+            )
+    return pd.DataFrame(rows, columns=["model", *CURVE_COLUMNS])
+
+
+def standard_metrics(y_true, p) -> dict:
+    """Metrics that ignore the cost ratio, reported next to the cost results.
+
+    accuracy and balanced_accuracy use a threshold of 0.5. roc_auc and
+    average_precision are NaN when the labels contain only one class.
+    brier is the mean squared difference between p and the label.
+    """
+    y, s = _arrays(y_true, p)
+    pred = (s >= 0.5).astype(int)
+    two_classes = np.unique(y).size == 2
+    with warnings.catch_warnings():
+        # scikit-learn warns when only one class is present; the value is still defined.
+        warnings.simplefilter("ignore", UserWarning)
+        balanced = float(balanced_accuracy_score(y, pred))
+    return {
+        "accuracy": float(accuracy_score(y, pred)),
+        "balanced_accuracy": balanced,
+        "roc_auc": float(roc_auc_score(y, s)) if two_classes else float("nan"),
+        "average_precision": float(average_precision_score(y, s)) if two_classes else np.nan,
+        "brier": float(brier_score_loss(y, s)),
+        "positive_rate": float(y.mean()),
+        "n": int(y.size),
+    }
+
+
+def summarise_across_seeds(
+    results: pd.DataFrame,
+    value_columns: Iterable[str] = ("cost_per_flight", "total_cost", "missed", "false_alarms"),
+    group_columns: Iterable[str] = ("model", "cost_ratio"),
+    seed_column: str = "seed",
+) -> pd.DataFrame:
+    """Mean, standard deviation, minimum and maximum across seeds.
+
+    `results` holds one row per model, cost ratio and seed (for example several
+    `cost_curve` outputs joined with a `seed` column). Returns one row per group with
+    columns `<value>_mean`, `<value>_std`, `<value>_min`, `<value>_max` and `n_seeds`.
+    The standard deviation is the sample value (ddof=1), so it is NaN with one seed.
+    """
+    group_columns = list(group_columns)
+    value_columns = [c for c in value_columns if c in results.columns]
+    missing = [c for c in [*group_columns, seed_column] if c not in results.columns]
+    if missing:
+        raise ValueError(f"results has no columns {missing}")
+    if not value_columns:
+        raise ValueError("results has none of the value columns")
+    grouped = results.groupby(group_columns, sort=True)
+    out = grouped[value_columns].agg(["mean", "std", "min", "max"])
+    out.columns = [f"{col}_{stat}" for col, stat in out.columns]
+    out["n_seeds"] = grouped[seed_column].nunique()
+    return out.reset_index()
