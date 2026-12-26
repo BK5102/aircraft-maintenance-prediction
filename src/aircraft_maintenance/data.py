@@ -147,7 +147,9 @@ def load_metadata(root: str | Path = RAW_DIR) -> pd.DataFrame:
             "event_id": pd.Series(np.nan, index=raw.index, dtype="float64"),
             "label": raw["before_after"].astype("int8"),
             "maintenance_type": raw["label"].astype("string"),
-            "maintenance_group": raw["hierarchy"].fillna("other").astype("string"),
+            # Cast before filling: an all-missing column is read as float64, and filling a
+            # float column with text is deprecated in pandas.
+            "maintenance_group": raw["hierarchy"].astype("string").fillna("other"),
             "days_from_maintenance": raw["date_diff"].astype("int8"),
             "number_flights_before": raw["number_flights_before"].astype("int8"),
             "flight_length_s": raw["flight_length"].astype("int64"),
