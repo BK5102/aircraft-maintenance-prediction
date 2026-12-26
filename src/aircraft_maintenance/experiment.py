@@ -983,6 +983,9 @@ def run_experiment(
     config = config or RunConfig()
     started = time.time()
     started_utc = datetime.now(UTC).isoformat(timespec="seconds")
+    # Read before any output is written: the run's own files would otherwise count as
+    # uncommitted changes, and a commit made during the run would be recorded (D24).
+    git_state = _git_commit()
     results = Path(results_dir)
     results.mkdir(parents=True, exist_ok=True)
     features, meta = align_inputs(features, meta)
@@ -1082,7 +1085,7 @@ def run_experiment(
         "n_features": len(names),
         "feature_table_sha256": feature_table_sha256(features),
         "data_checksum": _data_checksum(),
-        "git": _git_commit(),
+        "git": git_state,
         "versions": _versions(),
         "platform": platform.platform(),
         "cpu_count": os.cpu_count(),

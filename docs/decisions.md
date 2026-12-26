@@ -309,3 +309,16 @@ One entry per choice. Each entry lists every option considered, why each one los
 **Reason.** It extends the D17 check. How the result will be read, fixed before it is seen: a group counts as "clearly higher" only if its range across seeds lies entirely above the range of every other group, for the main scheme. If the engine, oil or cylinder group is clearly higher, that supports a signal specific to those faults. If the group ranges overlap, the result gives no evidence of a fault-specific signal, which fits "the models detect a change common to servicing" but does not prove it.
 
 **Limits.** Small types and groups give noisy AUCs (oil has 139 flights, other has 7,336), so the counts are reported beside each value. The range across seeds does not include the noise from which flights happen to be in a type, so overlapping ranges are a weak test. Within-type AUC removes differences between types, so it can be lower than the pooled AUC. Written before any result was seen.
+
+## D24. When the run records its git commit
+
+**Decision.** `run_experiment` reads the git commit and whether the working tree has uncommitted changes once, at the start of the run, before any output file is written. `results/run_info.json` stores that reading.
+
+**Options considered.**
+- Read git at the end of the run (the earlier code). Lost: by then the run has written its own files into `results/`, so `git status` reports changes even when the code was committed, and a commit made while the run is going would be recorded as the code that ran.
+- Read at the end but ignore changes under `results/`. Lost: it still records a commit made during the run, and changes under `results/` made by hand before the run would be missed.
+- Read at the start. Chosen.
+
+**Reason.** The code that runs is the code present when the run starts, because Python loads the modules then.
+
+**Limits.** A file edited during the run is not noticed, but it also does not change the running code. The first two full runs used the earlier code, so the `uncommitted_changes` value in their `run_info.json` counts the run's own output files and cannot show whether the code was committed.

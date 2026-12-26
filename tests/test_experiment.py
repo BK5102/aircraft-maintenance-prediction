@@ -230,6 +230,27 @@ def test_run_experiment_writes_consistent_outputs(tmp_path):
     assert info["folds_fingerprint"] == json.loads(paths["folds"].read_text())["fingerprint"]
 
 
+def test_run_info_records_the_git_state_from_the_start_of_the_run(tmp_path, monkeypatch):
+    events = []
+    real_nested_cv = E.run_nested_cv
+
+    def fake_git():
+        events.append("git")
+        return {"commit": f"read {events.count('git')}", "uncommitted_changes": False}
+
+    def recording_nested_cv(*args, **kwargs):
+        events.append("models")
+        return real_nested_cv(*args, **kwargs)
+
+    monkeypatch.setattr(E, "_git_commit", fake_git)
+    monkeypatch.setattr(E, "run_nested_cv", recording_nested_cv)
+    features, meta = synthetic()
+    paths = E.run_experiment(features, meta, tmp_path / "results", QUICK)
+    info = json.loads(paths["run_info"].read_text())
+    assert events == ["git", "models"]
+    assert info["git"] == {"commit": "read 1", "uncommitted_changes": False}
+
+
 def test_real_share_thresholds_use_each_plans_training_share():
     features, meta = synthetic()
     # Unbalance the labels so that training shares differ from fold to fold.
