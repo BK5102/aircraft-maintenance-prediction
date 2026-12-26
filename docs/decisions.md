@@ -1,6 +1,6 @@
 # Decisions
 
-One entry per choice. Each entry lists every option considered, why each one lost, the reason for the choice, and its limits. Entries are never rewritten after a result is seen; a later entry replaces an earlier one and says so.
+One entry per choice. Each entry lists every option considered, why each one lost, the reason for the choice, and its limits. The reasons in an entry are never changed after a result is seen; a later entry replaces an earlier one and says so. Status notes and links to later entries are kept up to date, so that every entry says whether it still applies.
 
 ## D1. Reuse the footnote repository
 
@@ -45,7 +45,7 @@ One entry per choice. Each entry lists every option considered, why each one los
 
 **Limits.** Summaries lose the order of events within a flight.
 
-## D4. Complex models: gradient boosting and the published deep model
+## D4. Complex models: gradient boosting and the published deep model (part b replaced by D13)
 
 **Decision.** Compare the baseline with (a) gradient boosting on the same per-flight summaries and (b) the deep learning model published with the dataset, trained on the raw per-second recordings.
 
@@ -61,7 +61,7 @@ One entry per choice. Each entry lists every option considered, why each one los
 
 ## D5. Score decisions by cost, over a range of cost ratios
 
-**Decision.** Each model decides "inspect" or "fly" for each flight. Total cost = (missed problems × X) + (false alarms × 1). Results are shown for X from 5 to 100. X = 50, from Scania's published cost table for its Component X data (missed failure 500, false alarm 10), is marked as a real-world reference point. Accuracy is also reported.
+**Decision.** Each model decides "inspect" or "fly" for each flight. R is the cost ratio: the cost of one missed problem divided by the cost of one false alarm. Total cost = (missed problems × R) + (false alarms × 1). Results are shown for R from 5 to 100. R = 50, from Scania's published cost table for its Component X data (missed failure 500, false alarm 10), is marked as a real-world reference point. Accuracy is also reported.
 
 **Options considered.**
 - Accuracy or AUC only. Lost: they treat a missed problem and a false alarm as equally bad, which maintenance practice does not.
@@ -72,7 +72,7 @@ One entry per choice. Each entry lists every option considered, why each one los
 
 **Limits.** The Scania ratio comes from trucks, not aircraft.
 
-## D6. Split by aircraft, and show the effect of a random split
+## D6. Split by aircraft, and show the effect of a random split (replaced by D12)
 
 **Decision.** All flights from one aircraft stay in the same split. If the data has no aircraft ID, all flights linked to one maintenance event stay together. The results of a random flight-level split are also reported, to show how much leakage inflates scores.
 
@@ -83,9 +83,9 @@ One entry per choice. Each entry lists every option considered, why each one los
 
 **Reason.** In use, a model is applied to new flights, often of aircraft it has not seen. A group split measures that.
 
-**Limits.** To be filled in once the data is inspected.
+**Limits.** Not filled in. The data turned out to have no aircraft or event ID, and D12 replaced this entry.
 
-## D7. How the test split is drawn and locked
+## D7. How the test split is drawn and locked (replaced by D12)
 
 **Decision.** The test split is the first fold of a `StratifiedGroupKFold` with 5 folds (about 20% of flights). No group (aircraft, or maintenance event if there is no aircraft ID) is on both sides, and the share of "before maintenance" flights is kept close on both sides. The sorted flight IDs of both sides are hashed with SHA-256, and the hash is saved with the split. Loading the split checks the hash.
 
@@ -125,7 +125,7 @@ One entry per choice. Each entry lists every option considered, why each one los
 
 **Limits.** The run stops until the gap is understood and a documented rule is added.
 
-## D10. The published deep model is re-implemented in PyTorch, with its leaks removed
+## D10. The published deep model is re-implemented in PyTorch, with its leaks removed (replaced by D13; the port was removed)
 
 **Decision.** `deep.py` re-implements the published ConvMHSA model (five convolution layers, then four self-attention encoder layers; 10,153,857 parameters, the same count as the published Keras model). It keeps the published input format: the last 4,096 seconds of each flight, 23 sensors. It changes three things: sensor scaling is fit on training flights only; early stopping uses a validation split taken from the training flights; and it has only the binary (before or after maintenance) output. Details are in `docs/published_benchmark.md`.
 
@@ -138,7 +138,7 @@ One entry per choice. Each entry lists every option considered, why each one los
 
 **Limits.** The published best binary result (76.1%) came from a version with two outputs (binary and maintenance type). Only the binary output is ported, so a small difference from the published number is expected for that reason as well.
 
-## D11. torch is installed from the PyTorch CPU wheel index
+## D11. torch is installed from the PyTorch CPU wheel index (replaced by D13; torch was removed)
 
 **Decision.** `pyproject.toml` takes torch from `https://download.pytorch.org/whl/cpu` on every platform.
 
@@ -206,6 +206,19 @@ One entry per choice. Each entry lists every option considered, why each one los
 
 **Limits.** Costs change in steps as thresholds move, so the cheaper model can change more than once; all changes are listed. Straight-line interpolation between grid points is an approximation. A break-even point inside the seed spread is not a reliable difference, so the spread across seeds is reported beside it.
 
+## D16. Report costs at realistic shares of problem flights (computation set out in D22)
+
+**Decision.** Besides the data's own share of problem flights (5,602 of 11,446, 49%), report cost and the break-even ratio at assumed real shares of 1%, 5% and 10%. The data is reweighted, not changed: a cost ratio R at real share pi behaves like an effective ratio R x w on the data, with w = pi (1 - 0.49) / (0.49 (1 - pi)) (`scoring.prevalence_weight`, `scoring.cost_per_flight_at_rate`). Status: done. D22 sets out how the costs are computed, and the results are in `results/real_share_*.csv`.
+
+**Options considered.**
+- Report the data's 49% only. Lost: in a real fleet, flights in the two days before unscheduled maintenance are a small share of all flights, so costs at 49% do not describe a real decision.
+- Subsample "before" flights down to a real share. Lost: it throws away most problem flights and makes the estimates noisy.
+- Reweight through the cost ratio. Chosen: it uses every flight and is exact for expected cost.
+
+**Reason.** At 49%, inspecting every flight is close to the cheapest choice for any R of 5 or more, so the comparison says little about a real fleet. Reweighting gives the comparison at the shares an operator would face.
+
+**Limits.** The real share for this fleet is not published; 1%, 5% and 10% are assumptions, UNVERIFIED. They were picked by hand as round values, from rare to very rare, and are not taken from any source. The real share cannot be worked out from public data either: the paper gives neither the number of aircraft nor the fleet's total flights, and the full dataset keeps only the flights near each maintenance period (S12). The effective ratios run from about 0.05 to 12, but the first full run chose thresholds only for R from 5 to 100 and did not save the inner out-of-fold predictions. Choosing the new thresholds on test predictions would leak, so the cost ratio grid must be extended down to 0.05 and the experiment run again. (D22 replaced this plan.) This entry was written after the first run's results were seen; the reweighting itself was decided before the run.
+
 ## D17. Check whether the models detect a fault or only recent servicing
 
 **Decision.** After the run, compute ROC AUC twice for each scheme, model and seed: flights 1 day before maintenance against all "after" flights, and flights 2 days before against the same "after" flights (`analysis.auc_by_days_before`). Report both and their difference.
@@ -218,19 +231,6 @@ One entry per choice. Each entry lists every option considered, why each one los
 **Reason.** A developing fault should be easier to see closer to the maintenance, so the 1-day AUC should be higher. If the two AUCs are the same, the models detect a state that does not change over those two days. That state could be a fault that is already fully present, or the difference between before and after servicing. In that case the README must limit its claim to "the models separate flights before maintenance from flights after it".
 
 **Limits.** Two days is a short window, so a real fault may not change much between them. The groups differ in size (3,451 flights 1 day before, 2,151 flights 2 days before), which changes the AUC's noise but not its expected value. This check cannot prove a fault is present. It can only show that the evidence for one is weak.
-
-## D16. Report costs at realistic shares of problem flights
-
-**Decision.** Besides the data's own share of problem flights (5,602 of 11,446, 49%), report cost and the break-even ratio at assumed real shares of 1%, 5% and 10%. The data is reweighted, not changed: a cost ratio R at real share pi behaves like an effective ratio R x w on the data, with w = pi (1 - 0.49) / (0.49 (1 - pi)) (`scoring.prevalence_weight`, `scoring.cost_per_flight_at_rate`). Status: the functions exist and are tested; the results need a new run (see Limits).
-
-**Options considered.**
-- Report the data's 49% only. Lost: in a real fleet, flights in the two days before unscheduled maintenance are a small share of all flights, so costs at 49% do not describe a real decision.
-- Subsample "before" flights down to a real share. Lost: it throws away most problem flights and makes the estimates noisy.
-- Reweight through the cost ratio. Chosen: it uses every flight and is exact for expected cost.
-
-**Reason.** At 49%, inspecting every flight is close to the cheapest choice for any R of 5 or more, so the comparison says little about a real fleet. Reweighting gives the comparison at the shares an operator would face.
-
-**Limits.** The real share for this fleet is not published; 1%, 5% and 10% are assumptions, UNVERIFIED. The effective ratios run from about 0.05 to 12, but the first full run chose thresholds only for R from 5 to 100 and did not save the inner out-of-fold predictions. Choosing the new thresholds on test predictions would leak, so the cost ratio grid must be extended down to 0.05 and the experiment run again. This entry was written after the first run's results were seen; the reweighting itself was decided before the run.
 
 ## D18. Gradient boosting implementation and tuning
 
@@ -297,7 +297,7 @@ One entry per choice. Each entry lists every option considered, why each one los
 
 **Limits.** The shares 1%, 5% and 10% are assumptions (UNVERIFIED, D16). The miss rate and false alarm rate are measured on data with a 49% share, so the method assumes the scores of problem flights and of healthy flights do not depend on how common problems are. At a 1% share the effective ratios run from about 0.05 to 1, where the chosen threshold can rest on few out-of-fold flights. Written before the rerun's results were seen.
 
-## D23. Check whether detection differs by maintenance type
+## D23. Check whether detection differs by maintenance type (result read in D25)
 
 **Decision.** After the run, compute ROC AUC within each of the 19 maintenance types and within each of the five groups (baffle, cylinder, engine, oil, other). Each AUC compares the before flights of one type or group with its own after flights, on the pooled test predictions, for each scheme, model and seed (`analysis.auc_by_maintenance_type`, summarised by `analysis.summarise_auc_by_type`). Report the mean and range across seeds and the flight counts.
 
@@ -322,3 +322,16 @@ One entry per choice. Each entry lists every option considered, why each one los
 **Reason.** The code that runs is the code present when the run starts, because Python loads the modules then.
 
 **Limits.** A file edited during the run is not noticed, but it also does not change the running code. The first two full runs used the earlier code, so the `uncommitted_changes` value in their `run_info.json` counts the run's own output files and cannot show whether the code was committed.
+
+## D25. How the per-type result is read (written after the result was seen)
+
+**Decision.** The README states this reading of the D23 result. Both models separate flights before maintenance from flights after it best for baffle repairs (baffles are the metal plates that guide cooling air over the engine) and for loose or leaking seals, gaskets and covers. They separate them least well for the engine group, and close to chance for rough running, overspeed and problems noticed by the pilot. Together with the 1-day against 2-day check (D17), this fits the models mostly detecting a change that the maintenance work makes, more than a fault building up before it. The data cannot confirm this.
+
+**Options considered.**
+- State no reading, because the D23 rule did not cover a clearly higher baffle group (the README text of commit 56045a2). Lost: it leaves out what the check shows, and a reader cannot judge the models without it.
+- Read the high baffle score as evidence that the models detect baffle faults. Lost: a change made by the repair itself would give the same score, and D17 found no rise in detection closer to maintenance.
+- The reading above, marked as made after the result. Chosen.
+
+**Reason.** D23 fixed in advance what an engine, oil or cylinder group clearly above the others would mean. None was: the engine group scored lowest (ROC AUC about 0.59, against 0.72 to 0.81 for the other groups). The models' inputs are engine sensor readings. If the models detected a developing fault, the engine faults would be expected among the easiest to detect, not the hardest. This expectation is an assumption, not a measured fact.
+
+**Limits.** Written after the result was seen, so it is an interpretation, not a test fixed in advance. Some groups are small (oil has 139 flights). The data has no flights far from maintenance, so the reading cannot be tested with it.

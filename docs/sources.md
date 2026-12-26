@@ -1,6 +1,6 @@
 # Sources
 
-This file lists every outside claim the README makes, the primary source for it, the exact quote, and whether the quote was checked against that source. Checked on 2026-12-24. A claim marked anything other than "Verified (primary read)" should be worded with care or dropped.
+This file lists every outside claim the README and the other docs make, the primary source for it, the exact quote, and whether the quote was checked against that source. Checked on 2026-12-24. A claim marked anything other than "Verified (primary read)" should be worded with care or dropped.
 
 Status values: Verified (primary read); Verified (secondary only, primary not readable); Contradicted (the source says something else, given below); Not found.
 
@@ -199,10 +199,14 @@ Status values: Verified (primary read); Verified (secondary only, primary not re
 **Exact quotes.**
 - Abstract: "This paper presents the largest publicly available, non-simulated, fleet-wide aircraft flight recording and maintenance log data for use in predicting part failure and maintenance need. We present 31,177 hours of flight data across 28,935 flights, which occur relative to 2,111 unplanned maintenance events clustered into 36 types of maintenance issues."
 - Data section: "The data was collected automatically by a flight school after each flight and uploaded to the NGAFID database." "All flights were flown with Cessna 172 aircraft. 23 sensors record data every second, resulting in more than 100 million rows of flight data with a total size of 4.3 GB."
+- Section 1: "This dataset is constructed using flight records and unplanned maintenance logs of a single flight school over multiple years."
+- Section 3.1: "Five years of textual maintenance records from a fleet which provided data to the NGAFID have been clustered by maintenance issue type." This refers to the maintenance records, not to the period the flights cover.
+- Section 3.1: "Only the first 5 flights before and after and any flights during maintenance are extracted."
+- Section 3.2: "The data subset is defined as all flights within two days of the maintenance period."
 
 **Status.** Verified (primary read).
 
-**Note.** "Largest" is the authors' claim as of 2022. The paper's own benchmark uses a subset: "5844 flights after maintenance and 5602 flights before maintenance in 19 different classes".
+**Note.** The paper does not give the number of aircraft in the fleet or the total number of flights the fleet flew, so the share of all flights that come shortly before unscheduled maintenance cannot be worked out from it (searched in the HTML version, arXiv 2210.07317v1, sections 1 to 4 and the start of section 5, on 2026-12-26; the rest was not read word for word). "Largest" is the authors' claim as of 2022. The paper's own benchmark uses a subset: "5844 flights after maintenance and 5602 flights before maintenance in 19 different classes".
 
 ## S13. New: DOT&E measured the F-35 diagnostic false alarm rate (defense)
 

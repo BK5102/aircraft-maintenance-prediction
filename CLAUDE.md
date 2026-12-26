@@ -4,7 +4,8 @@
 
 Before an aircraft's next flight, should it be sent for inspection? This project compares a simple baseline (logistic regression) with a complex model (gradient boosting). It scores each model by the total cost of its decisions: missed problems and false alarms. The data is the NGAFID aviation maintenance dataset: real flights of a Cessna 172 fleet, labelled before or after unplanned maintenance.
 
-- `README.md`: one page. Problem, data, method, result, limits, what could be improved.
+- `README.md`: one page in plain words, for readers outside the field. Problem, data, method, result, limits, what could be improved. Detailed numbers go in `docs/results.md`.
+- `docs/results.md`: every result table and check, with the spread across seeds.
 - `docs/decisions.md`: one entry per choice. Options considered and the reason for the choice.
 - `docs/data.md`: facts about the dataset, checked against the files.
 - `docs/sources.md`: every outside claim, with its source and a quote.
