@@ -64,11 +64,14 @@ Because 78% of flights are longer than 4,096 s, the model sees only the last 68 
 
 1. **Model selection on the test fold. Yes, this inflates scores.** The epoch is chosen by loss on the same fold that is reported (section 4). With 200 epochs to choose from, the reported value is the best of 200 noisy measurements. The size of the effect is not reported.
 2. **Scaling statistics from all data. Yes, but small.** The minimum and maximum include the test fold and flights outside the subset. This only sets the scale of each sensor and does not use labels.
-3. **Same maintenance event in train and test. Mostly no, by inference.** Within an issue type, `Master Index` runs in small groups that mix before and after flights (for example indices 1, 2 before; 7 after; 9 before; 11 after) [H], which fits flights being stored event by event, as P1 section 3.1 describes the extraction ("we extract that aircraft's flights occurring before and after the maintenance period"). Contiguous blocks would then keep an event's flights together, except for at most one event at each of the 95 block boundaries. The header has no event ID, so this is an inference, not a check. UNVERIFIED.
+3. **Same maintenance event in train and test. Mostly no, by inference.** Within an issue type, `Master Index` runs in small groups that mix before and after flights (for example indices 1, 2 before; 7 after; 9 before; 11 after) [H], which fits flights being stored event by event, as P1 section 3.1 describes the extraction ("we extract that aircraft's flights occurring before and after the maintenance period"). Contiguous blocks would then keep an event's flights together, except for at most one event at each of the 76 places where the fold changes within a maintenance type (4 in each of the 19 types; counted from H in `Master Index` order). The header has no event ID, so this is an inference, not a check. UNVERIFIED.
 4. **Same aircraft in train and test. Probably yes. UNVERIFIED.** The aircraft serial number was removed from the public data [P1 section 3.5]. The fleet had 2,111 unplanned maintenance events in five years [P1 abstract], so each aircraft has many events. If the order is by event, one aircraft's events fall in several folds. P1 does not say that folds are grouped by aircraft. In contrast, P0 (the earlier dataset) states: "the validation data is only composed of flights from tail numbers (unique identifier for planes) not present in the training data" [P0, Training Setup]. That guarantee is not repeated in P1 and cannot be checked with the public files.
-5. **One flight in two events. UNVERIFIED.** A flight after one maintenance event can also be a flight before the next event on the same aircraft. P0 removed after-maintenance flights "within 5 flights of any other maintenance issue". P1 does not say whether it did the same. This needs the flight arrays to check (identical sensor arrays under two `Master Index` values).
+5. **One flight in two events. Not stored twice in `2days`; the rest is UNVERIFIED.** A flight after one maintenance event can also be a flight before the next event on the same aircraft. P0 removed after-maintenance flights "within 5 flights of any other maintenance issue". P1 does not say whether it did the same. The flight arrays were later checked: no two arrays in `flight_data.pkl` are byte-identical (docs/data.md, "Counts"). So no flight is stored twice under two `Master Index` values, and no flight appears as both a train and a test row by being copied. What this does not settle:
+   - A copy of a flight that differs in any byte (for example a different length or a different cut) would not be found by a byte-identity check.
+   - A flight that is stored once has one label. It can still lie within two days after one event and within two days before another event of the same aircraft. Its label then describes only one of the two. Dates and aircraft IDs are removed, so this cannot be checked with the public files.
+   - The check covers the `2days` files only, not `all_flight.tar.gz`.
 
-Consequence for this project (D6): the public data has no aircraft ID, so a split by aircraft is not possible. The closest possible check is a split by contiguous blocks of `Master Index`, which is what the published folds already are. A random flight-level split can be compared with the published folds to show how much the split method changes the score.
+Consequence for this project: the public data has no aircraft ID or event ID, so a split by aircraft or event is not possible. D12 (which replaced D6 and D7) uses the authors' folds as the main split, with a random flight-level split to show how much the split method changes the score and a leave-out-types split as a further check.
 
 ## 6. Models
 
@@ -126,9 +129,11 @@ P0 Table 2, "Mean of the best metrics for each configuration" (earlier, smaller 
 
 P0 trained for 30 epochs, batch 32, 250 steps per epoch, Adam with a decaying learning rate starting at 1e-5 for MHSA [P0, Training Setup]. The row-to-value mapping was checked with `pdftotext -raw`, which keeps the table's reading order. "Mean of the best metrics" means P0 also reports the best epoch per fold, not a fixed epoch.
 
-## 8. This project's port
+## 8. This project's port (removed)
 
-`src/aircraft_maintenance/deep.py` reimplements ConvMHSA (binary task) in PyTorch with the published layer sizes. A test checks that it has 10,153,857 parameters, the same as the Keras binary model. Differences from the original, chosen so that no test-fold information is used:
+This project wrote a PyTorch port of ConvMHSA (D10) and then removed it (D13). The port is not in the current code and was never trained to a result. It remains in git history: it was added in commit 594e8c6 as `src/aircraft_maintenance/deep.py` and removed in commit 578f018. To read it: `git show 594e8c6:src/aircraft_maintenance/deep.py`. This section records what the port was and the timings measured with it, because those timings are the reason for D13.
+
+The port reimplemented ConvMHSA (binary task) with the published layer sizes. A test checked that it had 10,153,857 parameters, the same as the Keras binary model. Differences from the original, chosen so that no test-fold information is used:
 
 | Original | Port | Reason |
 |---|---|---|
@@ -140,9 +145,9 @@ P0 trained for 30 epochs, batch 32, 250 steps per epoch, Adam with a decaying le
 | Two-head model gave 76.1% | Binary head only | The binary-only model (76.0%) is the binary task as defined |
 | TPU, bfloat16 inputs | CPU, float32 | Hardware available |
 
-### CPU training time
+### CPU training time, measured with the removed port
 
-Measured on this laptop (Intel Core i7-8650U, 4 cores, 8 threads, 31.8 GB RAM; torch 2.16.0+cpu; 4 torch threads), full model, input 4,096 steps by 23 sensors, one training step (forward, backward, Adam update):
+Measured with the port from commit 594e8c6 on this laptop (Intel Core i7-8650U, 4 cores, 8 threads, 31.8 GB RAM; torch 2.16.0+cpu; 4 torch threads), full model, input 4,096 steps by 23 sensors, one training step (forward, backward, Adam update):
 
 | Batch | Seconds per step | Seconds per flight |
 |---|---|---|
@@ -152,13 +157,13 @@ Measured on this laptop (Intel Core i7-8650U, 4 cores, 8 threads, 31.8 GB RAM; t
 
 The batch 128 run shared the CPU with a test run, so its time per flight is an upper value; it fit in memory. Prediction (no gradient) took 0.13 to 0.19 s per flight. These are 3 timed steps per batch size after one warm-up step, not a long run.
 
-Estimate for one epoch on `2days`: with about 9,000 training flights (four of five folds is 9,157), 9,157 x 0.54 s = about 4,950 s, plus about 1,150 validation flights x 0.14 s = about 160 s. **About 85 minutes per epoch.** The paper's schedule (5,120,000 flight passes per fold) would take about 770 hours per fold on this CPU, so it cannot be repeated here. Training must be cut with `TrainConfig.max_epochs` and early stopping, and the number of epochs actually run must be reported next to the result.
+Estimate for one epoch on `2days`: with about 9,000 training flights (four of five folds is 9,157), 9,157 x 0.54 s = about 4,950 s, plus about 1,150 validation flights x 0.14 s = about 160 s. **About 85 minutes per epoch.** The paper's schedule (5,120,000 flight passes per fold) would take about 770 hours per fold on this CPU, so it cannot be repeated here. A run cut short to fit the laptop would leave the model undertrained. For this reason D13 dropped the deep model from the comparison.
 
 ## 9. UNVERIFIED items
 
 - Which epoch's metrics are reported in P1 Table 2 (best by loss, best by accuracy, or last).
 - Whether `Master Index` order is by maintenance event (inferred, not documented), and so whether any event spans two folds.
 - Whether any aircraft appears in more than one fold (no aircraft ID in the public data).
-- Whether any flight appears under two maintenance events.
+- Whether a flight stored once is also within two days of a second maintenance event of the same aircraft (section 5, item 5). No flight array is stored twice, so the narrower question of a duplicated flight is settled.
 - P1 Figure 2 early-detection values.
 - The reason ConvMHSA has 7.9M parameters in P0 and 10.15M in the P1 code.

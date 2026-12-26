@@ -138,7 +138,7 @@ None of the three exist in the public files.
 
 What the `fold` column does show: within each maintenance type, the folds are contiguous blocks of `Master Index` in the order 0, 1, 2, 3, 4 (files: 96 runs of equal fold in index order. 18 types have 5 runs each. "intake gasket leak/damage" appears in two index ranges, 1 to 6,859 with folds 0, 1, 2 and 20,182 to 26,215 with folds 2, 3, 4, which gives 6 runs). The paper does not say how the folds were made or whether flights of one event or one aircraft can fall in different folds. If `Master Index` was assigned in the order of maintenance records, contiguous blocks keep most flights of an event together, but this is UNVERIFIED.
 
-Consequence for the split design (D6): a split by aircraft or by event is not possible with the public files. The options are the original folds, a random split, or a split by contiguous `Master Index` blocks. This is a decision for `docs/decisions.md`, not for this file.
+Consequence for the split design: a split by aircraft or by event is not possible with the public files. The options are the original folds, a random split, or a split by contiguous `Master Index` blocks. The choice is recorded in `docs/decisions.md`, D12: the original folds are the main split, and a random split and a leave-out-types split are extra checks.
 
 ## Data quality issues
 
