@@ -270,3 +270,70 @@ def test_threshold_probability_for_cost_ratio():
 
     assert threshold_probability(1) == pytest.approx(0.5)
     assert threshold_probability(50) == pytest.approx(1 / 51)
+
+
+def test_best_thresholds_match_one_call_per_ratio():
+    from aircraft_maintenance.scoring import best_thresholds
+
+    rng = np.random.default_rng(3)
+    y = rng.integers(0, 2, 300)
+    p = np.round(np.clip(0.3 * y + rng.normal(0.35, 0.2, y.size), 0, 1), 2)  # many ties
+    ratios = [0.05, 0.3, 1.0, 2.5, 5.0, 40.0, 100.0]
+    many = best_thresholds(y, p, ratios)
+    assert many.tolist() == [best_threshold(y, p, r) for r in ratios]
+    with pytest.raises(ValueError):
+        best_thresholds(y, p, [1.0, 0.0])
+
+
+def test_real_share_thresholds_use_the_training_share():
+    from aircraft_maintenance.scoring import best_thresholds, prevalence_weight
+    from aircraft_maintenance.scoring import real_share_thresholds as rst
+
+    rng = np.random.default_rng(4)
+    y = (rng.random(400) < 0.3).astype(int)  # training share about 0.3, not 0.49
+    p = np.clip(0.3 * y + rng.normal(0.35, 0.2, y.size), 0, 1)
+    ratios = [5.0, 50.0]
+    out = rst(y, p, ratios, shares=(0.01, 0.1))
+    assert set(out) == {(0.01, 5.0), (0.01, 50.0), (0.1, 5.0), (0.1, 50.0)}
+    for (share, ratio), (effective, threshold) in out.items():
+        w = prevalence_weight(y.mean(), share)
+        assert effective == pytest.approx(ratio * w)
+        assert threshold == best_thresholds(y, p, [ratio * w])[0]
+    # A rarer problem makes missing one matter less, so the threshold never falls.
+    assert out[(0.01, 50.0)][1] >= out[(0.1, 50.0)][1]
+
+
+def test_real_share_costs_of_a_perfect_model_and_of_always_inspect():
+    from aircraft_maintenance.scoring import (
+        add_real_share_costs,
+        real_share_fold_costs,
+        real_share_no_model_costs,
+        real_share_thresholds,
+    )
+
+    y = np.array([0, 0, 0, 1, 1, 0, 1, 0])
+    p = y * 0.8 + 0.1
+    th = real_share_thresholds(y, p, [5.0, 100.0], shares=(0.01, 0.05))
+    fold = real_share_fold_costs(y, p, th)
+    assert (fold["n_pos"] == 3).all() and (fold["n_neg"] == 5).all()
+    costs = add_real_share_costs(fold)
+    assert np.allclose(costs["cost_per_flight"], 0.0)
+
+    nm = real_share_no_model_costs(y, [5.0, 100.0], shares=(0.01, 0.05))
+    assert len(nm) == 2 * 2 * 2
+    always = nm[nm["model"] == ALWAYS_INSPECT]
+    assert np.allclose(always["cost_per_flight"], 1 - always["share"])
+    assert np.allclose(always["false_alarm_rate"], 1.0) and (always["missed"] == 0).all()
+    never = nm[nm["model"] == NEVER_INSPECT]
+    assert np.allclose(never["cost_per_flight"], never["cost_ratio"] * never["share"])
+    assert np.allclose(never["miss_rate"], 1.0)
+    with pytest.raises(ValueError):
+        real_share_no_model_costs(np.zeros(4), [5.0])
+
+
+def test_share_label():
+    from aircraft_maintenance.scoring import share_label
+
+    assert share_label(0.01) == "1pct"
+    assert share_label(0.1) == "10pct"
+    assert share_label(0.025) == "2.5pct"

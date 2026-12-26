@@ -37,6 +37,7 @@ uv run amp features   # build the per-flight feature table from data/raw/ngafid/
 uv run amp run        # nested cross-validation, writes results/
 uv run amp report     # print the main numbers from results/summary.csv
 uv run amp run --quick  # smoke run, writes to artifacts/quick/
+uv run amp run --oof-predictions PATH  # where to save the inner out-of-fold predictions (default artifacts/oof_predictions.parquet)
 ```
 
 The full run takes about 100 minutes with `--n-jobs 8`. Do not run the test suite at the same time; it slows both.

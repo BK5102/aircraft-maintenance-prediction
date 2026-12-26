@@ -139,3 +139,25 @@ def test_summarise_auc_by_type_across_seeds():
     # Within one level, rows are sorted by mean AUC, highest first.
     types = summary[summary["level"] == "type"]
     assert types["name"].tolist()[:2] == ["a", "b"]
+
+
+def test_auc_by_days_before_is_nan_when_a_day_group_is_empty():
+    import warnings
+
+    preds = pd.DataFrame(
+        {
+            "scheme": "main",
+            "model": "m",
+            "seed": 0,
+            "flight_id": [1, 2, 3, 4],
+            "label": [1, 1, 0, 0],
+            "p": [0.9, 0.8, 0.2, 0.1],
+        }
+    )
+    meta = pd.DataFrame({"flight_id": [1, 2, 3, 4], "days_from_maintenance": [-1, -1, 1, 2]})
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        out = auc_by_days_before(preds, meta)
+    assert out.loc[0, "auc_1_day_before"] == 1.0
+    assert np.isnan(out.loc[0, "auc_2_days_before"])
+    assert out.loc[0, "n_2_days_before"] == 0

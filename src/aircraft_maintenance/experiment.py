@@ -43,16 +43,27 @@ from sklearn.metrics import log_loss
 from threadpoolctl import threadpool_limits
 
 from aircraft_maintenance import models as M
+from aircraft_maintenance.analysis import (
+    auc_by_days_before,
+    auc_by_maintenance_type,
+    summarise_auc_by_type,
+)
 from aircraft_maintenance.data import REPO_ROOT
 from aircraft_maintenance.plots import plot_cost_curves
 from aircraft_maintenance.scoring import (
     ALWAYS_INSPECT,
     EXACT_RATIOS,
     NEVER_INSPECT,
+    REAL_SHARES,
+    add_real_share_costs,
     break_even_by_seed,
     cost_curve,
     default_cost_ratios,
     no_model_costs,
+    real_share_fold_costs,
+    real_share_no_model_costs,
+    real_share_thresholds,
+    share_label,
     standard_metrics,
     summarise_across_seeds,
     thresholds_for_ratios,
@@ -89,6 +100,8 @@ class RunConfig:
     n_outer: int = 5
     n_inner: int = 4
     cost_ratios: tuple[float, ...] = tuple(float(r) for r in default_cost_ratios())
+    # Assumed real shares of problem flights for the reweighted costs (D16, D22).
+    real_shares: tuple[float, ...] = REAL_SHARES
     quick: bool = False
     n_jobs: int = -1
     permutation_repeats: int = 5
@@ -339,6 +352,11 @@ def run_nested_cv(
     `predictions` (DataFrame of test predictions), `permutation` (DataFrame of
     gradient boosting permutation importances on the main scheme's test folds for the
     first seed) and `convergence_warnings` (int).
+
+    Also `real_share_fold_costs`: test-fold counts at the thresholds chosen for each
+    assumed real share and cost ratio (D16, D22), and `oof_predictions`: the
+    out-of-fold predictions of the chosen setting on every training flight of every
+    plan, which choose both kinds of threshold.
     """
     plans = [
         plan
@@ -373,7 +391,8 @@ def run_nested_cv(
         arr = oof.setdefault((pi, name, gi), np.full(len(y), np.nan))
         arr[plans[pi].inner[ii][1]] = out["p"]
 
-    tuning_rows, chosen, thresholds = [], {}, {}
+    tuning_rows, chosen, thresholds, share_thresholds, oof_frames = [], {}, {}, {}, []
+    flight_ids = meta["flight_id"].to_numpy()
     for pi, plan in enumerate(plans):
         for name in M.MODEL_NAMES:
             grid = config.grid(name)
@@ -387,6 +406,23 @@ def run_nested_cv(
             chosen[(pi, name)] = best
             best_oof = oof[(pi, name, best)][plan.train_idx]
             thresholds[(pi, name)] = thresholds_for_ratios(y[plan.train_idx], best_oof, ratios)
+            if config.real_shares:
+                share_thresholds[(pi, name)] = real_share_thresholds(
+                    y[plan.train_idx], best_oof, ratios, config.real_shares
+                )
+            oof_frames.append(
+                pd.DataFrame(
+                    {
+                        "scheme": plan.scheme,
+                        "seed": plan.seed,
+                        "fold": plan.fold,
+                        "model": name,
+                        "flight_id": flight_ids[plan.train_idx],
+                        "label": y[plan.train_idx],
+                        "p": best_oof.astype(np.float32),
+                    }
+                )
+            )
             for gi, params in enumerate(grid):
                 tuning_rows.append(
                     {
@@ -422,8 +458,7 @@ def run_nested_cv(
     outer_out = _run_jobs(jobs, config.n_jobs)
     n_warn += sum(o["convergence_warnings"] for o in outer_out)
 
-    cost_frames, metric_rows, pred_frames, perm_rows = [], [], [], []
-    flight_ids = meta["flight_id"].to_numpy()
+    cost_frames, metric_rows, pred_frames, perm_rows, share_frames = [], [], [], [], []
     for (pi, name), out in zip(keys, outer_out, strict=True):
         plan = plans[pi]
         y_test, p_test = y[plan.test_idx], out["p"]
@@ -433,6 +468,11 @@ def run_nested_cv(
         for col, val in reversed(ident.items()):
             curve.insert(0, col, val)
         cost_frames.append(curve)
+        if config.real_shares:
+            shares = real_share_fold_costs(y_test, p_test, share_thresholds[(pi, name)])
+            for col, val in reversed(ident.items()):
+                shares.insert(0, col, val)
+            share_frames.append(shares)
         metrics = standard_metrics(y_test, p_test)
         metrics["log_loss"] = float(log_loss(y_test, p_test, labels=[0, 1]))
         metric_rows.append(
@@ -464,6 +504,10 @@ def run_nested_cv(
         "predictions": pd.concat(pred_frames, ignore_index=True),
         "permutation": pd.DataFrame(perm_rows, columns=["fold", "feature", "importance"]),
         "convergence_warnings": int(n_warn),
+        "real_share_fold_costs": (
+            pd.concat(share_frames, ignore_index=True) if share_frames else pd.DataFrame()
+        ),
+        "oof_predictions": pd.concat(oof_frames, ignore_index=True),
     }
 
 
@@ -742,6 +786,138 @@ def top_features(
 
 
 # ---------------------------------------------------------------------------
+# Costs at assumed real shares of problem flights (D16, D22)
+# ---------------------------------------------------------------------------
+
+REAL_SHARE_COLUMNS = [
+    "scheme", "share", "model", "seed", "cost_ratio", "effective_ratio", "threshold",
+    "threshold_min", "threshold_max", "missed", "false_alarms", "n_pos", "n_neg",
+    "miss_rate", "false_alarm_rate", "cost_per_flight",
+]  # fmt: skip
+
+
+def pool_real_share_costs(
+    share_fold_costs: pd.DataFrame, y: np.ndarray, config: RunConfig
+) -> pd.DataFrame:
+    """Pooled costs at each assumed real share, per scheme, model, seed and cost ratio.
+
+    Counts (missed, false alarms, problem and healthy flights) are summed over the outer
+    folds. The miss rate and false alarm rate come from the pooled counts, and
+    cost_per_flight is the expected cost per flight at the real share
+    (scoring.add_real_share_costs). `effective_ratio` and `threshold` are means over the
+    folds, because each fold's training part has a slightly different share of problem
+    flights. The two no-model decisions are added for every scheme and seed.
+    """
+    keys = ["scheme", "share", "model", "seed", "cost_ratio"]
+    g = share_fold_costs.groupby(keys, sort=True)
+    pooled = g[["missed", "false_alarms", "n_pos", "n_neg"]].sum()
+    pooled["effective_ratio"] = g["effective_ratio"].mean()
+    pooled["threshold"] = g["threshold"].mean()
+    pooled["threshold_min"] = g["threshold"].min()
+    pooled["threshold_max"] = g["threshold"].max()
+    pooled = pooled.reset_index()
+    n_pos, n_neg = int(y.sum()), int(len(y) - y.sum())
+    if not ((pooled["n_pos"] == n_pos) & (pooled["n_neg"] == n_neg)).all():
+        raise AssertionError("a pooled real-share cost does not cover every flight")
+    frames = [add_real_share_costs(pooled)]
+    base = real_share_no_model_costs(y, config.cost_ratios, config.real_shares)
+    for scheme in config.schemes:
+        for seed in config.seeds:
+            nm = base.copy()
+            nm.insert(0, "scheme", scheme)
+            nm["seed"] = seed
+            nm["threshold_min"] = np.nan
+            nm["threshold_max"] = np.nan
+            frames.append(nm)
+    out = pd.concat(frames, ignore_index=True)[REAL_SHARE_COLUMNS]
+    return out.sort_values(["scheme", "share", "model", "seed", "cost_ratio"], ignore_index=True)
+
+
+def build_real_share_summary(real_costs: pd.DataFrame) -> pd.DataFrame:
+    """Across-seed summary of the real-share costs at cost ratios 5, 10, 20, 50 and 100.
+
+    Long format: one row per scheme, share, model, quantity and cost ratio. Quantities:
+    cost_per_flight, miss_rate and false_alarm_rate. Rows with model
+    "gradient boosting minus logistic regression" hold the paired difference in cost per
+    flight per seed (negative means gradient boosting is cheaper), and
+    `n_seeds_gb_better` counts the seeds where gradient boosting is cheaper.
+    """
+    quantities = ("cost_per_flight", "miss_rate", "false_alarm_rate")
+    cc = real_costs[_exact(real_costs["cost_ratio"])]
+    group = ["scheme", "share", "model", "cost_ratio"]
+    stats = summarise_across_seeds(cc, quantities, group_columns=group)
+    frames = [_long(stats, q, group) for q in quantities]
+
+    models_only = cc[cc["model"].isin(M.MODEL_NAMES)]
+    wide = models_only.pivot_table(
+        index=["scheme", "share", "seed", "cost_ratio"], columns="model", values="cost_per_flight"
+    ).reset_index()
+    if not wide.empty:
+        wide["diff"] = wide[M.BOOSTING] - wide[M.LOGISTIC]
+        rows = []
+        for (scheme, share, ratio), part in wide.groupby(
+            ["scheme", "share", "cost_ratio"], sort=True
+        ):
+            rows.append(
+                {
+                    "scheme": scheme,
+                    "share": share,
+                    "model": DIFF_MODEL,
+                    "cost_ratio": ratio,
+                    "quantity": "cost_per_flight",
+                    "mean": part["diff"].mean(),
+                    "std": part["diff"].std(ddof=1),
+                    "min": part["diff"].min(),
+                    "max": part["diff"].max(),
+                    "n_seeds": part["seed"].nunique(),
+                    "n_seeds_gb_better": int((part["diff"] < 0).sum()),
+                }
+            )
+        frames.append(pd.DataFrame(rows))
+    out = pd.concat(frames, ignore_index=True)
+    scheme_order = {s: i for i, s in enumerate(SCHEMES)}
+    model_order = {
+        M.LOGISTIC: 0, M.BOOSTING: 1, DIFF_MODEL: 2, ALWAYS_INSPECT: 3, NEVER_INSPECT: 4
+    }  # fmt: skip
+    quantity_order = {q: i for i, q in enumerate(quantities)}
+    out = out.assign(
+        _s=out["scheme"].map(scheme_order),
+        _m=out["model"].map(model_order),
+        _q=out["quantity"].map(quantity_order),
+    ).sort_values(["_s", "share", "_q", "_m", "cost_ratio"], kind="stable")
+    cols = [
+        "scheme", "share", "model", "quantity", "cost_ratio", "mean", "std", "min", "max",
+        "n_seeds", "n_seeds_gb_better",
+    ]  # fmt: skip
+    out = out.drop(columns=["_s", "_m", "_q"]).reindex(columns=cols)
+    out["n_seeds_gb_better"] = out["n_seeds_gb_better"].astype("Int64")
+    return out.reset_index(drop=True)
+
+
+def real_share_break_even_table(real_costs: pd.DataFrame) -> pd.DataFrame:
+    """Break-even cost ratio per scheme, real share and seed, and for the mean curve (D15).
+
+    Same rule as `break_even_table`, applied to the cost per flight at each real share
+    over the cost ratio grid of the run.
+    """
+    frames = []
+    models_only = real_costs[real_costs["model"].isin(M.MODEL_NAMES)]
+    for scheme in [s for s in SCHEMES if s in set(models_only["scheme"])]:
+        for share in sorted(set(models_only["share"])):
+            part = models_only[
+                (models_only["scheme"] == scheme) & np.isclose(models_only["share"], share)
+            ]
+            table = break_even_by_seed(part, complex_model=M.BOOSTING, simple_model=M.LOGISTIC)
+            table.insert(0, "share", share)
+            table.insert(0, "scheme", scheme)
+            frames.append(table)
+    columns = ["scheme", "share", "seed", "status", "break_even", "n_crossings"]
+    return (
+        pd.concat(frames, ignore_index=True)[columns] if frames else pd.DataFrame(columns=columns)
+    )
+
+
+# ---------------------------------------------------------------------------
 # Provenance and the full run
 # ---------------------------------------------------------------------------
 
@@ -795,12 +971,14 @@ def run_experiment(
     config: RunConfig | None = None,
     predictions_path: str | Path | None = None,
     force_folds: bool = False,
+    oof_path: str | Path | None = None,
 ) -> dict:
     """Run the whole experiment and write every output file into `results_dir`.
 
     `results_dir/folds.json` is written (or checked) before any model is fit. The test
-    predictions go to `predictions_path` when given (a Parquet file; too large for the
-    results folder). Returns a dict of output paths.
+    predictions go to `predictions_path` and the chosen setting's inner out-of-fold
+    predictions go to `oof_path`, when given (Parquet files; too large for the results
+    folder). Returns a dict of output paths.
     """
     config = config or RunConfig()
     started = time.time()
@@ -823,6 +1001,11 @@ def run_experiment(
     break_even = break_even_table(curves)
     _log("computing feature rankings")
     top = top_features(X, y, meta, names, raw["permutation"], config)
+    # Checks on the pooled test predictions of what the models detect (D17, D23).
+    by_type = auc_by_maintenance_type(raw["predictions"], meta)
+    real_costs = None
+    if config.real_shares:
+        real_costs = pool_real_share_costs(raw["real_share_fold_costs"], y, config)
 
     outputs = {
         "break_even": break_even,
@@ -833,7 +1016,15 @@ def run_experiment(
         "tuning": raw["tuning"],
         "summary": summary,
         "top_features": top,
+        "auc_by_days_before": auc_by_days_before(raw["predictions"], meta),
+        "auc_by_type": by_type,
+        "auc_by_type_summary": summarise_auc_by_type(by_type),
     }
+    if real_costs is not None:
+        outputs["real_share_costs"] = real_costs
+        outputs["real_share_fold_costs"] = raw["real_share_fold_costs"]
+        outputs["real_share_summary"] = build_real_share_summary(real_costs)
+        outputs["real_share_break_even"] = real_share_break_even_table(real_costs)
     for key, df in outputs.items():
         paths[key] = results / f"{key}.csv"
         df.to_csv(paths[key], index=False, float_format="%.10g", lineterminator="\n")
@@ -847,6 +1038,25 @@ def run_experiment(
             title=f"{SCHEME_TITLES.get(scheme, scheme)}: mean and range over "
             f"{len(config.seeds)} seeds",
         )
+
+    if real_costs is not None and SCHEME_MAIN in config.schemes:
+        main = real_costs[real_costs["scheme"] == SCHEME_MAIN]
+        for share in config.real_shares:
+            part = main[np.isclose(main["share"], share)]
+            stats = summarise_across_seeds(part, ("cost_per_flight",))
+            key = f"plot_main_share_{share_label(share)}"
+            paths[key] = plot_cost_curves(
+                stats,
+                results / f"cost_curves_main_share_{share_label(share)}.png",
+                title=f"Authors' folds, assumed {100 * share:g}% problem flights: "
+                f"mean and range over {len(config.seeds)} seeds",
+            )
+
+    if oof_path is not None:
+        oof_path = Path(oof_path)
+        oof_path.parent.mkdir(parents=True, exist_ok=True)
+        raw["oof_predictions"].to_parquet(oof_path, index=False)
+        paths["oof_predictions"] = oof_path
 
     if predictions_path is not None:
         predictions_path = Path(predictions_path)

@@ -282,6 +282,21 @@ One entry per choice. Each entry lists every option considered, why each one los
 
 **Limits.** Correlated features split importance between them: oil pressure's mean and 95th percentile have opposite-sign coefficients for this reason. One seed only for permutation importance. Written after the run; the choices were made before it.
 
+## D22. How the real-share costs are computed (implements D16, replaces its grid plan)
+
+**Decision.** For each outer fold and model, the threshold for real share pi and cost ratio R is the lowest-cost threshold on the kept setting's out-of-fold predictions (the same predictions as D19), at an effective ratio R x w. Here w = `prevalence_weight(pi_train, pi)`, and pi_train is the share of "before" flights in that fold's training part. The threshold is applied unchanged to the test fold. Missed problems, false alarms and flight counts are summed over the 5 folds. Cost per flight = R x pi x miss rate + (1 - pi) x false alarm rate, in units of one false alarm. "Always inspect" costs 1 - pi and "never inspect" costs R x pi. The break-even rule of D15 is applied to these costs over R from 5 to 100. The out-of-fold predictions of the kept setting are saved to `artifacts/oof_predictions.parquet`. Outputs: `results/real_share_costs.csv`, `real_share_fold_costs.csv`, `real_share_summary.csv`, `real_share_break_even.csv` and one cost curve plot per share for the main scheme.
+
+**Options considered.**
+- One weight from the whole dataset's share (5,602 of 11,446). Lost: that share counts the test fold's labels, and the training share differs a little from fold to fold.
+- Extend the cost ratio grid down to 0.05 and reuse the main thresholds (the plan written in D16). Lost: the grid would only approximate each R x w, and it would change the range of the main break-even search.
+- Average the fold costs instead of pooling the counts. Lost: folds differ in size, and pooled counts match how the main costs are computed.
+- Do not save the out-of-fold predictions. Lost: every later change to threshold choice would need a full run of about 100 minutes.
+- Thresholds at the effective ratio of each fold's training share, pooled counts, predictions saved. Chosen.
+
+**Reason.** The weight is exact for expected cost given the training class counts, and no test label is used in any choice. The main results at the data's own share keep their exact grid and code path, so the rerun can be compared with the first run number for number.
+
+**Limits.** The shares 1%, 5% and 10% are assumptions (UNVERIFIED, D16). The miss rate and false alarm rate are measured on data with a 49% share, so the method assumes the scores of problem flights and of healthy flights do not depend on how common problems are. At a 1% share the effective ratios run from about 0.05 to 1, where the chosen threshold can rest on few out-of-fold flights. Written before the rerun's results were seen.
+
 ## D23. Check whether detection differs by maintenance type
 
 **Decision.** After the run, compute ROC AUC within each of the 19 maintenance types and within each of the five groups (baffle, cylinder, engine, oil, other). Each AUC compares the before flights of one type or group with its own after flights, on the pooled test predictions, for each scheme, model and seed (`analysis.auc_by_maintenance_type`, summarised by `analysis.summarise_auc_by_type`). Report the mean and range across seeds and the flight counts.

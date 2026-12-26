@@ -13,7 +13,8 @@ def auc_by_days_before(predictions: pd.DataFrame, meta: pd.DataFrame) -> pd.Data
 
     Each AUC compares one group of "before" flights with all "after" flights, so the two
     numbers share the same healthy flights and differ only in how close the problem flights
-    are to the maintenance. `predictions` has columns scheme, model, seed, flight_id, label
+    are to the maintenance. If a group has no flights in a pool, its AUC is NaN.
+    `predictions` has columns scheme, model, seed, flight_id, label
     and p. `meta` has flight_id and days_from_maintenance (negative for "before" flights).
     """
     days = meta.set_index("flight_id")["days_from_maintenance"]
@@ -28,7 +29,9 @@ def auc_by_days_before(predictions: pd.DataFrame, meta: pd.DataFrame) -> pd.Data
         for name, day in DAY_GROUPS.items():
             before = part[(part["label"] == 1) & (part["days"] == day)]
             both = pd.concat([before, after])
-            row[f"auc_{name.replace(' ', '_')}"] = roc_auc_score(both["label"], both["p"])
+            defined = len(before) > 0 and len(after) > 0
+            auc = roc_auc_score(both["label"], both["p"]) if defined else float("nan")
+            row[f"auc_{name.replace(' ', '_')}"] = auc
             row[f"n_{name.replace(' ', '_')}"] = len(before)
         rows.append(row)
     out = pd.DataFrame(rows)

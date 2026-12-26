@@ -54,6 +54,12 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--predictions", type=Path, default=None, help="Parquet file for test predictions"
     )
+    p.add_argument(
+        "--oof-predictions",
+        type=Path,
+        default=None,
+        help="Parquet file for the chosen settings' inner out-of-fold predictions",
+    )
     p.add_argument("--n-jobs", type=int, default=-1, help="parallel jobs (-1 = all cores)")
     p.add_argument("--force-folds", action="store_true", help="replace a folds.json that differs")
 
@@ -86,6 +92,11 @@ def cmd_run(args: argparse.Namespace) -> int:
     predictions = args.predictions or (
         results_dir / "predictions.parquet" if args.quick else ARTIFACTS_DIR / "predictions.parquet"
     )
+    oof = args.oof_predictions or (
+        results_dir / "oof_predictions.parquet"
+        if args.quick
+        else ARTIFACTS_DIR / "oof_predictions.parquet"
+    )
     meta = _load_metadata(args.root)
     features = build_feature_table(args.root, processed_dir=args.processed_dir)
     paths = run_experiment(
@@ -95,6 +106,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         config=config,
         predictions_path=predictions,
         force_folds=args.force_folds,
+        oof_path=oof,
     )
     for key, path in paths.items():
         print(f"{key}: {path}")
@@ -152,6 +164,46 @@ def format_break_even(break_even: pd.DataFrame) -> str:
     return "\n".join(lines)
 
 
+def format_real_share(summary: pd.DataFrame, scheme: str = "main") -> str:
+    """Plain-text table of real_share_summary.csv for one scheme (D16, D22)."""
+    part = summary[(summary["scheme"] == scheme) & (summary["quantity"] == "cost_per_flight")]
+    lines = [
+        f"Assumed real share of problem flights, scheme {scheme}. Cost per flight, "
+        "mean (std) over seeds"
+    ]
+    for share in sorted(set(part["share"])):
+        lines.append(f"  Share {100 * float(share):g}%")
+        lines.append(f"    {'model':<46}" + "".join(f"{f'R={r:g}':>24}" for r in EXACT_RATIOS))
+        rows_share = part[(part["share"] - share).abs() < 1e-12]
+        for model, rows in rows_share.groupby("model", sort=False):
+            cells = []
+            for r in EXACT_RATIOS:
+                row = rows[(rows["cost_ratio"] - r).abs() < 1e-9]
+                if row.empty:
+                    cells.append(f"{'':>24}")
+                    continue
+                row = row.iloc[0]
+                text = f"{row['mean']:.4f} ({row['std']:.4f})"
+                if pd.notna(row.get("n_seeds_gb_better")):
+                    text += f" {int(row['n_seeds_gb_better'])}/{int(row['n_seeds'])}s"
+                cells.append(f"{text:>24}")
+            lines.append(f"    {model:<46}" + "".join(cells))
+    return "\n".join(lines)
+
+
+def format_real_share_break_even(break_even: pd.DataFrame) -> str:
+    """Plain-text table of real_share_break_even.csv (D15, D22)."""
+    lines = ["Break-even cost ratio at each assumed real share of problem flights"]
+    for _, row in break_even.iterrows():
+        value = "none" if pd.isna(row["break_even"]) else f"{float(row['break_even']):.2f}"
+        lines.append(
+            f"  {row['scheme']:<10} share {100 * float(row['share']):>4g}% "
+            f"seed {str(row['seed']):<11} {row['status']:<28} break-even {value:<8} "
+            f"changes of the cheaper model: {int(row['n_crossings'])}"
+        )
+    return "\n".join(lines)
+
+
 def cmd_report(args: argparse.Namespace) -> int:
     path = Path(args.results_dir) / "summary.csv"
     if not path.exists():
@@ -162,6 +214,14 @@ def cmd_report(args: argparse.Namespace) -> int:
     if be_path.exists():
         print()
         print(format_break_even(pd.read_csv(be_path)))
+    rs_path = Path(args.results_dir) / "real_share_summary.csv"
+    if rs_path.exists():
+        print()
+        print(format_real_share(pd.read_csv(rs_path)))
+    rsb_path = Path(args.results_dir) / "real_share_break_even.csv"
+    if rsb_path.exists():
+        print()
+        print(format_real_share_break_even(pd.read_csv(rsb_path)))
     return 0
 
 

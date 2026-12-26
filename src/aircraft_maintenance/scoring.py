@@ -402,3 +402,158 @@ def threshold_probability(cost_ratio: float) -> float:
     if cost_ratio <= 0:
         raise ValueError("cost_ratio must be positive")
     return 1.0 / (1.0 + cost_ratio)
+
+
+# ---------------------------------------------------------------------------
+# Costs at assumed real shares of problem flights (D16, D22)
+# ---------------------------------------------------------------------------
+
+REAL_SHARES = (0.01, 0.05, 0.10)
+REAL_SHARE_FOLD_COLUMNS = [
+    "share",
+    "cost_ratio",
+    "effective_ratio",
+    "threshold",
+    "missed",
+    "false_alarms",
+    "n_pos",
+    "n_neg",
+]
+
+
+def share_label(share: float) -> str:
+    """Short text for a share, used in file names: 0.01 gives "1pct", 0.025 gives "2.5pct"."""
+    return f"{100 * float(share):g}pct"
+
+
+def best_thresholds(y_true, p, ratios: Iterable[float]) -> np.ndarray:
+    """The lowest-cost threshold for each cost ratio in `ratios`, in the given order.
+
+    Gives the same thresholds as calling `best_threshold` once per ratio, including the
+    rule that ties go to the lowest threshold. The counts are computed once, so this is
+    faster for many ratios. Call it on validation (out-of-fold) predictions only.
+    """
+    ratios = np.asarray(list(ratios), dtype=float)
+    if (ratios <= 0).any():
+        raise ValueError("every cost ratio must be positive")
+    y, s = _arrays(y_true, p)
+    thresholds = candidate_thresholds(s)
+    missed, false_alarms, _ = _costs_for_thresholds(y, s, thresholds, 1.0)
+    out = np.empty(ratios.size)
+    for i, ratio in enumerate(ratios):
+        cost = missed * float(ratio) + false_alarms
+        out[i] = thresholds[int(np.argmin(cost))]
+    return out
+
+
+def real_share_thresholds(
+    y_train, p_oof, ratios: Iterable[float], shares: Iterable[float] = REAL_SHARES
+) -> dict:
+    """Thresholds for each assumed real share and cost ratio, chosen on training predictions.
+
+    The share of problem flights in `y_train` is pi_train. At a real share pi, cost ratio R
+    ranks thresholds the same way as the effective ratio R x w on the training flights,
+    with w = prevalence_weight(pi_train, pi). This holds exactly for the training class
+    counts. Returns a dict that maps (share, ratio) to (effective_ratio, threshold).
+    """
+    y = np.asarray(y_train).astype(int).ravel()
+    pi_train = float(y.mean())
+    ratios = [float(r) for r in ratios]
+    out = {}
+    for share in shares:
+        w = prevalence_weight(pi_train, float(share))
+        effective = [r * w for r in ratios]
+        chosen = best_thresholds(y, p_oof, effective)
+        for r, e, t in zip(ratios, effective, chosen, strict=True):
+            out[(float(share), r)] = (e, float(t))
+    return out
+
+
+def real_share_fold_costs(y_test, p_test, thresholds: Mapping) -> pd.DataFrame:
+    """Counts on one test fold at the thresholds from `real_share_thresholds`.
+
+    One row per (share, cost ratio) with the columns in REAL_SHARE_FOLD_COLUMNS. The
+    costs at the real share are computed after pooling the folds
+    (`pool_real_share_costs`), because they need the miss and false alarm rates.
+    """
+    y, s = _arrays(y_test, p_test)
+    n_pos = int(y.sum())
+    rows = []
+    for share, ratio in sorted(thresholds):
+        effective, t = thresholds[(share, ratio)]
+        c = confusion_at_threshold(y, s, t)
+        rows.append(
+            {
+                "share": float(share),
+                "cost_ratio": float(ratio),
+                "effective_ratio": float(effective),
+                "threshold": float(t),
+                "missed": c["missed"],
+                "false_alarms": c["false_alarms"],
+                "n_pos": n_pos,
+                "n_neg": int(y.size - n_pos),
+            }
+        )
+    return pd.DataFrame(rows, columns=REAL_SHARE_FOLD_COLUMNS)
+
+
+def add_real_share_costs(df: pd.DataFrame) -> pd.DataFrame:
+    """Add miss_rate, false_alarm_rate and cost_per_flight at each row's real share.
+
+    `df` has columns share, cost_ratio, missed, false_alarms, n_pos and n_neg.
+    cost_per_flight = cost_ratio x share x miss rate + (1 - share) x false alarm rate,
+    in units of one false alarm (`cost_per_flight_at_rate`).
+    """
+    out = df.copy()
+    out["miss_rate"] = out["missed"] / out["n_pos"]
+    out["false_alarm_rate"] = out["false_alarms"] / out["n_neg"]
+    out["cost_per_flight"] = [
+        cost_per_flight_at_rate(m, f, p, n, r, s)
+        for m, f, p, n, r, s in zip(
+            out["missed"],
+            out["false_alarms"],
+            out["n_pos"],
+            out["n_neg"],
+            out["cost_ratio"],
+            out["share"],
+            strict=True,
+        )
+    ]
+    return out
+
+
+def real_share_no_model_costs(
+    y_true, ratios: Iterable[float], shares: Iterable[float] = REAL_SHARES
+) -> pd.DataFrame:
+    """Cost of "always inspect" and "never inspect" at each real share and cost ratio.
+
+    Always inspect: every healthy flight is a false alarm, so the cost per flight is
+    1 - share. Never inspect: every problem flight is missed, so it is ratio x share.
+    The counts are those of `y_true`; `effective_ratio` and `threshold` are NaN.
+    """
+    y = np.asarray(y_true).astype(int).ravel()
+    n_pos = int(y.sum())
+    n_neg = int(y.size - n_pos)
+    if n_pos == 0 or n_neg == 0:
+        raise ValueError("both classes must be present")
+    rows = []
+    for share in shares:
+        for ratio in sorted(float(r) for r in ratios):
+            for name, missed, false_alarms in (
+                (ALWAYS_INSPECT, 0, n_neg),
+                (NEVER_INSPECT, n_pos, 0),
+            ):
+                rows.append(
+                    {
+                        "model": name,
+                        "share": float(share),
+                        "cost_ratio": ratio,
+                        "effective_ratio": np.nan,
+                        "threshold": np.nan,
+                        "missed": missed,
+                        "false_alarms": false_alarms,
+                        "n_pos": n_pos,
+                        "n_neg": n_neg,
+                    }
+                )
+    return add_real_share_costs(pd.DataFrame(rows))

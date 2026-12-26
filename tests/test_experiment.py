@@ -6,7 +6,14 @@ import pytest
 
 from aircraft_maintenance import experiment as E
 from aircraft_maintenance import models as M
-from aircraft_maintenance.scoring import ALWAYS_INSPECT, NEVER_INSPECT
+from aircraft_maintenance.scoring import (
+    ALWAYS_INSPECT,
+    EXACT_RATIOS,
+    NEVER_INSPECT,
+    prevalence_weight,
+    real_share_thresholds,
+    share_label,
+)
 from aircraft_maintenance.splits import SCHEMES, SplitIntegrityError
 
 QUICK = E.RunConfig(seeds=(0,), quick=True, n_jobs=1, permutation_repeats=1, top_k=3)
@@ -30,6 +37,8 @@ def synthetic(n_types=8, per_type=30, seed=0):
                     "event_id": np.nan,
                     "label": i % 2,
                     "maintenance_type": f"type {t}",
+                    "maintenance_group": f"group {t % 3}",
+                    "days_from_maintenance": (1 if (i // 2) % 2 == 0 else 2) * (1 - 2 * (i % 2)),
                     "original_fold": i * 5 // per_type,
                 }
             )
@@ -202,10 +211,124 @@ def test_run_experiment_writes_consistent_outputs(tmp_path):
     assert set(break_even["scheme"]) == set(SCHEMES)
     assert (break_even["seed"].astype(str) == "mean curve").sum() == len(SCHEMES)
 
+    days = pd.read_csv(paths["auc_by_days_before"])
+    assert len(days) == len(SCHEMES) * len(M.MODEL_NAMES) * len(QUICK.seeds)
+    assert days["auc_1_day_before"].between(0, 1).all()
+    by_type = pd.read_csv(paths["auc_by_type"])
+    assert set(by_type["level"]) == {"type", "group"}
+    assert (by_type.loc[by_type["level"] == "type", "name"].nunique()) == 8
+    type_summary = pd.read_csv(paths["auc_by_type_summary"])
+    assert (type_summary["n_seeds"] == len(QUICK.seeds)).all()
+
     top = pd.read_csv(paths["top_features"])
     assert set(top["model"]) == set(M.MODEL_NAMES)
     assert (top.groupby("model").size() == 3).all()
 
     info = json.loads(paths["run_info"].read_text())
     assert info["n_flights"] == n
+    assert info["config"]["real_shares"] == list(QUICK.real_shares)
     assert info["folds_fingerprint"] == json.loads(paths["folds"].read_text())["fingerprint"]
+
+
+def test_real_share_thresholds_use_each_plans_training_share():
+    features, meta = synthetic()
+    # Unbalance the labels so that training shares differ from fold to fold.
+    meta = meta.copy()
+    meta.loc[meta.index % 7 == 0, "label"] = 1
+    X, y = features.to_numpy(), meta["label"].to_numpy()
+    config = E.RunConfig(schemes=("random",), seeds=(1,), quick=True, n_jobs=1)
+    raw = E.run_nested_cv(X, y, meta, list(features.columns), config)
+    fold_costs = raw["real_share_fold_costs"]
+    plans = E.plan_folds(meta, "random", seed=1)
+    for plan in plans:
+        pi_train = y[plan.train_idx].mean()
+        part = fold_costs[fold_costs["fold"] == plan.fold]
+        assert len(part) == len(M.MODEL_NAMES) * len(config.real_shares) * len(config.cost_ratios)
+        expected = part["cost_ratio"] * [prevalence_weight(pi_train, s) for s in part["share"]]
+        assert np.allclose(part["effective_ratio"], expected)
+        # Test counts come from the test fold only.
+        assert (part["n_pos"] == y[plan.test_idx].sum()).all()
+        assert (part["n_pos"] + part["n_neg"] == len(plan.test_idx)).all()
+
+    # The thresholds are chosen on the saved out-of-fold predictions of training flights.
+    oof = raw["oof_predictions"]
+    fids = meta["flight_id"].to_numpy()
+    for plan in plans:
+        for name in M.MODEL_NAMES:
+            part = oof[(oof["fold"] == plan.fold) & (oof["model"] == name)]
+            assert sorted(part["flight_id"]) == sorted(fids[plan.train_idx])
+            share, ratio = config.real_shares[0], config.cost_ratios[0]
+            chosen = real_share_thresholds(
+                part["label"].to_numpy(), part["p"].to_numpy(dtype=float), [ratio], [share]
+            )[(share, ratio)][1]
+            row = fold_costs[
+                (fold_costs["fold"] == plan.fold)
+                & (fold_costs["model"] == name)
+                & np.isclose(fold_costs["share"], share)
+                & np.isclose(fold_costs["cost_ratio"], ratio)
+            ]
+            # p is stored as float32, so allow for the rounding of the midpoints.
+            assert row["threshold"].iloc[0] == pytest.approx(chosen, abs=1e-6)
+
+
+def test_run_experiment_writes_real_share_outputs(tmp_path):
+    features, meta = synthetic()
+    n_pos = int(meta["label"].sum())
+    n_neg = len(meta) - n_pos
+    results = tmp_path / "results"
+    paths = E.run_experiment(features, meta, results, QUICK, oof_path=tmp_path / "oof.parquet")
+
+    costs = pd.read_csv(paths["real_share_costs"])
+    assert list(costs.columns) == E.REAL_SHARE_COLUMNS
+    assert np.allclose(sorted(set(costs["share"])), sorted(QUICK.real_shares))
+    models = costs[costs["model"].isin(M.MODEL_NAMES)]
+    assert (models["n_pos"] == n_pos).all() and (models["n_neg"] == n_neg).all()
+    n_cells = len(SCHEMES) * len(QUICK.seeds) * len(QUICK.real_shares) * len(QUICK.cost_ratios)
+    assert len(models) == n_cells * len(M.MODEL_NAMES)
+    expected = (
+        models["cost_ratio"] * models["share"] * models["missed"] / n_pos
+        + (1 - models["share"]) * models["false_alarms"] / n_neg
+    )
+    assert np.allclose(models["cost_per_flight"], expected)
+    always = costs[costs["model"] == ALWAYS_INSPECT]
+    assert np.allclose(always["cost_per_flight"], 1 - always["share"])
+    never = costs[costs["model"] == NEVER_INSPECT]
+    assert np.allclose(never["cost_per_flight"], never["cost_ratio"] * never["share"])
+
+    # The pooled counts equal the sums of the fold counts.
+    folds = pd.read_csv(paths["real_share_fold_costs"])
+    keys = ["scheme", "share", "model", "seed", "cost_ratio"]
+    summed = folds.groupby(keys)["missed"].sum()
+    assert np.array_equal(summed.loc[models.set_index(keys).index], models["missed"])
+
+    summary = pd.read_csv(paths["real_share_summary"])
+    diff = summary[summary["model"] == E.DIFF_MODEL]
+    assert set(diff["quantity"]) == {"cost_per_flight"}
+    assert len(diff) == len(SCHEMES) * len(QUICK.real_shares) * len(EXACT_RATIOS)
+    assert set(summary["quantity"]) == {"cost_per_flight", "miss_rate", "false_alarm_rate"}
+
+    be = pd.read_csv(paths["real_share_break_even"])
+    assert list(be.columns) == ["scheme", "share", "seed", "status", "break_even", "n_crossings"]
+    assert (be["seed"].astype(str) == "mean curve").sum() == len(SCHEMES) * len(QUICK.real_shares)
+    for share in QUICK.real_shares:
+        assert (results / f"cost_curves_main_share_{share_label(share)}.png").exists()
+
+    oof = pd.read_parquet(paths["oof_predictions"])
+    assert list(oof.columns) == ["scheme", "seed", "fold", "model", "flight_id", "label", "p"]
+    assert oof["p"].dtype == np.float32
+    for _, part in oof.groupby(["scheme", "seed", "fold", "model"]):
+        assert part["flight_id"].is_unique
+    # Every training flight of every outer fold has one prediction: 4 of 5 parts.
+    per_pool = oof.groupby(["scheme", "seed", "model"]).size()
+    assert (per_pool == 4 * len(meta)).all()
+
+
+def test_no_real_shares_skips_the_real_share_outputs(tmp_path):
+    features, meta = synthetic()
+    config = E.RunConfig(
+        schemes=("main",), seeds=(0,), quick=True, n_jobs=1, real_shares=(), top_k=2
+    )
+    paths = E.run_experiment(features, meta, tmp_path, config)
+    assert "real_share_costs" not in paths
+    assert not (tmp_path / "real_share_costs.csv").exists()
+    assert (tmp_path / "summary.csv").exists()
