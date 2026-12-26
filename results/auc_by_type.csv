@@ -1,0 +1,721 @@
+scheme,model,seed,level,name,auc,n_before,n_after
+main,gradient boosting,0,type,baffle crack/damage/loose/miss,0.8109552809,304,296
+main,gradient boosting,0,type,baffle plug need repair/replace,0.8252914607,254,258
+main,gradient boosting,0,type,baffle rivet loose/miss/damage,0.7536050157,55,58
+main,gradient boosting,0,type,baffle screw miss/loose,0.8352586888,211,192
+main,gradient boosting,0,type,baffle seal loose/damage,0.8176409585,197,186
+main,gradient boosting,0,type,baffle tie/tie rod loose or damage,0.7695610687,144,131
+main,gradient boosting,0,type,cylinder compression issue,0.7429783331,143,122
+main,gradient boosting,0,type,cylinder crack/fail/need part repair,0.694834308,108,95
+main,gradient boosting,0,type,engine failure/fire/time out,0.5643172203,161,138
+main,gradient boosting,0,type,engine idle/rpm issue,0.567087424,93,69
+main,gradient boosting,0,type,engine need repair/reinstall/clean,0.6248287671,80,73
+main,gradient boosting,0,type,engine run rough,0.5305179454,141,132
+main,gradient boosting,0,type,engine seal/tube/bolt loose or damage,0.8355263158,76,78
+main,gradient boosting,0,type,engine/propeller overspeed or damage,0.4967566165,94,82
+main,gradient boosting,0,type,intake gasket leak/damage,0.7999263485,2098,2212
+main,gradient boosting,0,type,intake tube/bolt/seal/boot loose or damage,0.7935216248,269,328
+main,gradient boosting,0,type,oil cooler need maintenance,0.768125,75,64
+main,gradient boosting,0,type,pilot/in-flight noticed issue,0.4558865248,75,94
+main,gradient boosting,0,type,rocker cover leak/loose/damage,0.7971815585,1024,1236
+main,gradient boosting,0,group,baffle,0.8117843893,1165,1121
+main,gradient boosting,0,group,cylinder,0.7169478767,251,217
+main,gradient boosting,0,group,engine,0.5917059685,645,572
+main,gradient boosting,0,group,oil,0.768125,75,64
+main,gradient boosting,0,group,other,0.7917827072,3466,3870
+main,gradient boosting,1,type,baffle crack/damage/loose/miss,0.8209237198,304,296
+main,gradient boosting,1,type,baffle plug need repair/replace,0.8344167735,254,258
+main,gradient boosting,1,type,baffle rivet loose/miss/damage,0.7476489028,55,58
+main,gradient boosting,1,type,baffle screw miss/loose,0.8237559242,211,192
+main,gradient boosting,1,type,baffle seal loose/damage,0.8173953387,197,186
+main,gradient boosting,1,type,baffle tie/tie rod loose or damage,0.7756043257,144,131
+main,gradient boosting,1,type,cylinder compression issue,0.7577668233,143,122
+main,gradient boosting,1,type,cylinder crack/fail/need part repair,0.6945419103,108,95
+main,gradient boosting,1,type,engine failure/fire/time out,0.5581060401,161,138
+main,gradient boosting,1,type,engine idle/rpm issue,0.5677107683,93,69
+main,gradient boosting,1,type,engine need repair/reinstall/clean,0.6429794521,80,73
+main,gradient boosting,1,type,engine run rough,0.525789813,141,132
+main,gradient boosting,1,type,engine seal/tube/bolt loose or damage,0.8362010796,76,78
+main,gradient boosting,1,type,engine/propeller overspeed or damage,0.5023352361,94,82
+main,gradient boosting,1,type,intake gasket leak/damage,0.8030232444,2098,2212
+main,gradient boosting,1,type,intake tube/bolt/seal/boot loose or damage,0.8026112975,269,328
+main,gradient boosting,1,type,oil cooler need maintenance,0.7752083333,75,64
+main,gradient boosting,1,type,pilot/in-flight noticed issue,0.4419858156,75,94
+main,gradient boosting,1,type,rocker cover leak/loose/damage,0.8019885214,1024,1236
+main,gradient boosting,1,group,baffle,0.8152684031,1165,1121
+main,gradient boosting,1,group,cylinder,0.7241999743,251,217
+main,gradient boosting,1,group,engine,0.5930395186,645,572
+main,gradient boosting,1,group,oil,0.7752083333,75,64
+main,gradient boosting,1,group,other,0.7953964015,3466,3870
+main,gradient boosting,2,type,baffle crack/damage/loose/miss,0.8265469417,304,296
+main,gradient boosting,2,type,baffle plug need repair/replace,0.8397118965,254,258
+main,gradient boosting,2,type,baffle rivet loose/miss/damage,0.7523510972,55,58
+main,gradient boosting,2,type,baffle screw miss/loose,0.8109202212,211,192
+main,gradient boosting,2,type,baffle seal loose/damage,0.816876808,197,186
+main,gradient boosting,2,type,baffle tie/tie rod loose or damage,0.7591178965,144,131
+main,gradient boosting,2,type,cylinder compression issue,0.7649317895,143,122
+main,gradient boosting,2,type,cylinder crack/fail/need part repair,0.6926900585,108,95
+main,gradient boosting,2,type,engine failure/fire/time out,0.5462687911,161,138
+main,gradient boosting,2,type,engine idle/rpm issue,0.5407511298,93,69
+main,gradient boosting,2,type,engine need repair/reinstall/clean,0.6357876712,80,73
+main,gradient boosting,2,type,engine run rough,0.5208467655,141,132
+main,gradient boosting,2,type,engine seal/tube/bolt loose or damage,0.8237179487,76,78
+main,gradient boosting,2,type,engine/propeller overspeed or damage,0.4987026466,94,82
+main,gradient boosting,2,type,intake gasket leak/damage,0.8000049992,2098,2212
+main,gradient boosting,2,type,intake tube/bolt/seal/boot loose or damage,0.8043906973,269,328
+main,gradient boosting,2,type,oil cooler need maintenance,0.7704166667,75,64
+main,gradient boosting,2,type,pilot/in-flight noticed issue,0.4880851064,75,94
+main,gradient boosting,2,type,rocker cover leak/loose/damage,0.8072956172,1024,1236
+main,gradient boosting,2,group,baffle,0.8144628685,1165,1121
+main,gradient boosting,2,group,cylinder,0.7259074302,251,217
+main,gradient boosting,2,group,engine,0.5832601507,645,572
+main,gradient boosting,2,group,oil,0.7704166667,75,64
+main,gradient boosting,2,group,other,0.7962181904,3466,3870
+main,gradient boosting,3,type,baffle crack/damage/loose/miss,0.8109441679,304,296
+main,gradient boosting,3,type,baffle plug need repair/replace,0.8226667887,254,258
+main,gradient boosting,3,type,baffle rivet loose/miss/damage,0.7595611285,55,58
+main,gradient boosting,3,type,baffle screw miss/loose,0.8329383886,211,192
+main,gradient boosting,3,type,baffle seal loose/damage,0.8187871841,197,186
+main,gradient boosting,3,type,baffle tie/tie rod loose or damage,0.7444338422,144,131
+main,gradient boosting,3,type,cylinder compression issue,0.7579387825,143,122
+main,gradient boosting,3,type,cylinder crack/fail/need part repair,0.6976608187,108,95
+main,gradient boosting,3,type,engine failure/fire/time out,0.5415428931,161,138
+main,gradient boosting,3,type,engine idle/rpm issue,0.5608539816,93,69
+main,gradient boosting,3,type,engine need repair/reinstall/clean,0.6282534247,80,73
+main,gradient boosting,3,type,engine run rough,0.51230389,141,132
+main,gradient boosting,3,type,engine seal/tube/bolt loose or damage,0.8473346829,76,78
+main,gradient boosting,3,type,engine/propeller overspeed or damage,0.5197197717,94,82
+main,gradient boosting,3,type,intake gasket leak/damage,0.8023048301,2098,2212
+main,gradient boosting,3,type,intake tube/bolt/seal/boot loose or damage,0.7959470487,269,328
+main,gradient boosting,3,type,oil cooler need maintenance,0.7885416667,75,64
+main,gradient boosting,3,type,pilot/in-flight noticed issue,0.4668085106,75,94
+main,gradient boosting,3,type,rocker cover leak/loose/damage,0.8013066659,1024,1236
+main,gradient boosting,3,group,baffle,0.8078057222,1165,1121
+main,gradient boosting,3,group,cylinder,0.7262562653,251,217
+main,gradient boosting,3,group,engine,0.5868054426,645,572
+main,gradient boosting,3,group,oil,0.7885416667,75,64
+main,gradient boosting,3,group,other,0.7948939942,3466,3870
+main,gradient boosting,4,type,baffle crack/damage/loose/miss,0.8288695768,304,296
+main,gradient boosting,4,type,baffle plug need repair/replace,0.8332265153,254,258
+main,gradient boosting,4,type,baffle rivet loose/miss/damage,0.7777429467,55,58
+main,gradient boosting,4,type,baffle screw miss/loose,0.8183748025,211,192
+main,gradient boosting,4,type,baffle seal loose/damage,0.8208613067,197,186
+main,gradient boosting,4,type,baffle tie/tie rod loose or damage,0.7768235793,144,131
+main,gradient boosting,4,type,cylinder compression issue,0.7442966869,143,122
+main,gradient boosting,4,type,cylinder crack/fail/need part repair,0.6878167641,108,95
+main,gradient boosting,4,type,engine failure/fire/time out,0.5453236115,161,138
+main,gradient boosting,4,type,engine idle/rpm issue,0.5697366371,93,69
+main,gradient boosting,4,type,engine need repair/reinstall/clean,0.6303082192,80,73
+main,gradient boosting,4,type,engine run rough,0.530625403,141,132
+main,gradient boosting,4,type,engine seal/tube/bolt loose or damage,0.8159581646,76,78
+main,gradient boosting,4,type,engine/propeller overspeed or damage,0.512195122,94,82
+main,gradient boosting,4,type,intake gasket leak/damage,0.8001495871,2098,2212
+main,gradient boosting,4,type,intake tube/bolt/seal/boot loose or damage,0.7928869344,269,328
+main,gradient boosting,4,type,oil cooler need maintenance,0.7685416667,75,64
+main,gradient boosting,4,type,pilot/in-flight noticed issue,0.4666666667,75,94
+main,gradient boosting,4,type,rocker cover leak/loose/damage,0.8015199927,1024,1236
+main,gradient boosting,4,group,baffle,0.8176314067,1165,1121
+main,gradient boosting,4,group,cylinder,0.7158462923,251,217
+main,gradient boosting,4,group,engine,0.5865100016,645,572
+main,gradient boosting,4,group,oil,0.7685416667,75,64
+main,gradient boosting,4,group,other,0.7931945395,3466,3870
+main,logistic regression,0,type,baffle crack/damage/loose/miss,0.7882179054,304,296
+main,logistic regression,0,type,baffle plug need repair/replace,0.8055301227,254,258
+main,logistic regression,0,type,baffle rivet loose/miss/damage,0.8137931034,55,58
+main,logistic regression,0,type,baffle screw miss/loose,0.7876678515,211,192
+main,logistic regression,0,type,baffle seal loose/damage,0.7902679985,197,186
+main,logistic regression,0,type,baffle tie/tie rod loose or damage,0.7049936387,144,131
+main,logistic regression,0,type,cylinder compression issue,0.7263556116,143,122
+main,logistic regression,0,type,cylinder crack/fail/need part repair,0.6176413255,108,95
+main,logistic regression,0,type,engine failure/fire/time out,0.5538302277,161,138
+main,logistic regression,0,type,engine idle/rpm issue,0.5970079476,93,69
+main,logistic regression,0,type,engine need repair/reinstall/clean,0.6657534247,80,73
+main,logistic regression,0,type,engine run rough,0.5180528691,141,132
+main,logistic regression,0,type,engine seal/tube/bolt loose or damage,0.8134278003,76,78
+main,logistic regression,0,type,engine/propeller overspeed or damage,0.5045407369,94,82
+main,logistic regression,0,type,intake gasket leak/damage,0.7725457984,2098,2212
+main,logistic regression,0,type,intake tube/bolt/seal/boot loose or damage,0.7713301297,269,328
+main,logistic regression,0,type,oil cooler need maintenance,0.7827083333,75,64
+main,logistic regression,0,type,pilot/in-flight noticed issue,0.4533333333,75,94
+main,logistic regression,0,type,rocker cover leak/loose/damage,0.7793727245,1024,1236
+main,logistic regression,0,group,baffle,0.783406906,1165,1121
+main,logistic regression,0,group,cylinder,0.6724989443,251,217
+main,logistic regression,0,group,engine,0.5924323738,645,572
+main,logistic regression,0,group,oil,0.7827083333,75,64
+main,logistic regression,0,group,other,0.7678051533,3466,3870
+main,logistic regression,1,type,baffle crack/damage/loose/miss,0.7882179054,304,296
+main,logistic regression,1,type,baffle plug need repair/replace,0.8055301227,254,258
+main,logistic regression,1,type,baffle rivet loose/miss/damage,0.8137931034,55,58
+main,logistic regression,1,type,baffle screw miss/loose,0.7876678515,211,192
+main,logistic regression,1,type,baffle seal loose/damage,0.7902679985,197,186
+main,logistic regression,1,type,baffle tie/tie rod loose or damage,0.7049936387,144,131
+main,logistic regression,1,type,cylinder compression issue,0.7263556116,143,122
+main,logistic regression,1,type,cylinder crack/fail/need part repair,0.6176413255,108,95
+main,logistic regression,1,type,engine failure/fire/time out,0.5538302277,161,138
+main,logistic regression,1,type,engine idle/rpm issue,0.5970079476,93,69
+main,logistic regression,1,type,engine need repair/reinstall/clean,0.6657534247,80,73
+main,logistic regression,1,type,engine run rough,0.5180528691,141,132
+main,logistic regression,1,type,engine seal/tube/bolt loose or damage,0.8134278003,76,78
+main,logistic regression,1,type,engine/propeller overspeed or damage,0.5045407369,94,82
+main,logistic regression,1,type,intake gasket leak/damage,0.7725457984,2098,2212
+main,logistic regression,1,type,intake tube/bolt/seal/boot loose or damage,0.7713301297,269,328
+main,logistic regression,1,type,oil cooler need maintenance,0.7827083333,75,64
+main,logistic regression,1,type,pilot/in-flight noticed issue,0.4533333333,75,94
+main,logistic regression,1,type,rocker cover leak/loose/damage,0.7793727245,1024,1236
+main,logistic regression,1,group,baffle,0.783406906,1165,1121
+main,logistic regression,1,group,cylinder,0.6724989443,251,217
+main,logistic regression,1,group,engine,0.5924323738,645,572
+main,logistic regression,1,group,oil,0.7827083333,75,64
+main,logistic regression,1,group,other,0.7678051533,3466,3870
+main,logistic regression,2,type,baffle crack/damage/loose/miss,0.7882179054,304,296
+main,logistic regression,2,type,baffle plug need repair/replace,0.8055301227,254,258
+main,logistic regression,2,type,baffle rivet loose/miss/damage,0.8137931034,55,58
+main,logistic regression,2,type,baffle screw miss/loose,0.7876678515,211,192
+main,logistic regression,2,type,baffle seal loose/damage,0.7902679985,197,186
+main,logistic regression,2,type,baffle tie/tie rod loose or damage,0.7049936387,144,131
+main,logistic regression,2,type,cylinder compression issue,0.7263556116,143,122
+main,logistic regression,2,type,cylinder crack/fail/need part repair,0.6176413255,108,95
+main,logistic regression,2,type,engine failure/fire/time out,0.5538302277,161,138
+main,logistic regression,2,type,engine idle/rpm issue,0.5970079476,93,69
+main,logistic regression,2,type,engine need repair/reinstall/clean,0.6657534247,80,73
+main,logistic regression,2,type,engine run rough,0.5180528691,141,132
+main,logistic regression,2,type,engine seal/tube/bolt loose or damage,0.8134278003,76,78
+main,logistic regression,2,type,engine/propeller overspeed or damage,0.5045407369,94,82
+main,logistic regression,2,type,intake gasket leak/damage,0.7725457984,2098,2212
+main,logistic regression,2,type,intake tube/bolt/seal/boot loose or damage,0.7713301297,269,328
+main,logistic regression,2,type,oil cooler need maintenance,0.7827083333,75,64
+main,logistic regression,2,type,pilot/in-flight noticed issue,0.4533333333,75,94
+main,logistic regression,2,type,rocker cover leak/loose/damage,0.7793727245,1024,1236
+main,logistic regression,2,group,baffle,0.783406906,1165,1121
+main,logistic regression,2,group,cylinder,0.6724989443,251,217
+main,logistic regression,2,group,engine,0.5924323738,645,572
+main,logistic regression,2,group,oil,0.7827083333,75,64
+main,logistic regression,2,group,other,0.7678051533,3466,3870
+main,logistic regression,3,type,baffle crack/damage/loose/miss,0.7882179054,304,296
+main,logistic regression,3,type,baffle plug need repair/replace,0.8055301227,254,258
+main,logistic regression,3,type,baffle rivet loose/miss/damage,0.8137931034,55,58
+main,logistic regression,3,type,baffle screw miss/loose,0.7876678515,211,192
+main,logistic regression,3,type,baffle seal loose/damage,0.7902679985,197,186
+main,logistic regression,3,type,baffle tie/tie rod loose or damage,0.7049936387,144,131
+main,logistic regression,3,type,cylinder compression issue,0.7263556116,143,122
+main,logistic regression,3,type,cylinder crack/fail/need part repair,0.6176413255,108,95
+main,logistic regression,3,type,engine failure/fire/time out,0.5538302277,161,138
+main,logistic regression,3,type,engine idle/rpm issue,0.5970079476,93,69
+main,logistic regression,3,type,engine need repair/reinstall/clean,0.6657534247,80,73
+main,logistic regression,3,type,engine run rough,0.5180528691,141,132
+main,logistic regression,3,type,engine seal/tube/bolt loose or damage,0.8134278003,76,78
+main,logistic regression,3,type,engine/propeller overspeed or damage,0.5045407369,94,82
+main,logistic regression,3,type,intake gasket leak/damage,0.7725457984,2098,2212
+main,logistic regression,3,type,intake tube/bolt/seal/boot loose or damage,0.7713301297,269,328
+main,logistic regression,3,type,oil cooler need maintenance,0.7827083333,75,64
+main,logistic regression,3,type,pilot/in-flight noticed issue,0.4533333333,75,94
+main,logistic regression,3,type,rocker cover leak/loose/damage,0.7793727245,1024,1236
+main,logistic regression,3,group,baffle,0.783406906,1165,1121
+main,logistic regression,3,group,cylinder,0.6724989443,251,217
+main,logistic regression,3,group,engine,0.5924323738,645,572
+main,logistic regression,3,group,oil,0.7827083333,75,64
+main,logistic regression,3,group,other,0.7678051533,3466,3870
+main,logistic regression,4,type,baffle crack/damage/loose/miss,0.7882179054,304,296
+main,logistic regression,4,type,baffle plug need repair/replace,0.8055301227,254,258
+main,logistic regression,4,type,baffle rivet loose/miss/damage,0.8137931034,55,58
+main,logistic regression,4,type,baffle screw miss/loose,0.7876678515,211,192
+main,logistic regression,4,type,baffle seal loose/damage,0.7902679985,197,186
+main,logistic regression,4,type,baffle tie/tie rod loose or damage,0.7049936387,144,131
+main,logistic regression,4,type,cylinder compression issue,0.7263556116,143,122
+main,logistic regression,4,type,cylinder crack/fail/need part repair,0.6176413255,108,95
+main,logistic regression,4,type,engine failure/fire/time out,0.5538302277,161,138
+main,logistic regression,4,type,engine idle/rpm issue,0.5970079476,93,69
+main,logistic regression,4,type,engine need repair/reinstall/clean,0.6657534247,80,73
+main,logistic regression,4,type,engine run rough,0.5180528691,141,132
+main,logistic regression,4,type,engine seal/tube/bolt loose or damage,0.8134278003,76,78
+main,logistic regression,4,type,engine/propeller overspeed or damage,0.5045407369,94,82
+main,logistic regression,4,type,intake gasket leak/damage,0.7725457984,2098,2212
+main,logistic regression,4,type,intake tube/bolt/seal/boot loose or damage,0.7713301297,269,328
+main,logistic regression,4,type,oil cooler need maintenance,0.7827083333,75,64
+main,logistic regression,4,type,pilot/in-flight noticed issue,0.4533333333,75,94
+main,logistic regression,4,type,rocker cover leak/loose/damage,0.7793727245,1024,1236
+main,logistic regression,4,group,baffle,0.783406906,1165,1121
+main,logistic regression,4,group,cylinder,0.6724989443,251,217
+main,logistic regression,4,group,engine,0.5924323738,645,572
+main,logistic regression,4,group,oil,0.7827083333,75,64
+main,logistic regression,4,group,other,0.7678051533,3466,3870
+new_types,gradient boosting,0,type,baffle crack/damage/loose/miss,0.7931187767,304,296
+new_types,gradient boosting,0,type,baffle plug need repair/replace,0.817631081,254,258
+new_types,gradient boosting,0,type,baffle rivet loose/miss/damage,0.7796238245,55,58
+new_types,gradient boosting,0,type,baffle screw miss/loose,0.8181526461,211,192
+new_types,gradient boosting,0,type,baffle seal loose/damage,0.7627858741,197,186
+new_types,gradient boosting,0,type,baffle tie/tie rod loose or damage,0.7550360475,144,131
+new_types,gradient boosting,0,type,cylinder compression issue,0.6912186174,143,122
+new_types,gradient boosting,0,type,cylinder crack/fail/need part repair,0.6619883041,108,95
+new_types,gradient boosting,0,type,engine failure/fire/time out,0.5428031326,161,138
+new_types,gradient boosting,0,type,engine idle/rpm issue,0.5427769986,93,69
+new_types,gradient boosting,0,type,engine need repair/reinstall/clean,0.6032534247,80,73
+new_types,gradient boosting,0,type,engine run rough,0.5006447453,141,132
+new_types,gradient boosting,0,type,engine seal/tube/bolt loose or damage,0.8034750337,76,78
+new_types,gradient boosting,0,type,engine/propeller overspeed or damage,0.499221588,94,82
+new_types,gradient boosting,0,type,intake gasket leak/damage,0.7541718239,2098,2212
+new_types,gradient boosting,0,type,intake tube/bolt/seal/boot loose or damage,0.7511673769,269,328
+new_types,gradient boosting,0,type,oil cooler need maintenance,0.7377083333,75,64
+new_types,gradient boosting,0,type,pilot/in-flight noticed issue,0.4692198582,75,94
+new_types,gradient boosting,0,type,rocker cover leak/loose/damage,0.7712971215,1024,1236
+new_types,gradient boosting,0,group,baffle,0.7919415911,1165,1121
+new_types,gradient boosting,0,group,cylinder,0.6715809573,251,217
+new_types,gradient boosting,0,group,engine,0.5665365642,645,572
+new_types,gradient boosting,0,group,oil,0.7377083333,75,64
+new_types,gradient boosting,0,group,other,0.7533503387,3466,3870
+new_types,gradient boosting,1,type,baffle crack/damage/loose/miss,0.8056432255,304,296
+new_types,gradient boosting,1,type,baffle plug need repair/replace,0.8074375877,254,258
+new_types,gradient boosting,1,type,baffle rivet loose/miss/damage,0.7072100313,55,58
+new_types,gradient boosting,1,type,baffle screw miss/loose,0.8105005924,211,192
+new_types,gradient boosting,1,type,baffle seal loose/damage,0.7792423994,197,186
+new_types,gradient boosting,1,type,baffle tie/tie rod loose or damage,0.7682888041,144,131
+new_types,gradient boosting,1,type,cylinder compression issue,0.7594290955,143,122
+new_types,gradient boosting,1,type,cylinder crack/fail/need part repair,0.6761208577,108,95
+new_types,gradient boosting,1,type,engine failure/fire/time out,0.5651723828,161,138
+new_types,gradient boosting,1,type,engine idle/rpm issue,0.5127006389,93,69
+new_types,gradient boosting,1,type,engine need repair/reinstall/clean,0.633390411,80,73
+new_types,gradient boosting,1,type,engine run rough,0.5156350741,141,132
+new_types,gradient boosting,1,type,engine seal/tube/bolt loose or damage,0.834851552,76,78
+new_types,gradient boosting,1,type,engine/propeller overspeed or damage,0.5024649715,94,82
+new_types,gradient boosting,1,type,intake gasket leak/damage,0.7522832388,2098,2212
+new_types,gradient boosting,1,type,intake tube/bolt/seal/boot loose or damage,0.7660939342,269,328
+new_types,gradient boosting,1,type,oil cooler need maintenance,0.7445833333,75,64
+new_types,gradient boosting,1,type,pilot/in-flight noticed issue,0.404964539,75,94
+new_types,gradient boosting,1,type,rocker cover leak/loose/damage,0.7734726594,1024,1236
+new_types,gradient boosting,1,group,baffle,0.7937689754,1165,1121
+new_types,gradient boosting,1,group,cylinder,0.7172049131,251,217
+new_types,gradient boosting,1,group,engine,0.5817829457,645,572
+new_types,gradient boosting,1,group,oil,0.7445833333,75,64
+new_types,gradient boosting,1,group,other,0.7528074868,3466,3870
+new_types,gradient boosting,2,type,baffle crack/damage/loose/miss,0.7844616821,304,296
+new_types,gradient boosting,2,type,baffle plug need repair/replace,0.8203473112,254,258
+new_types,gradient boosting,2,type,baffle rivet loose/miss/damage,0.7109717868,55,58
+new_types,gradient boosting,2,type,baffle screw miss/loose,0.8150177725,211,192
+new_types,gradient boosting,2,type,baffle seal loose/damage,0.760548005,197,186
+new_types,gradient boosting,2,type,baffle tie/tie rod loose or damage,0.7644189992,144,131
+new_types,gradient boosting,2,type,cylinder compression issue,0.7115671214,143,122
+new_types,gradient boosting,2,type,cylinder crack/fail/need part repair,0.6535087719,108,95
+new_types,gradient boosting,2,type,engine failure/fire/time out,0.5362318841,161,138
+new_types,gradient boosting,2,type,engine idle/rpm issue,0.5468287362,93,69
+new_types,gradient boosting,2,type,engine need repair/reinstall/clean,0.6316780822,80,73
+new_types,gradient boosting,2,type,engine run rough,0.5009133892,141,132
+new_types,gradient boosting,2,type,engine seal/tube/bolt loose or damage,0.8237179487,76,78
+new_types,gradient boosting,2,type,engine/propeller overspeed or damage,0.4843020239,94,82
+new_types,gradient boosting,2,type,intake gasket leak/damage,0.7523429271,2098,2212
+new_types,gradient boosting,2,type,intake tube/bolt/seal/boot loose or damage,0.7787537401,269,328
+new_types,gradient boosting,2,type,oil cooler need maintenance,0.7654166667,75,64
+new_types,gradient boosting,2,type,pilot/in-flight noticed issue,0.4541843972,75,94
+new_types,gradient boosting,2,type,rocker cover leak/loose/damage,0.7665778595,1024,1236
+new_types,gradient boosting,2,group,baffle,0.7878993694,1165,1121
+new_types,gradient boosting,2,group,cylinder,0.6810729433,251,217
+new_types,gradient boosting,2,group,engine,0.5699788584,645,572
+new_types,gradient boosting,2,group,oil,0.7654166667,75,64
+new_types,gradient boosting,2,group,other,0.7522719038,3466,3870
+new_types,gradient boosting,3,type,baffle crack/damage/loose/miss,0.8064322546,304,296
+new_types,gradient boosting,3,type,baffle plug need repair/replace,0.8011658426,254,258
+new_types,gradient boosting,3,type,baffle rivet loose/miss/damage,0.7423197492,55,58
+new_types,gradient boosting,3,type,baffle screw miss/loose,0.8170665482,211,192
+new_types,gradient boosting,3,type,baffle seal loose/damage,0.7922056656,197,186
+new_types,gradient boosting,3,type,baffle tie/tie rod loose or damage,0.7505301103,144,131
+new_types,gradient boosting,3,type,cylinder compression issue,0.725839734,143,122
+new_types,gradient boosting,3,type,cylinder crack/fail/need part repair,0.6505847953,108,95
+new_types,gradient boosting,3,type,engine failure/fire/time out,0.5127374201,161,138
+new_types,gradient boosting,3,type,engine idle/rpm issue,0.559295621,93,69
+new_types,gradient boosting,3,type,engine need repair/reinstall/clean,0.6104452055,80,73
+new_types,gradient boosting,3,type,engine run rough,0.5095099936,141,132
+new_types,gradient boosting,3,type,engine seal/tube/bolt loose or damage,0.8208502024,76,78
+new_types,gradient boosting,3,type,engine/propeller overspeed or damage,0.4863777893,94,82
+new_types,gradient boosting,3,type,intake gasket leak/damage,0.7427574613,2098,2212
+new_types,gradient boosting,3,type,intake tube/bolt/seal/boot loose or damage,0.7580809684,269,328
+new_types,gradient boosting,3,type,oil cooler need maintenance,0.7264583333,75,64
+new_types,gradient boosting,3,type,pilot/in-flight noticed issue,0.4611347518,75,94
+new_types,gradient boosting,3,type,rocker cover leak/loose/damage,0.7436124437,1024,1236
+new_types,gradient boosting,3,group,baffle,0.7946606532,1165,1121
+new_types,gradient boosting,3,group,cylinder,0.6881965227,251,217
+new_types,gradient boosting,3,group,engine,0.5689353282,645,572
+new_types,gradient boosting,3,group,oil,0.7264583333,75,64
+new_types,gradient boosting,3,group,other,0.7384050078,3466,3870
+new_types,gradient boosting,4,type,baffle crack/damage/loose/miss,0.810066234,304,296
+new_types,gradient boosting,4,type,baffle plug need repair/replace,0.8018220106,254,258
+new_types,gradient boosting,4,type,baffle rivet loose/miss/damage,0.7764890282,55,58
+new_types,gradient boosting,4,type,baffle screw miss/loose,0.8138823065,211,192
+new_types,gradient boosting,4,type,baffle seal loose/damage,0.7905682004,197,186
+new_types,gradient boosting,4,type,baffle tie/tie rod loose or damage,0.7487807464,144,131
+new_types,gradient boosting,4,type,cylinder compression issue,0.7402269861,143,122
+new_types,gradient boosting,4,type,cylinder crack/fail/need part repair,0.6499025341,108,95
+new_types,gradient boosting,4,type,engine failure/fire/time out,0.5159780358,161,138
+new_types,gradient boosting,4,type,engine idle/rpm issue,0.5318684744,93,69
+new_types,gradient boosting,4,type,engine need repair/reinstall/clean,0.601369863,80,73
+new_types,gradient boosting,4,type,engine run rough,0.4921555985,141,132
+new_types,gradient boosting,4,type,engine seal/tube/bolt loose or damage,0.8127530364,76,78
+new_types,gradient boosting,4,type,engine/propeller overspeed or damage,0.4798910223,94,82
+new_types,gradient boosting,4,type,intake gasket leak/damage,0.7536526219,2098,2212
+new_types,gradient boosting,4,type,intake tube/bolt/seal/boot loose or damage,0.7712054583,269,328
+new_types,gradient boosting,4,type,oil cooler need maintenance,0.7525,75,64
+new_types,gradient boosting,4,type,pilot/in-flight noticed issue,0.4489361702,75,94
+new_types,gradient boosting,4,type,rocker cover leak/loose/damage,0.7772094332,1024,1236
+new_types,gradient boosting,4,group,baffle,0.7958658923,1165,1121
+new_types,gradient boosting,4,group,cylinder,0.6948794683,251,217
+new_types,gradient boosting,4,group,engine,0.5585772754,645,572
+new_types,gradient boosting,4,group,oil,0.7525,75,64
+new_types,gradient boosting,4,group,other,0.7561851116,3466,3870
+new_types,logistic regression,0,type,baffle crack/damage/loose/miss,0.7801275782,304,296
+new_types,logistic regression,0,type,baffle plug need repair/replace,0.7879661845,254,258
+new_types,logistic regression,0,type,baffle rivet loose/miss/damage,0.8166144201,55,58
+new_types,logistic regression,0,type,baffle screw miss/loose,0.7931723934,211,192
+new_types,logistic regression,0,type,baffle seal loose/damage,0.7490584575,197,186
+new_types,logistic regression,0,type,baffle tie/tie rod loose or damage,0.7052056828,144,131
+new_types,logistic regression,0,type,cylinder compression issue,0.6943712026,143,122
+new_types,logistic regression,0,type,cylinder crack/fail/need part repair,0.5659844055,108,95
+new_types,logistic regression,0,type,engine failure/fire/time out,0.5559456297,161,138
+new_types,logistic regression,0,type,engine idle/rpm issue,0.5808009974,93,69
+new_types,logistic regression,0,type,engine need repair/reinstall/clean,0.6734589041,80,73
+new_types,logistic regression,0,type,engine run rough,0.4939286482,141,132
+new_types,logistic regression,0,type,engine seal/tube/bolt loose or damage,0.8161268556,76,78
+new_types,logistic regression,0,type,engine/propeller overspeed or damage,0.5164763882,94,82
+new_types,logistic regression,0,type,intake gasket leak/damage,0.7364955775,2098,2212
+new_types,logistic regression,0,type,intake tube/bolt/seal/boot loose or damage,0.7613337565,269,328
+new_types,logistic regression,0,type,oil cooler need maintenance,0.7747916667,75,64
+new_types,logistic regression,0,type,pilot/in-flight noticed issue,0.4574468085,75,94
+new_types,logistic regression,0,type,rocker cover leak/loose/damage,0.7443421003,1024,1236
+new_types,logistic regression,0,group,baffle,0.7690604266,1165,1121
+new_types,logistic regression,0,group,cylinder,0.6231112417,251,217
+new_types,logistic regression,0,group,engine,0.5882013336,645,572
+new_types,logistic regression,0,group,oil,0.7747916667,75,64
+new_types,logistic regression,0,group,other,0.7330624106,3466,3870
+new_types,logistic regression,1,type,baffle crack/damage/loose/miss,0.7804943101,304,296
+new_types,logistic regression,1,type,baffle plug need repair/replace,0.7993346762,254,258
+new_types,logistic regression,1,type,baffle rivet loose/miss/damage,0.7818181818,55,58
+new_types,logistic regression,1,type,baffle screw miss/loose,0.7778189179,211,192
+new_types,logistic regression,1,type,baffle seal loose/damage,0.7491403308,197,186
+new_types,logistic regression,1,type,baffle tie/tie rod loose or damage,0.7043575064,144,131
+new_types,logistic regression,1,type,cylinder compression issue,0.7246933394,143,122
+new_types,logistic regression,1,type,cylinder crack/fail/need part repair,0.5730019493,108,95
+new_types,logistic regression,1,type,engine failure/fire/time out,0.5615716986,161,138
+new_types,logistic regression,1,type,engine idle/rpm issue,0.5737883746,93,69
+new_types,logistic regression,1,type,engine need repair/reinstall/clean,0.6491438356,80,73
+new_types,logistic regression,1,type,engine run rough,0.4950569525,141,132
+new_types,logistic regression,1,type,engine seal/tube/bolt loose or damage,0.8237179487,76,78
+new_types,logistic regression,1,type,engine/propeller overspeed or damage,0.5180332122,94,82
+new_types,logistic regression,1,type,intake gasket leak/damage,0.7366175398,2098,2212
+new_types,logistic regression,1,type,intake tube/bolt/seal/boot loose or damage,0.768383353,269,328
+new_types,logistic regression,1,type,oil cooler need maintenance,0.76375,75,64
+new_types,logistic regression,1,type,pilot/in-flight noticed issue,0.4278014184,75,94
+new_types,logistic regression,1,type,rocker cover leak/loose/damage,0.7592172962,1024,1236
+new_types,logistic regression,1,group,baffle,0.7680014395,1165,1121
+new_types,logistic regression,1,group,cylinder,0.6539739659,251,217
+new_types,logistic regression,1,group,engine,0.586650946,645,572
+new_types,logistic regression,1,group,oil,0.76375,75,64
+new_types,logistic regression,1,group,other,0.7381712867,3466,3870
+new_types,logistic regression,2,type,baffle crack/damage/loose/miss,0.769725729,304,296
+new_types,logistic regression,2,type,baffle plug need repair/replace,0.7921168284,254,258
+new_types,logistic regression,2,type,baffle rivet loose/miss/damage,0.805015674,55,58
+new_types,logistic regression,2,type,baffle screw miss/loose,0.7645882701,211,192
+new_types,logistic regression,2,type,baffle seal loose/damage,0.7514873642,197,186
+new_types,logistic regression,2,type,baffle tie/tie rod loose or damage,0.6941793893,144,131
+new_types,logistic regression,2,type,cylinder compression issue,0.7073827812,143,122
+new_types,logistic regression,2,type,cylinder crack/fail/need part repair,0.5963937622,108,95
+new_types,logistic regression,2,type,engine failure/fire/time out,0.5538752363,161,138
+new_types,logistic regression,2,type,engine idle/rpm issue,0.5910861773,93,69
+new_types,logistic regression,2,type,engine need repair/reinstall/clean,0.6546232877,80,73
+new_types,logistic regression,2,type,engine run rough,0.5022566086,141,132
+new_types,logistic regression,2,type,engine seal/tube/bolt loose or damage,0.8108974359,76,78
+new_types,logistic regression,2,type,engine/propeller overspeed or damage,0.512973534,94,82
+new_types,logistic regression,2,type,intake gasket leak/damage,0.737704858,2098,2212
+new_types,logistic regression,2,type,intake tube/bolt/seal/boot loose or damage,0.7667399583,269,328
+new_types,logistic regression,2,type,oil cooler need maintenance,0.7725,75,64
+new_types,logistic regression,2,type,pilot/in-flight noticed issue,0.4455319149,75,94
+new_types,logistic regression,2,type,rocker cover leak/loose/damage,0.7595372864,1024,1236
+new_types,logistic regression,2,group,baffle,0.7606505534,1165,1121
+new_types,logistic regression,2,group,cylinder,0.6534048139,251,217
+new_types,logistic regression,2,group,engine,0.5851412154,645,572
+new_types,logistic regression,2,group,oil,0.7725,75,64
+new_types,logistic regression,2,group,other,0.7397160456,3466,3870
+new_types,logistic regression,3,type,baffle crack/damage/loose/miss,0.784061611,304,296
+new_types,logistic regression,3,type,baffle plug need repair/replace,0.7987548068,254,258
+new_types,logistic regression,3,type,baffle rivet loose/miss/damage,0.8109717868,55,58
+new_types,logistic regression,3,type,baffle screw miss/loose,0.7768562401,211,192
+new_types,logistic regression,3,type,baffle seal loose/damage,0.7865018285,197,186
+new_types,logistic regression,3,type,baffle tie/tie rod loose or damage,0.7030322307,144,131
+new_types,logistic regression,3,type,cylinder compression issue,0.7261836524,143,122
+new_types,logistic regression,3,type,cylinder crack/fail/need part repair,0.569785575,108,95
+new_types,logistic regression,3,type,engine failure/fire/time out,0.552705014,161,138
+new_types,logistic regression,3,type,engine idle/rpm issue,0.5837618825,93,69
+new_types,logistic regression,3,type,engine need repair/reinstall/clean,0.6592465753,80,73
+new_types,logistic regression,3,type,engine run rough,0.5219750698,141,132
+new_types,logistic regression,3,type,engine seal/tube/bolt loose or damage,0.814439946,76,78
+new_types,logistic regression,3,type,engine/propeller overspeed or damage,0.5173845355,94,82
+new_types,logistic regression,3,type,intake gasket leak/damage,0.7252336678,2098,2212
+new_types,logistic regression,3,type,intake tube/bolt/seal/boot loose or damage,0.7693693898,269,328
+new_types,logistic regression,3,type,oil cooler need maintenance,0.7614583333,75,64
+new_types,logistic regression,3,type,pilot/in-flight noticed issue,0.4659574468,75,94
+new_types,logistic regression,3,type,rocker cover leak/loose/damage,0.7173902394,1024,1236
+new_types,logistic regression,3,group,baffle,0.776708411,1165,1121
+new_types,logistic regression,3,group,cylinder,0.651697358,251,217
+new_types,logistic regression,3,group,engine,0.5921694584,645,572
+new_types,logistic regression,3,group,oil,0.7614583333,75,64
+new_types,logistic regression,3,group,other,0.7201847851,3466,3870
+new_types,logistic regression,4,type,baffle crack/damage/loose/miss,0.7810499644,304,296
+new_types,logistic regression,4,type,baffle plug need repair/replace,0.772324971,254,258
+new_types,logistic regression,4,type,baffle rivet loose/miss/damage,0.8184952978,55,58
+new_types,logistic regression,4,type,baffle screw miss/loose,0.7752270932,211,192
+new_types,logistic regression,4,type,baffle seal loose/damage,0.7897221767,197,186
+new_types,logistic regression,4,type,baffle tie/tie rod loose or damage,0.7164970314,144,131
+new_types,logistic regression,4,type,cylinder compression issue,0.720967557,143,122
+new_types,logistic regression,4,type,cylinder crack/fail/need part repair,0.569785575,108,95
+new_types,logistic regression,4,type,engine failure/fire/time out,0.5543253218,161,138
+new_types,logistic regression,4,type,engine idle/rpm issue,0.5834502104,93,69
+new_types,logistic regression,4,type,engine need repair/reinstall/clean,0.6712328767,80,73
+new_types,logistic regression,4,type,engine run rough,0.5070921986,141,132
+new_types,logistic regression,4,type,engine seal/tube/bolt loose or damage,0.8054993252,76,78
+new_types,logistic regression,4,type,engine/propeller overspeed or damage,0.5177737416,94,82
+new_types,logistic regression,4,type,intake gasket leak/damage,0.7389109063,2098,2212
+new_types,logistic regression,4,type,intake tube/bolt/seal/boot loose or damage,0.769222051,269,328
+new_types,logistic regression,4,type,oil cooler need maintenance,0.7570833333,75,64
+new_types,logistic regression,4,type,pilot/in-flight noticed issue,0.4556028369,75,94
+new_types,logistic regression,4,type,rocker cover leak/loose/damage,0.7640953681,1024,1236
+new_types,logistic regression,4,group,baffle,0.7738063424,1165,1121
+new_types,logistic regression,4,group,cylinder,0.6498246645,251,217
+new_types,logistic regression,4,group,engine,0.5898059305,645,572
+new_types,logistic regression,4,group,oil,0.7570833333,75,64
+new_types,logistic regression,4,group,other,0.7425069445,3466,3870
+random,gradient boosting,0,type,baffle crack/damage/loose/miss,0.8130556543,304,296
+random,gradient boosting,0,type,baffle plug need repair/replace,0.833134957,254,258
+random,gradient boosting,0,type,baffle rivet loose/miss/damage,0.7605015674,55,58
+random,gradient boosting,0,type,baffle screw miss/loose,0.8259281201,211,192
+random,gradient boosting,0,type,baffle seal loose/damage,0.8100267453,197,186
+random,gradient boosting,0,type,baffle tie/tie rod loose or damage,0.7665924512,144,131
+random,gradient boosting,0,type,cylinder compression issue,0.72882036,143,122
+random,gradient boosting,0,type,cylinder crack/fail/need part repair,0.7153996101,108,95
+random,gradient boosting,0,type,engine failure/fire/time out,0.5585561257,161,138
+random,gradient boosting,0,type,engine idle/rpm issue,0.5645940471,93,69
+random,gradient boosting,0,type,engine need repair/reinstall/clean,0.6549657534,80,73
+random,gradient boosting,0,type,engine run rough,0.5161186331,141,132
+random,gradient boosting,0,type,engine seal/tube/bolt loose or damage,0.8313090418,76,78
+random,gradient boosting,0,type,engine/propeller overspeed or damage,0.5284120394,94,82
+random,gradient boosting,0,type,intake gasket leak/damage,0.7945687316,2098,2212
+random,gradient boosting,0,type,intake tube/bolt/seal/boot loose or damage,0.7946323329,269,328
+random,gradient boosting,0,type,oil cooler need maintenance,0.800625,75,64
+random,gradient boosting,0,type,pilot/in-flight noticed issue,0.4886524823,75,94
+random,gradient boosting,0,type,rocker cover leak/loose/damage,0.7969650713,1024,1236
+random,gradient boosting,0,group,baffle,0.8111442497,1165,1121
+random,gradient boosting,0,group,cylinder,0.7188940092,251,217
+random,gradient boosting,0,group,engine,0.593852659,645,572
+random,gradient boosting,0,group,oil,0.800625,75,64
+random,gradient boosting,0,group,other,0.7892877059,3466,3870
+random,gradient boosting,1,type,baffle crack/damage/loose/miss,0.8176453592,304,296
+random,gradient boosting,1,type,baffle plug need repair/replace,0.8503174022,254,258
+random,gradient boosting,1,type,baffle rivet loose/miss/damage,0.7595611285,55,58
+random,gradient boosting,1,type,baffle screw miss/loose,0.8262736967,211,192
+random,gradient boosting,1,type,baffle seal loose/damage,0.8154303804,197,186
+random,gradient boosting,1,type,baffle tie/tie rod loose or damage,0.7768765903,144,131
+random,gradient boosting,1,type,cylinder compression issue,0.7715808781,143,122
+random,gradient boosting,1,type,cylinder crack/fail/need part repair,0.7058479532,108,95
+random,gradient boosting,1,type,engine failure/fire/time out,0.5592762625,161,138
+random,gradient boosting,1,type,engine idle/rpm issue,0.5407511298,93,69
+random,gradient boosting,1,type,engine need repair/reinstall/clean,0.6654109589,80,73
+random,gradient boosting,1,type,engine run rough,0.5339028584,141,132
+random,gradient boosting,1,type,engine seal/tube/bolt loose or damage,0.8375506073,76,78
+random,gradient boosting,1,type,engine/propeller overspeed or damage,0.5185521536,94,82
+random,gradient boosting,1,type,intake gasket leak/damage,0.7990260681,2098,2212
+random,gradient boosting,1,type,intake tube/bolt/seal/boot loose or damage,0.7875600689,269,328
+random,gradient boosting,1,type,oil cooler need maintenance,0.74625,75,64
+random,gradient boosting,1,type,pilot/in-flight noticed issue,0.4953191489,75,94
+random,gradient boosting,1,type,rocker cover leak/loose/damage,0.7985191962,1024,1236
+random,gradient boosting,1,group,baffle,0.8190165893,1165,1121
+random,gradient boosting,1,group,cylinder,0.7338939174,251,217
+random,gradient boosting,1,group,engine,0.596210766,645,572
+random,gradient boosting,1,group,oil,0.74625,75,64
+random,gradient boosting,1,group,other,0.7922165637,3466,3870
+random,gradient boosting,2,type,baffle crack/damage/loose/miss,0.8208125889,304,296
+random,gradient boosting,2,type,baffle plug need repair/replace,0.8289537936,254,258
+random,gradient boosting,2,type,baffle rivet loose/miss/damage,0.7620689655,55,58
+random,gradient boosting,2,type,baffle screw miss/loose,0.834814376,211,192
+random,gradient boosting,2,type,baffle seal loose/damage,0.8128377272,197,186
+random,gradient boosting,2,type,baffle tie/tie rod loose or damage,0.7846162002,144,131
+random,gradient boosting,2,type,cylinder compression issue,0.7616072452,143,122
+random,gradient boosting,2,type,cylinder crack/fail/need part repair,0.6908382066,108,95
+random,gradient boosting,2,type,engine failure/fire/time out,0.5568908093,161,138
+random,gradient boosting,2,type,engine idle/rpm issue,0.5451145395,93,69
+random,gradient boosting,2,type,engine need repair/reinstall/clean,0.6482876712,80,73
+random,gradient boosting,2,type,engine run rough,0.5156350741,141,132
+random,gradient boosting,2,type,engine seal/tube/bolt loose or damage,0.8405870445,76,78
+random,gradient boosting,2,type,engine/propeller overspeed or damage,0.4961079398,94,82
+random,gradient boosting,2,type,intake gasket leak/damage,0.8035350122,2098,2212
+random,gradient boosting,2,type,intake tube/bolt/seal/boot loose or damage,0.7973411007,269,328
+random,gradient boosting,2,type,oil cooler need maintenance,0.7747916667,75,64
+random,gradient boosting,2,type,pilot/in-flight noticed issue,0.444964539,75,94
+random,gradient boosting,2,type,rocker cover leak/loose/damage,0.7986938082,1024,1236
+random,gradient boosting,2,group,baffle,0.8165846711,1165,1121
+random,gradient boosting,2,group,cylinder,0.7241081756,251,217
+random,gradient boosting,2,group,engine,0.5861386675,645,572
+random,gradient boosting,2,group,oil,0.7747916667,75,64
+random,gradient boosting,2,group,other,0.7945815832,3466,3870
+random,gradient boosting,3,type,baffle crack/damage/loose/miss,0.8157672475,304,296
+random,gradient boosting,3,type,baffle plug need repair/replace,0.8379570286,254,258
+random,gradient boosting,3,type,baffle rivet loose/miss/damage,0.7752351097,55,58
+random,gradient boosting,3,type,baffle screw miss/loose,0.8300503555,211,192
+random,gradient boosting,3,type,baffle seal loose/damage,0.81717701,197,186
+random,gradient boosting,3,type,baffle tie/tie rod loose or damage,0.7829728584,144,131
+random,gradient boosting,3,type,cylinder compression issue,0.7355267683,143,122
+random,gradient boosting,3,type,cylinder crack/fail/need part repair,0.6623781676,108,95
+random,gradient boosting,3,type,engine failure/fire/time out,0.5518498515,161,138
+random,gradient boosting,3,type,engine idle/rpm issue,0.5633473586,93,69
+random,gradient boosting,3,type,engine need repair/reinstall/clean,0.6474315068,80,73
+random,gradient boosting,3,type,engine run rough,0.51230389,141,132
+random,gradient boosting,3,type,engine seal/tube/bolt loose or damage,0.8301282051,76,78
+random,gradient boosting,3,type,engine/propeller overspeed or damage,0.5009081474,94,82
+random,gradient boosting,3,type,intake gasket leak/damage,0.8096324839,2098,2212
+random,gradient boosting,3,type,intake tube/bolt/seal/boot loose or damage,0.7944849941,269,328
+random,gradient boosting,3,type,oil cooler need maintenance,0.754375,75,64
+random,gradient boosting,3,type,pilot/in-flight noticed issue,0.4785815603,75,94
+random,gradient boosting,3,type,rocker cover leak/loose/damage,0.8042434643,1024,1236
+random,gradient boosting,3,group,baffle,0.8170678387,1165,1121
+random,gradient boosting,3,group,cylinder,0.6975416307,251,217
+random,gradient boosting,3,group,engine,0.5873448257,645,572
+random,gradient boosting,3,group,oil,0.754375,75,64
+random,gradient boosting,3,group,other,0.8001700536,3466,3870
+random,gradient boosting,4,type,baffle crack/damage/loose/miss,0.8120999289,304,296
+random,gradient boosting,4,type,baffle plug need repair/replace,0.8285723006,254,258
+random,gradient boosting,4,type,baffle rivet loose/miss/damage,0.7742946708,55,58
+random,gradient boosting,4,type,baffle screw miss/loose,0.8244223934,211,192
+random,gradient boosting,4,type,baffle seal loose/damage,0.7943889526,197,186
+random,gradient boosting,4,type,baffle tie/tie rod loose or damage,0.7695080577,144,131
+random,gradient boosting,4,type,cylinder compression issue,0.7695746876,143,122
+random,gradient boosting,4,type,cylinder crack/fail/need part repair,0.6730994152,108,95
+random,gradient boosting,4,type,engine failure/fire/time out,0.5594112881,161,138
+random,gradient boosting,4,type,engine idle/rpm issue,0.5871902758,93,69
+random,gradient boosting,4,type,engine need repair/reinstall/clean,0.6476027397,80,73
+random,gradient boosting,4,type,engine run rough,0.524822695,141,132
+random,gradient boosting,4,type,engine seal/tube/bolt loose or damage,0.842780027,76,78
+random,gradient boosting,4,type,engine/propeller overspeed or damage,0.4948105864,94,82
+random,gradient boosting,4,type,intake gasket leak/damage,0.7967325939,2098,2212
+random,gradient boosting,4,type,intake tube/bolt/seal/boot loose or damage,0.7947796718,269,328
+random,gradient boosting,4,type,oil cooler need maintenance,0.7766666667,75,64
+random,gradient boosting,4,type,pilot/in-flight noticed issue,0.4835460993,75,94
+random,gradient boosting,4,type,rocker cover leak/loose/damage,0.797249507,1024,1236
+random,gradient boosting,4,group,baffle,0.808664857,1165,1121
+random,gradient boosting,4,group,cylinder,0.72025263,251,217
+random,gradient boosting,4,group,engine,0.5944679352,645,572
+random,gradient boosting,4,group,oil,0.7766666667,75,64
+random,gradient boosting,4,group,other,0.7906782163,3466,3870
+random,logistic regression,0,type,baffle crack/damage/loose/miss,0.7860619666,304,296
+random,logistic regression,0,type,baffle plug need repair/replace,0.7953671489,254,258
+random,logistic regression,0,type,baffle rivet loose/miss/damage,0.8031347962,55,58
+random,logistic regression,0,type,baffle screw miss/loose,0.7819164692,211,192
+random,logistic regression,0,type,baffle seal loose/damage,0.7919873369,197,186
+random,logistic regression,0,type,baffle tie/tie rod loose or damage,0.7124151824,144,131
+random,logistic regression,0,type,cylinder compression issue,0.7322595437,143,122
+random,logistic regression,0,type,cylinder crack/fail/need part repair,0.6073099415,108,95
+random,logistic regression,0,type,engine failure/fire/time out,0.5698082636,161,138
+random,logistic regression,0,type,engine idle/rpm issue,0.6054230949,93,69
+random,logistic regression,0,type,engine need repair/reinstall/clean,0.6479452055,80,73
+random,logistic regression,0,type,engine run rough,0.4987642381,141,132
+random,logistic regression,0,type,engine seal/tube/bolt loose or damage,0.8142712551,76,78
+random,logistic regression,0,type,engine/propeller overspeed or damage,0.5031136482,94,82
+random,logistic regression,0,type,intake gasket leak/damage,0.7677104002,2098,2212
+random,logistic regression,0,type,intake tube/bolt/seal/boot loose or damage,0.7859053405,269,328
+random,logistic regression,0,type,oil cooler need maintenance,0.78125,75,64
+random,logistic regression,0,type,pilot/in-flight noticed issue,0.4568794326,75,94
+random,logistic regression,0,type,rocker cover leak/loose/damage,0.7767069301,1024,1236
+random,logistic regression,0,group,baffle,0.7797345258,1165,1121
+random,logistic regression,0,group,cylinder,0.6717094755,251,217
+random,logistic regression,0,group,engine,0.5902829728,645,572
+random,logistic regression,0,group,oil,0.78125,75,64
+random,logistic regression,0,group,other,0.7654778573,3466,3870
+random,logistic regression,1,type,baffle crack/damage/loose/miss,0.7865398293,304,296
+random,logistic regression,1,type,baffle plug need repair/replace,0.7992431179,254,258
+random,logistic regression,1,type,baffle rivet loose/miss/damage,0.7915360502,55,58
+random,logistic regression,1,type,baffle screw miss/loose,0.7832740916,211,192
+random,logistic regression,1,type,baffle seal loose/damage,0.7920965013,197,186
+random,logistic regression,1,type,baffle tie/tie rod loose or damage,0.715807888,144,131
+random,logistic regression,1,type,cylinder compression issue,0.7277312851,143,122
+random,logistic regression,1,type,cylinder crack/fail/need part repair,0.6124756335,108,95
+random,logistic regression,1,type,engine failure/fire/time out,0.5607165361,161,138
+random,logistic regression,1,type,engine idle/rpm issue,0.5926445379,93,69
+random,logistic regression,1,type,engine need repair/reinstall/clean,0.6488013699,80,73
+random,logistic regression,1,type,engine run rough,0.5039222007,141,132
+random,logistic regression,1,type,engine seal/tube/bolt loose or damage,0.8075236167,76,78
+random,logistic regression,1,type,engine/propeller overspeed or damage,0.5102490919,94,82
+random,logistic regression,1,type,intake gasket leak/damage,0.7716916309,2098,2212
+random,logistic regression,1,type,intake tube/bolt/seal/boot loose or damage,0.7690407109,269,328
+random,logistic regression,1,type,oil cooler need maintenance,0.7558333333,75,64
+random,logistic regression,1,type,pilot/in-flight noticed issue,0.4492198582,75,94
+random,logistic regression,1,type,rocker cover leak/loose/damage,0.7768475678,1024,1236
+random,logistic regression,1,group,baffle,0.7813946009,1165,1121
+random,logistic regression,1,group,cylinder,0.6729212184,251,217
+random,logistic regression,1,group,engine,0.5874586654,645,572
+random,logistic regression,1,group,oil,0.7558333333,75,64
+random,logistic regression,1,group,other,0.7666518308,3466,3870
+random,logistic regression,2,type,baffle crack/damage/loose/miss,0.7924964438,304,296
+random,logistic regression,2,type,baffle plug need repair/replace,0.7996856498,254,258
+random,logistic regression,2,type,baffle rivet loose/miss/damage,0.7912225705,55,58
+random,logistic regression,2,type,baffle screw miss/loose,0.7846810821,211,192
+random,logistic regression,2,type,baffle seal loose/damage,0.7936248021,197,186
+random,logistic regression,2,type,baffle tie/tie rod loose or damage,0.6979961832,144,131
+random,logistic regression,2,type,cylinder compression issue,0.7293362375,143,122
+random,logistic regression,2,type,cylinder crack/fail/need part repair,0.6231968811,108,95
+random,logistic regression,2,type,engine failure/fire/time out,0.5434332523,161,138
+random,logistic regression,2,type,engine idle/rpm issue,0.5957612592,93,69
+random,logistic regression,2,type,engine need repair/reinstall/clean,0.6493150685,80,73
+random,logistic regression,2,type,engine run rough,0.5092413497,141,132
+random,logistic regression,2,type,engine seal/tube/bolt loose or damage,0.8135964912,76,78
+random,logistic regression,2,type,engine/propeller overspeed or damage,0.5032433835,94,82
+random,logistic regression,2,type,intake gasket leak/damage,0.7712639007,2098,2212
+random,logistic regression,2,type,intake tube/bolt/seal/boot loose or damage,0.7706274368,269,328
+random,logistic regression,2,type,oil cooler need maintenance,0.7735416667,75,64
+random,logistic regression,2,type,pilot/in-flight noticed issue,0.4631205674,75,94
+random,logistic regression,2,type,rocker cover leak/loose/damage,0.7801312197,1024,1236
+random,logistic regression,2,group,baffle,0.7815822017,1165,1121
+random,logistic regression,2,group,cylinder,0.6757118989,251,217
+random,logistic regression,2,group,engine,0.5853905784,645,572
+random,logistic regression,2,group,oil,0.7735416667,75,64
+random,logistic regression,2,group,other,0.7675148471,3466,3870
+random,logistic regression,3,type,baffle crack/damage/loose/miss,0.7854062945,304,296
+random,logistic regression,3,type,baffle plug need repair/replace,0.8001587011,254,258
+random,logistic regression,3,type,baffle rivet loose/miss/damage,0.8040752351,55,58
+random,logistic regression,3,type,baffle screw miss/loose,0.7873222749,211,192
+random,logistic regression,3,type,baffle seal loose/damage,0.7974728454,197,186
+random,logistic regression,3,type,baffle tie/tie rod loose or damage,0.7018129771,144,131
+random,logistic regression,3,type,cylinder compression issue,0.7267568497,143,122
+random,logistic regression,3,type,cylinder crack/fail/need part repair,0.6152046784,108,95
+random,logistic regression,3,type,engine failure/fire/time out,0.5634170492,161,138
+random,logistic regression,3,type,engine idle/rpm issue,0.600592177,93,69
+random,logistic regression,3,type,engine need repair/reinstall/clean,0.6607876712,80,73
+random,logistic regression,3,type,engine run rough,0.5115516871,141,132
+random,logistic regression,3,type,engine seal/tube/bolt loose or damage,0.8238866397,76,78
+random,logistic regression,3,type,engine/propeller overspeed or damage,0.51336274,94,82
+random,logistic regression,3,type,intake gasket leak/damage,0.7735283927,2098,2212
+random,logistic regression,3,type,intake tube/bolt/seal/boot loose or damage,0.783321244,269,328
+random,logistic regression,3,type,oil cooler need maintenance,0.7766666667,75,64
+random,logistic regression,3,type,pilot/in-flight noticed issue,0.4612765957,75,94
+random,logistic regression,3,type,rocker cover leak/loose/damage,0.7804828138,1024,1236
+random,logistic regression,3,group,baffle,0.7819520431,1165,1121
+random,logistic regression,3,group,cylinder,0.6724071456,251,217
+random,logistic regression,3,group,engine,0.5973193473,645,572
+random,logistic regression,3,group,oil,0.7766666667,75,64
+random,logistic regression,3,group,other,0.7699311585,3466,3870
+random,logistic regression,4,type,baffle crack/damage/loose/miss,0.7888958037,304,296
+random,logistic regression,4,type,baffle plug need repair/replace,0.7993346762,254,258
+random,logistic regression,4,type,baffle rivet loose/miss/damage,0.8034482759,55,58
+random,logistic regression,4,type,baffle screw miss/loose,0.7853475513,211,192
+random,logistic regression,4,type,baffle seal loose/damage,0.7946345723,197,186
+random,logistic regression,4,type,baffle tie/tie rod loose or damage,0.7027671756,144,131
+random,logistic regression,4,type,cylinder compression issue,0.7122549582,143,122
+random,logistic regression,4,type,cylinder crack/fail/need part repair,0.6047758285,108,95
+random,logistic regression,4,type,engine failure/fire/time out,0.5649023314,161,138
+random,logistic regression,4,type,engine idle/rpm issue,0.5966962755,93,69
+random,logistic regression,4,type,engine need repair/reinstall/clean,0.6623287671,80,73
+random,logistic regression,4,type,engine run rough,0.5039759295,141,132
+random,logistic regression,4,type,engine seal/tube/bolt loose or damage,0.8060053981,76,78
+random,logistic regression,4,type,engine/propeller overspeed or damage,0.5221847431,94,82
+random,logistic regression,4,type,intake gasket leak/damage,0.7738363153,2098,2212
+random,logistic regression,4,type,intake tube/bolt/seal/boot loose or damage,0.7754329495,269,328
+random,logistic regression,4,type,oil cooler need maintenance,0.76875,75,64
+random,logistic regression,4,type,pilot/in-flight noticed issue,0.459858156,75,94
+random,logistic regression,4,type,rocker cover leak/loose/damage,0.7843408677,1024,1236
+random,logistic regression,4,group,baffle,0.7813746923,1165,1121
+random,logistic regression,4,group,cylinder,0.6584904621,251,217
+random,logistic regression,4,group,engine,0.5940694964,645,572
+random,logistic regression,4,group,oil,0.76875,75,64
+random,logistic regression,4,group,other,0.7706294517,3466,3870

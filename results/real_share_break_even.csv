@@ -1,0 +1,55 @@
+scheme,share,seed,status,break_even,n_crossings
+main,0.01,0,the cheaper model changes within the range tested,5.726748920201109,4
+main,0.01,1,the cheaper model changes within the range tested,9.513244102157314,2
+main,0.01,2,the cheaper model changes within the range tested,5.931275667351161,3
+main,0.01,3,the cheaper model changes within the range tested,9.250220535363505,1
+main,0.01,4,complex model cheaper at every cost ratio tested,,0
+main,0.01,mean curve,the cheaper model changes within the range tested,5.320467500839878,1
+main,0.05,0,complex model cheaper at every cost ratio tested,,0
+main,0.05,1,complex model cheaper at every cost ratio tested,,0
+main,0.05,2,complex model cheaper at every cost ratio tested,,0
+main,0.05,3,complex model cheaper at every cost ratio tested,,0
+main,0.05,4,complex model cheaper at every cost ratio tested,,0
+main,0.05,mean curve,complex model cheaper at every cost ratio tested,,0
+main,0.1,0,complex model cheaper at every cost ratio tested,,0
+main,0.1,1,complex model cheaper at every cost ratio tested,,0
+main,0.1,2,complex model cheaper at every cost ratio tested,,0
+main,0.1,3,complex model cheaper at every cost ratio tested,,0
+main,0.1,4,complex model cheaper at every cost ratio tested,,0
+main,0.1,mean curve,complex model cheaper at every cost ratio tested,,0
+random,0.01,0,the cheaper model changes within the range tested,8.487770328980863,1
+random,0.01,1,the cheaper model changes within the range tested,8.280408241202634,2
+random,0.01,2,the cheaper model changes within the range tested,5.721292485751055,1
+random,0.01,3,complex model cheaper at every cost ratio tested,,0
+random,0.01,4,the cheaper model changes within the range tested,9.298246320310952,1
+random,0.01,mean curve,the cheaper model changes within the range tested,6.175196177110017,1
+random,0.05,0,complex model cheaper at every cost ratio tested,,0
+random,0.05,1,complex model cheaper at every cost ratio tested,,0
+random,0.05,2,complex model cheaper at every cost ratio tested,,0
+random,0.05,3,complex model cheaper at every cost ratio tested,,0
+random,0.05,4,complex model cheaper at every cost ratio tested,,0
+random,0.05,mean curve,complex model cheaper at every cost ratio tested,,0
+random,0.1,0,complex model cheaper at every cost ratio tested,,0
+random,0.1,1,complex model cheaper at every cost ratio tested,,0
+random,0.1,2,complex model cheaper at every cost ratio tested,,0
+random,0.1,3,complex model cheaper at every cost ratio tested,,0
+random,0.1,4,complex model cheaper at every cost ratio tested,,0
+random,0.1,mean curve,complex model cheaper at every cost ratio tested,,0
+new_types,0.01,0,the cheaper model changes within the range tested,20.368395741227232,2
+new_types,0.01,1,the cheaper model changes within the range tested,12.95831833328122,3
+new_types,0.01,2,the cheaper model changes within the range tested,9.98951691343374,4
+new_types,0.01,3,the cheaper model changes within the range tested,10.16790114403065,1
+new_types,0.01,4,the cheaper model changes within the range tested,,1
+new_types,0.01,mean curve,the cheaper model changes within the range tested,8.781994350659286,7
+new_types,0.05,0,the cheaper model changes within the range tested,22.77431698663874,2
+new_types,0.05,1,the cheaper model changes within the range tested,22.935902219342125,2
+new_types,0.05,2,the cheaper model changes within the range tested,30.549781043555374,4
+new_types,0.05,3,the cheaper model changes within the range tested,22.095875035093066,4
+new_types,0.05,4,the cheaper model changes within the range tested,33.835286308105054,2
+new_types,0.05,mean curve,the cheaper model changes within the range tested,28.50735244602604,2
+new_types,0.1,0,the cheaper model changes within the range tested,9.87046953326169,5
+new_types,0.1,1,the cheaper model changes within the range tested,10.842743703304235,2
+new_types,0.1,2,the cheaper model changes within the range tested,14.437896694177848,5
+new_types,0.1,3,the cheaper model changes within the range tested,9.80159332355475,4
+new_types,0.1,4,the cheaper model changes within the range tested,15.535204029828703,3
+new_types,0.1,mean curve,the cheaper model changes within the range tested,13.201731833835057,3

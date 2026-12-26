@@ -1,7 +1,7 @@
 {
- "started_utc": "2026-12-25T04:10:45+00:00",
- "finished_utc": "2026-12-25T05:52:47+00:00",
- "run_time_s": 6122.5,
+ "started_utc": "2026-12-26T03:47:20+00:00",
+ "finished_utc": "2026-12-26T20:55:02+00:00",
+ "run_time_s": 61662.0,
  "config": {
   "schemes": [
    "main",
@@ -46,6 +46,11 @@
    77.907781,
    88.265384,
    100.0
+  ],
+  "real_shares": [
+   0.01,
+   0.05,
+   0.1
   ],
   "quick": false,
   "n_jobs": 8,
@@ -124,7 +129,7 @@
  "feature_table_sha256": "7c62b45c30ab110a77a75930b4d9918376b8d1d9b6708fa288ea121f6fd2c0b2",
  "data_checksum": "83d70602c5cda57bba3512035c8abab0  2days.tar.gz",
  "git": {
-  "commit": "fb2b5d7a798a562cb39808f5bf1df114a07e98fb",
+  "commit": "d88aa40c8559ea3e49bb5af28f1e77ea280a8897",
   "uncommitted_changes": true
  },
  "versions": {
