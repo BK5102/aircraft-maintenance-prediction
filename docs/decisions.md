@@ -281,3 +281,16 @@ One entry per choice. Each entry lists every option considered, why each one los
 **Reason.** Both methods are standard and easy to explain. They are used only to describe what the models rely on, not to choose anything.
 
 **Limits.** Correlated features split importance between them: oil pressure's mean and 95th percentile have opposite-sign coefficients for this reason. One seed only for permutation importance. Written after the run; the choices were made before it.
+
+## D23. Check whether detection differs by maintenance type
+
+**Decision.** After the run, compute ROC AUC within each of the 19 maintenance types and within each of the five groups (baffle, cylinder, engine, oil, other). Each AUC compares the before flights of one type or group with its own after flights, on the pooled test predictions, for each scheme, model and seed (`analysis.auc_by_maintenance_type`, summarised by `analysis.summarise_auc_by_type`). Report the mean and range across seeds and the flight counts.
+
+**Options considered.**
+- Pooled AUC only. Lost: it cannot show whether detection comes from a few maintenance types or from all of them.
+- Train one model per type. Lost: the smallest types have about 110 flights, and it changes the models being compared.
+- AUC within each type and group, from the existing test predictions. Chosen.
+
+**Reason.** It extends the D17 check. How the result will be read, fixed before it is seen: a group counts as "clearly higher" only if its range across seeds lies entirely above the range of every other group, for the main scheme. If the engine, oil or cylinder group is clearly higher, that supports a signal specific to those faults. If the group ranges overlap, the result gives no evidence of a fault-specific signal, which fits "the models detect a change common to servicing" but does not prove it.
+
+**Limits.** Small types and groups give noisy AUCs (oil has 139 flights, other has 7,336), so the counts are reported beside each value. The range across seeds does not include the noise from which flights happen to be in a type, so overlapping ranges are a weak test. Within-type AUC removes differences between types, so it can be lower than the pooled AUC. Written before any result was seen.
