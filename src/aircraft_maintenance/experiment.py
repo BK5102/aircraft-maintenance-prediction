@@ -49,6 +49,12 @@ from aircraft_maintenance.analysis import (
     summarise_auc_by_type,
 )
 from aircraft_maintenance.data import REPO_ROOT
+from aircraft_maintenance.method_checks import (
+    healthy_score_drift,
+    index_order_checks,
+    real_share_sensitivity,
+    recall_by_position,
+)
 from aircraft_maintenance.plots import plot_cost_curves
 from aircraft_maintenance.reporting import decisions_per_1000, repair_interval_table
 from aircraft_maintenance.scoring import (
@@ -70,7 +76,7 @@ from aircraft_maintenance.scoring import (
     summarise_across_seeds,
     thresholds_for_ratios,
 )
-from aircraft_maintenance.significance import bootstrap_cost_differences
+from aircraft_maintenance.significance import significance_table
 from aircraft_maintenance.splits import (
     SCHEME_MAIN,
     SCHEME_NEW_TYPES,
@@ -1032,16 +1038,29 @@ def run_experiment(
     outputs["decisions_per_1000"] = decisions_per_1000(
         curves, real_costs, n_pos, len(y) - n_pos, EXACT_RATIOS
     )
+    # Checks of the assumptions behind the comparison (D33, D35, D36).
+    outputs["index_order"] = index_order_checks(meta, features)
+    outputs["healthy_score_drift"] = healthy_score_drift(raw["predictions"], meta)
+    real_fold = raw.get("real_share_fold_costs")
     if SCHEME_MAIN in config.schemes:
-        _log("bootstrap of the cost differences (D29)")
-        outputs["significance"] = bootstrap_cost_differences(
+        outputs["recall_by_position"] = recall_by_position(
+            raw["predictions"], raw["fold_costs"], real_fold, meta, EXACT_RATIOS, SCHEME_MAIN
+        )
+        if real_fold is not None and len(real_fold):
+            outputs["real_share_sensitivity"] = real_share_sensitivity(
+                raw["predictions"], real_fold, meta, EXACT_RATIOS, SCHEME_MAIN
+            )
+    tested = [s for s in (SCHEME_MAIN, SCHEME_NEW_TYPES) if s in config.schemes]
+    if tested:
+        _log("bootstrap of the cost differences (D29, D34)")
+        outputs["significance"] = significance_table(
             raw["predictions"],
             raw["fold_costs"],
-            raw.get("real_share_fold_costs"),
+            real_fold,
             meta,
             config.cost_ratios,
             config.real_shares,
-            scheme=SCHEME_MAIN,
+            schemes=tested,
             n_boot=config.n_boot,
         )
     if real_costs is not None:

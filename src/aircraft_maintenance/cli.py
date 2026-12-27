@@ -206,14 +206,20 @@ def format_real_share_break_even(break_even: pd.DataFrame) -> str:
 
 
 def format_significance(sig: pd.DataFrame, ratio: float = 50.0) -> str:
-    """Plain-text table of significance.csv at one cost ratio (D29)."""
+    """Plain-text table of significance.csv at one cost ratio (D29, D34).
+
+    Shows the tested rows: each scheme, with whole maintenance types as blocks.
+    """
     part = sig[np.isclose(sig["cost_ratio"].astype(float), ratio)]
+    if "blocks" in part.columns:
+        part = part[part["blocks"] == "maintenance type"]
     lines = [
-        f"Cost difference per flight at R = {ratio:g}, main split, with a 95% block bootstrap "
-        "interval. Negative: the first rule is cheaper. Holm-adjusted p-value."
+        f"Cost difference per flight at R = {ratio:g}, with a 95% block bootstrap interval "
+        "(blocks: whole maintenance types). Negative: the first rule is cheaper. "
+        "Holm-adjusted p-value."
     ]
-    for comparison, rows in part.groupby("comparison", sort=False):
-        lines.append(f"  {comparison}")
+    for (scheme, comparison), rows in part.groupby(["scheme", "comparison"], sort=False):
+        lines.append(f"  {scheme} split: {comparison}")
         for _, row in rows.iterrows():
             share = row["share"]
             label = "data" if share == "data" else f"{100 * float(share):g}%"

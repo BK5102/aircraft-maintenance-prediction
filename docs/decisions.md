@@ -150,7 +150,7 @@ One entry per choice. Each entry lists every option considered, why each one los
 
 **Limits.** A GPU machine needs a different torch install command.
 
-## D12. Split by the authors' folds, because the data has no aircraft or event ID (replaces D6 and D7)
+## D12. Split by the authors' folds, because the data has no aircraft or event ID (replaces D6 and D7; its reason was tested and found false in D33, and the main question moved to the leave-types-out split in D34)
 
 **Decision.** The public files have no aircraft ID, no maintenance event ID and no dates (the authors removed them; paper Section 3.5). Models are evaluated with 5-fold cross-validation over the authors' own `fold` column. Each fold is tested once. Thresholds and any tuning are chosen on folds inside the training data only (nested cross-validation). The fold assignment is fingerprinted before any model is run. Two extra checks are reported: a random flight-level split, to measure how much leakage inflates scores, and leaving out whole maintenance types, to test problems the model has never seen.
 
@@ -206,7 +206,7 @@ One entry per choice. Each entry lists every option considered, why each one los
 
 **Limits.** Costs change in steps as thresholds move, so the cheaper model can change more than once; all changes are listed. Straight-line interpolation between grid points is an approximation. A break-even point inside the seed spread is not a reliable difference, so the spread across seeds is reported beside it.
 
-## D16. Report costs at realistic shares of problem flights (computation set out in D22; share list replaced by D26)
+## D16. Report costs at realistic shares of problem flights (computation set out in D22; share list replaced by D26; assumption checked in D36)
 
 **Decision.** Besides the data's own share of problem flights (5,602 of 11,446, 49%), report cost and the break-even ratio at assumed real shares of 1%, 5% and 10%. The data is reweighted, not changed: a cost ratio R at real share pi behaves like an effective ratio R x w on the data, with w = pi (1 - 0.49) / (0.49 (1 - pi)) (`scoring.prevalence_weight`, `scoring.cost_per_flight_at_rate`). Status: done. D22 sets out how the costs are computed, and the results are in `results/real_share_*.csv`.
 
@@ -379,7 +379,7 @@ The number of repairs comes from the header column `number_flights_before`, whic
 
 **Limits.** At an assumed share the counts are expected values: the share times the miss rate and false alarm rate measured on this data, with the same assumption as D22. Written before the rerun.
 
-## D29. Test whether the cost differences are larger than chance
+## D29. Test whether the cost differences are larger than chance (blocks, splits and reading rule replaced by D34)
 
 **Decision.** A paired block bootstrap of the cost difference between two rules, on the main split (`significance.bootstrap_cost_differences`, `results/significance.csv`). Each model's test-fold decisions are kept fixed and averaged over the 5 seeds. The test flights are resampled in blocks, one block being one maintenance type within one of the authors' folds (95 blocks), 4,000 times. Both rules are scored on the same resampled flights. The output is the difference on all flights, its 95% percentile interval and a two-sided p-value, for three comparisons: gradient boosting against logistic regression, gradient boosting against the cheaper of "always inspect" and "never inspect", and logistic regression against that cheaper rule.
 
@@ -413,7 +413,7 @@ The number of repairs comes from the header column `number_flights_before`, whic
 
 **Limits.** H is an approximation, not a published average, for two reasons. The hours in table 2.3 are grouped by actual use, while the aircraft in table 2.2 are grouped by primary use, so the numerator includes instruction flown by aircraft used mainly for something else, and leaves out other flying by instructional aircraft. And it is a national average over all instructional one-engine piston aircraft, not this flight school's fleet, which may fly more or less. The survey year (2018) need not match the years of the dataset, which the paper does not give. The survey's standard errors are 2.9% on the hours and 1.6% on the aircraft count. Written before the rerun's results were seen.
 
-## D31. Each flight is scored on its own
+## D31. Each flight is scored on its own (checked in D35)
 
 **Decision.** Every problem flight that is not inspected counts as one missed problem, and every healthy flight that is inspected counts as one false alarm, even when several flights come before the same repair.
 
@@ -425,7 +425,7 @@ The number of repairs comes from the header column `number_flights_before`, whic
 
 **Limits.** In practice, an inspection that finds the fault stops the later flights from flying with it. Scoring flights one by one ignores this: catching an early flight still leaves the later flights counted as missed, and each caught flight counts as a separate saving. How this changes the comparison between the two models is not known. Written before the rerun's results were seen.
 
-## D32. Future information (look-ahead bias)
+## D32. Future information (look-ahead bias) (checked in D33)
 
 **Decision.** Record how look-ahead bias, using information from after the moment of a decision, is and is not controlled. Controlled: each flight's features come only from that flight's own recording, and every fitted step (filling missing values, scaling, model fitting, setting and cutoff choice) uses training folds only (D8, D18, D19). Not controlled: the order in time. The public files have no dates (D12), so a model can be trained on flights flown after the flights it is tested on.
 
@@ -436,3 +436,81 @@ The number of repairs comes from the header column `number_flights_before`, whic
 **Reason.** It removes every source of future information the data allows. The rest cannot be checked with this data.
 
 **Limits.** If the fleet, its sensors or its maintenance practice changed over the years, scores on truly later flights could be lower than reported here. UNVERIFIED. Written before the rerun's results were seen.
+
+## D33. Check whether the flight index follows time or keeps each repair's flights together
+
+**Decision.** Test the order of the flight index (`Master Index`) directly, and write the result to `results/index_order.csv` on every run (`method_checks.index_order_checks`). Two statistics, each computed within every maintenance type in index order and again after shuffling the flights within each type:
+- Outside air temperature (`OAT__mean`, the flight's average). Flights flown on the same days have similar temperatures, and the temperature has a wide spread (1st to 99th percentile: -21.7 to 27.7, units not given by the paper). If neighbouring index values were flights of the same repair or the same season, the correlation of each flight's temperature with the next flight's would be clearly above the shuffled value.
+- Countdown. Within one repair, `number_flights_before` counts down to 0. If a repair's flights sat next to each other in index order, consecutive before-repair flights would drop by exactly 1 much more often than after shuffling.
+
+**What it found (computed from the data while writing this entry, before any model rerun).** All types pooled: temperature correlation with the next flight 0.011 in index order against 0.017 shuffled; share of consecutive before-repair flights that drop by 1: 0.164 in index order against 0.158 shuffled. The index carries no sign of time order or of repair order.
+
+**Consequences.**
+- Look-ahead bias (D32): a train-on-earlier, test-on-later split is not possible with these files. This is now tested, not only assumed.
+- D12's reason is false. D12 chose the authors' folds because "nearby index values are likely to belong to the same event". They are not. The authors' folds are contiguous index blocks within each type, so the flights of one repair are spread over several folds, as in a random split. The scores agree: on the main split and the random split, ROC AUC is 0.7746 and 0.7747 for gradient boosting and 0.7490 and 0.7485 for logistic regression (`results/summary.csv` as committed in f73ebb6). The main split therefore does not meet project rule 2.
+- A repair has one maintenance type, so the leave-types-out split (`new_types`) is the only split here that keeps every repair's flights on one side. Its inner folds also hold out whole types (splits.py), so tuning and cutoff choice never see a test repair either. See D34.
+
+**Options considered.**
+- Assume the index is in order, as D12 did. Lost: it can be tested, and the test says no.
+- Rebuild repairs from the index. Lost: tried in docs/data.md (2,863 rebuilt events, more than the 2,111 in the whole dataset), and this check explains why it fails.
+- Test the order with temperature and the countdown. Chosen: both would show order if there were any, and both can be computed from the public files.
+
+**Limits.** Temperature also varies within a day and between airports, so a weak time order could hide under that variation. The countdown check does not depend on weather and gives the same answer. Aircraft are still not known, so even the leave-types-out split can have the same aircraft on both sides.
+
+## D34. The significance test: which split, which blocks and how it is read (replaces D29's blocks and reading rule)
+
+**Decision.**
+- Run the paired block bootstrap (D29) on two splits: the leave-types-out split and the main split.
+- Blocks are whole maintenance types (19 blocks). Blocks of one type within one authors' fold (95 blocks, D29's choice) are also computed and reported, as a less cautious version.
+- Holm adjustment at R = 50 across the 11 shares (the data's own and the 10 assumed), within each split, block definition and comparison.
+- Reading rule, fixed before any interval was read (no run has written `significance.csv` yet; the earlier check of the bootstrap compared its point estimates with the committed costs): gradient boosting is called cheaper than logistic regression at a share only if, on the leave-types-out split with whole-type blocks, the difference is below zero with a Holm-adjusted p below 0.05 at R = 50. The same rule decides "cheaper than the no-model rule". The main split's result is shown beside it, because it is the published protocol and because the gap between the two shows how much the leakage changes the answer.
+
+**Why the bootstrap needs whole types as blocks.** A bootstrap gives a correct interval only if the resampled blocks are close to independent. Flights of the same repair share an aircraft, an engine state and the same days, so they are not independent. D29 assumed a type within one authors' fold holds a repair's flights. D33 shows it does not: a repair's flights spread over the folds of its type. Only the whole type is sure to contain every flight of a repair. Smaller blocks would split repairs and make the intervals too narrow, which would call differences real when they are not.
+
+**Options considered.**
+- Keep the main split as the answer. Lost: D33 shows it behaves like a random split, so the test contains flights from repairs seen in training (project rule 2).
+- Use the main split but whole-type blocks. Lost as the answer: blocks fix the interval width, not the leakage inside the scores.
+- Claim only when both splits agree. Lost: the main split adds a condition from a split known to leak, which adds no protection.
+- The leave-types-out split with whole-type blocks. Chosen.
+
+**Reason.** It is the only option that meets rule 2 and gives intervals that respect how the flights depend on each other.
+
+**Limits.**
+- It answers a harder question. Every test flight comes from a maintenance type the model never trained on, while a real fleet mostly sees known types again, so it may understate what a model can do. On the earlier run, gradient boosting's ROC AUC was 0.737 here against 0.775 on the main split.
+- 19 blocks give wide intervals. A real difference can fail to reach p < 0.05; that result means "not shown", not "no difference".
+- In this split the seed also changes which types are held out together, so the seed-averaged decisions mix model and split variation.
+- The models and cutoffs are not refit inside the bootstrap (D29).
+
+## D35. Check per-flight scoring with the catch rate at each position before the repair
+
+**Decision.** Report, for each model, share and cost ratio, the share of before-repair flights that are inspected at each position before the repair: 0 is the last flight before the repair, 4 the earliest kept (`results/recall_by_position.csv`, `method_checks.recall_by_position`).
+
+**Why.** D31 scores each flight on its own, while one inspection that finds the fault stops the later flights. Two things follow from the positions without linking flights to repairs:
+- How early a model catches problems. If a model catches the earliest flights less often than the last ones, per-flight scoring overstates its value, because the early catch is the one that matters. Equal catch rates at every position mean the per-flight score is not driven by the flights next to the repair.
+- A limit on missed repairs. A repair is missed only if all its flights are missed, so the share of repairs missed is at most the miss rate at position 0, as long as every repair kept its last flight (1,386 flights have position 0, one per repair seen, D27).
+
+**Options considered.**
+- Score per repair. Lost: no repair ID (D12, D33).
+- Leave D31's limit as a statement only. Lost: part of it can be measured.
+- Catch rate by position. Chosen.
+
+**Limits.** It shows how scores vary with position, not the per-repair cost itself. Position 4 is the earliest flight kept in the data, not necessarily the first flight with the fault. Written before the rerun.
+
+## D36. Check the real-share reweighting with flights 2 days after a repair
+
+**Decision.** The costs at assumed shares (D16, D22) use the false alarm rate measured on all healthy flights, which are flights 1 or 2 days after a repair. A real fleet's healthy flights are mostly many days from any repair. Check this assumption two ways, on every run:
+- `results/healthy_score_drift.csv`: ROC AUC of the scores of flights 2 days after a repair against flights 1 day after, per split, model and seed. 0.5 means no difference.
+- `results/real_share_sensitivity.csv`: the cost at each assumed share computed twice, with the false alarm rate from all healthy flights (this repeats `real_share_costs.csv`) and from the flights 2 days after only. Cutoffs stay as chosen in training.
+
+**Reading rule, fixed before the rerun.** If the sign of the gradient boosting minus logistic regression difference is the same with both false alarm rates at a share, the conclusion at that share does not depend on this assumption over the range the data can show. If the sign changes, the README reports that share as depending on the assumption.
+
+**How it relates to the main question.** At assumed real shares, healthy flights make up 60% to 99% of all flights, so the false alarm rate decides most of the cost. If healthy flights far from a repair score differently, the answer to "which model is cheaper" at real shares could change. This check is not a separate study of the 1-day and 2-day groups; it tests the one assumption the real-share answer rests on.
+
+**Options considered.**
+- Assume no drift, as D22 did. Lost: it can be partly checked.
+- Measure on flights far from a repair. Lost: the data has only flights within 2 days of a repair.
+- The 2-day against 1-day comparison. Chosen.
+
+**Seen before writing.** On the saved predictions of the earlier run, the main-split ROC AUC of 2-day against 1-day flights was 0.472 (gradient boosting) and 0.476 (logistic regression): flights 2 days after scored slightly lower, which means slightly fewer false alarms. The cost comparison under the rule above has not been computed.
+
+**Limits.** 2 days is still close to a repair. A trend from day 1 to day 2 says nothing certain about day 30. 1,562 flights are 2 days after a repair, so the 2-day false alarm rate is less precise than the full one.

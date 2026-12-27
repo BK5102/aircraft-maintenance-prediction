@@ -3,7 +3,11 @@ import pandas as pd
 import pytest
 
 from aircraft_maintenance import models as M
-from aircraft_maintenance.significance import bootstrap_cost_differences, holm
+from aircraft_maintenance.significance import (
+    bootstrap_cost_differences,
+    holm,
+    significance_table,
+)
 
 
 def test_holm_adjusts_in_input_order_and_keeps_nan():
@@ -83,7 +87,12 @@ def test_bootstrap_finds_a_clear_difference_and_its_exact_size():
     assert (gb_lr["ci_high"] < 0).all()
     assert np.allclose(gb_lr["p_value"], 1 / 300)
     assert gb_lr["p_holm"].notna().sum() == 2  # only R = 50, at the data share and 10%
-    assert out["n_blocks"].iloc[0] == 20
+    assert out["n_blocks"].iloc[0] == 4  # default blocks: whole maintenance types
+    finer = bootstrap_cost_differences(
+        pred, folds, real, meta, ratios, [0.1], n_boot=50, blocks="maintenance type x fold"
+    )
+    assert finer["n_blocks"].iloc[0] == 20
+    assert np.allclose(finer["difference"], out["difference"])
 
 
 def test_bootstrap_refuses_missing_thresholds():
@@ -91,3 +100,19 @@ def test_bootstrap_refuses_missing_thresholds():
     folds = folds[~((folds["fold"] == 2) & (folds["model"] == M.LOGISTIC))]
     with pytest.raises(ValueError):
         bootstrap_cost_differences(pred, folds, real, meta, ratios, [0.1], n_boot=10)
+
+
+def test_significance_table_covers_each_scheme_and_block_definition():
+    meta, pred, folds, real, ratios = perfect_and_inspect_all()
+    pred2 = pred.assign(scheme="new_types")
+    folds2 = folds.assign(scheme="new_types")
+    real2 = real.assign(scheme="new_types")
+    out = significance_table(
+        pd.concat([pred, pred2]), pd.concat([folds, folds2]), pd.concat([real, real2]),
+        meta, ratios, [0.1], schemes=["main", "new_types"], n_boot=50,
+    )  # fmt: skip
+    assert out.groupby(["scheme", "blocks"]).size().nunique() == 1
+    assert len(out.groupby(["scheme", "blocks"])) == 4
+    # Holm is applied within each scheme, block definition and comparison: 2 shares tested.
+    counts = out.dropna(subset=["p_holm"]).groupby(["scheme", "blocks", "comparison"]).size()
+    assert (counts == 2).all()

@@ -232,17 +232,54 @@ def test_run_experiment_writes_consistent_outputs(tmp_path):
 
     sig = pd.read_csv(paths["significance"])
     n_cells = (1 + len(QUICK.real_shares)) * len(QUICK.cost_ratios)
-    assert len(sig) == 3 * n_cells
+    # Two tested splits (main, new_types), two block definitions, three comparisons.
+    assert set(sig["scheme"]) == {"main", "new_types"}
+    assert set(sig["blocks"]) == {"maintenance type", "maintenance type x fold"}
+    assert len(sig) == 2 * 2 * 3 * n_cells
     assert (sig["ci_low"] <= sig["ci_high"]).all()
-    assert sig["p_holm"].notna().sum() == 3 * (1 + len(QUICK.real_shares))
-    # On all flights, the bootstrap's estimate is the pooled cost difference.
-    gb_lr = sig[(sig["comparison"] == "gradient boosting minus logistic regression")]
-    at_data = gb_lr[gb_lr["share"] == "data"].set_index("cost_ratio")["difference"]
-    main = curves[curves["scheme"] == "main"].pivot_table(
-        index="cost_ratio", columns="model", values="cost_per_flight"
-    )
-    expected = main["gradient boosting"] - main["logistic regression"]
-    assert np.allclose(at_data.sort_index(), expected.sort_index())
+    assert sig["p_holm"].notna().sum() == 2 * 2 * 3 * (1 + len(QUICK.real_shares))
+    by_blocks = sig.groupby("blocks")["n_blocks"].first()
+    assert by_blocks["maintenance type"] == meta["maintenance_type"].nunique()
+    # On all flights, the bootstrap's estimate is the pooled cost difference, for any blocks.
+    for scheme in ("main", "new_types"):
+        for blocks in ("maintenance type", "maintenance type x fold"):
+            gb_lr = sig[
+                (sig["scheme"] == scheme)
+                & (sig["blocks"] == blocks)
+                & (sig["comparison"] == "gradient boosting minus logistic regression")
+            ]
+            at_data = gb_lr[gb_lr["share"] == "data"].set_index("cost_ratio")["difference"]
+            pooled = curves[curves["scheme"] == scheme].pivot_table(
+                index="cost_ratio", columns="model", values="cost_per_flight"
+            )
+            expected = pooled["gradient boosting"] - pooled["logistic regression"]
+            assert np.allclose(at_data.sort_index(), expected.sort_index())
+
+    order = pd.read_csv(paths["index_order"])
+    assert order["maintenance_type"].iloc[-1] == "all types"
+    assert len(order) == meta["maintenance_type"].nunique() + 1
+
+    drift = pd.read_csv(paths["healthy_score_drift"])
+    assert len(drift) == len(SCHEMES) * len(M.MODEL_NAMES) * len(QUICK.seeds)
+    assert drift["auc_2_days_vs_1_day"].between(0, 1).all()
+
+    recall = pd.read_csv(paths["recall_by_position"])
+    assert set(recall["position"]) == {0, 1, 2}
+    assert set(recall["share"].astype(str)) >= {"data"}
+    assert recall["recall_mean"].between(0, 1).all()
+
+    sens = pd.read_csv(paths["real_share_sensitivity"])
+    real = pd.read_csv(paths["real_share_costs"])
+    real = real[real["scheme"] == "main"]
+    keys = ["model", "seed", "share", "cost_ratio"]
+    for frame in (sens, real):
+        frame["seed"] = frame["seed"].astype(int)
+        frame["share"] = frame["share"].astype(float).round(12)
+        frame["cost_ratio"] = frame["cost_ratio"].astype(float).round(12)
+    merged = sens.merge(real, on=keys)
+    assert len(merged) == len(sens) > 0
+    # With every healthy flight, the sensitivity table repeats the committed costs.
+    assert np.allclose(merged["cost_all"], merged["cost_per_flight"])
 
     intervals = pd.read_csv(paths["repair_intervals"])
     assert len(intervals) == len(QUICK.real_shares)

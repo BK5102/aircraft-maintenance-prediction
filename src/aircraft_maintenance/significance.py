@@ -5,12 +5,15 @@ threshold chosen on training data only. The bootstrap keeps those decisions fixe
 resamples the test flights, to measure how much the cost difference between two rules
 depends on which flights happen to be in the data.
 
-Flights are resampled in blocks, not one by one: one block is one maintenance type within
-one of the authors' folds (19 x 5 = 95 blocks). Flights close to the same repair are likely
-to sit in the same block (D12), and they are not independent, so resampling single flights
-would make the interval too narrow. Both rules are scored on the same resampled flights
-(paired). Decisions are averaged over the seeds first, so the interval measures the
-variation from the data, with the seed-to-seed variation averaged out.
+Flights are resampled in blocks, not one by one, because flights of the same repair are not
+independent and resampling single flights would make the interval too narrow. The flight
+index is in no time or repair order (D33), so a repair's flights are spread over the
+authors' folds but always share one maintenance type. The main blocks are therefore whole
+maintenance types (19 blocks), which keep every repair together (D34). Blocks of one type
+within one fold (95 blocks) are also computed, as a less cautious comparison. Both rules are
+scored on the same resampled flights (paired). Decisions are averaged over the seeds first,
+so the interval measures the variation from the data, with the seed-to-seed variation
+averaged out.
 """
 
 from __future__ import annotations
@@ -34,6 +37,11 @@ COMPARISONS = (
 # described with their intervals but not counted as tests.
 TEST_RATIO = 50.0
 DATA_SHARE = "data"
+# Block definitions: name in the output, and the metadata columns that define a block.
+BLOCKS = {
+    "maintenance type": ("maintenance_type",),
+    "maintenance type x fold": ("maintenance_type", "original_fold"),
+}
 
 
 def holm(p_values) -> np.ndarray:
@@ -89,6 +97,7 @@ def block_counts(
     ratios: Iterable[float],
     shares: Iterable[float],
     scheme: str = "main",
+    blocks: str = "maintenance type",
 ):
     """Per-block counts behind every cost in one scheme.
 
@@ -99,8 +108,11 @@ def block_counts(
     cells = _cells(ratios, shares)
     index = {_key(s, r): k for k, (s, r) in enumerate(cells)}
     meta_i = meta.set_index("flight_id")
-    blocks = meta_i["maintenance_type"].astype(str) + "|" + meta_i["original_fold"].astype(str)
-    codes, names = pd.factorize(blocks, sort=True)
+    columns = BLOCKS[blocks]
+    key = meta_i[columns[0]].astype(str)
+    for column in columns[1:]:
+        key = key + "|" + meta_i[column].astype(str)
+    codes, names = pd.factorize(key, sort=True)
     block_of = pd.Series(codes, index=meta_i.index)
     label = meta_i["label"].to_numpy().astype(int)
     n_blocks = len(names)
@@ -162,8 +174,9 @@ def bootstrap_cost_differences(
     scheme: str = "main",
     n_boot: int = 4000,
     seed: int = 0,
+    blocks: str = "maintenance type",
 ) -> pd.DataFrame:
-    """Cost difference between two rules, with a 95% block bootstrap interval (D29).
+    """Cost difference between two rules, with a 95% block bootstrap interval (D29, D34).
 
     One row per comparison, share and cost ratio. `difference` is the first rule's cost
     per flight minus the second's (negative: the first is cheaper), on all flights.
@@ -173,7 +186,7 @@ def bootstrap_cost_differences(
     the number of shares tested in that comparison.
     """
     cells, n_pos, n_neg, missed, fa = block_counts(
-        predictions, fold_costs, real_fold_costs, meta, ratios, shares, scheme
+        predictions, fold_costs, real_fold_costs, meta, ratios, shares, scheme, blocks
     )
     n_blocks = n_pos.size
     rng = np.random.default_rng(seed)
@@ -203,6 +216,7 @@ def bootstrap_cost_differences(
             rows.append(
                 {
                     "scheme": scheme,
+                    "blocks": blocks,
                     "comparison": f"{first} minus {second}",
                     "share": DATA_SHARE if np.isnan(share) else share,
                     "cost_ratio": ratio,
@@ -220,3 +234,29 @@ def bootstrap_cost_differences(
     for _, idx in out[tested].groupby("comparison").groups.items():
         out.loc[idx, "p_holm"] = holm(out.loc[idx, "p_value"])
     return out
+
+
+def significance_table(
+    predictions: pd.DataFrame,
+    fold_costs: pd.DataFrame,
+    real_fold_costs: pd.DataFrame | None,
+    meta: pd.DataFrame,
+    ratios: Iterable[float],
+    shares: Iterable[float],
+    schemes: Iterable[str],
+    n_boot: int = 4000,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """`bootstrap_cost_differences` for every scheme in `schemes` and every block definition.
+
+    Holm adjustment is done within one scheme, block definition and comparison.
+    """
+    parts = [
+        bootstrap_cost_differences(
+            predictions, fold_costs, real_fold_costs, meta, ratios, shares,
+            scheme=scheme, n_boot=n_boot, seed=seed, blocks=blocks,
+        )
+        for scheme in schemes
+        for blocks in BLOCKS
+    ]  # fmt: skip
+    return pd.concat(parts, ignore_index=True)

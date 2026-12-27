@@ -8,6 +8,21 @@ How to read the tables:
 - Gradient boosting shows the mean over 5 random seeds, with the lowest and highest value in brackets. Logistic regression gives the same result in every seed on the authors' folds, because nothing in it is random there.
 - ROC AUC is the chance that a model scores a random "before maintenance" flight above a random "after maintenance" flight. 0.5 is chance and 1 is perfect.
 
+## How uncertainty and significance are measured
+
+A cost difference between two models can come from three places other than a real difference between the models. Each is measured separately.
+
+1. **Random parts of the model (the seed).** Gradient boosting uses random numbers when it trains, and the leave-types-out split uses them to choose which types are held out together. Every run is repeated with 5 seeds (D14), and the tables give the mean, lowest and highest value. Why: one seed can be lucky. A difference smaller than the spread across seeds is not a difference between the models.
+2. **Which fold is tested.** Each of the 5 test folds gives its own cost. `summary.csv` counts in how many of the 25 fold and seed pairs gradient boosting was cheaper. Why: a difference that comes from one fold only does not carry over.
+3. **Which flights happen to be in the data (the significance test).** The same models, given another sample of flights from the same fleet, would give a somewhat different cost. The block bootstrap measures how much (D29, D34):
+   - How: keep every flight's inspect-or-fly decision as it is, averaged over the 5 seeds. Draw 19 maintenance types at random, with replacement, from the 19 in the data, and compute both models' costs on the drawn flights. Repeat 4,000 times. The middle 95% of the 4,000 differences is the 95% interval. The p-value is twice the share of draws on the less common side of zero.
+   - Why paired: both models are scored on the same drawn flights, so a draw full of easy flights helps both and does not show up as a difference.
+   - Why whole maintenance types: flights of the same repair are not independent. The flight index is in no order (D33), so only the whole type is sure to hold every flight of a repair. Drawing smaller pieces would split repairs and make the interval too narrow.
+   - Why the Holm adjustment: the test is run at 11 shares. With 11 tests at the 5% level, the chance that at least one shows a difference by luck is up to about 43%. Holm raises the p-values so that this chance stays at 5% or below.
+   - Why the leave-types-out split: it is the only split here in which no repair has flights in both training and test data (D33, D34).
+   - The reading rule, fixed before any interval was seen (D34): gradient boosting is called cheaper at a share only if its difference against logistic regression is below zero with a Holm-adjusted p below 0.05 at R = 50, on the leave-types-out split. A result that does not meet this means "not shown", not "no difference".
+   - What it leaves out: the models and cutoffs are not retrained for each draw, so variation from training enters only through the 5 seeds.
+
 ## 1. At the data's own share of problem flights (49%)
 
 Main split (the authors' folds). Source: `results/summary.csv`, `results/cost_curves.csv`.
