@@ -1,7 +1,7 @@
 {
- "started_utc": "2026-12-26T03:47:20+00:00",
- "finished_utc": "2026-12-26T20:55:02+00:00",
- "run_time_s": 61662.0,
+ "started_utc": "2026-12-27T05:55:50+00:00",
+ "finished_utc": "2026-12-27T07:30:28+00:00",
+ "run_time_s": 5677.4,
  "config": {
   "schemes": [
    "main",
@@ -49,9 +49,17 @@
   ],
   "real_shares": [
    0.01,
+   0.02,
+   0.03,
    0.05,
-   0.1
+   0.075,
+   0.1,
+   0.15,
+   0.2,
+   0.3,
+   0.4
   ],
+  "n_boot": 4000,
   "quick": false,
   "n_jobs": 8,
   "permutation_repeats": 5,
@@ -129,8 +137,8 @@
  "feature_table_sha256": "7c62b45c30ab110a77a75930b4d9918376b8d1d9b6708fa288ea121f6fd2c0b2",
  "data_checksum": "83d70602c5cda57bba3512035c8abab0  2days.tar.gz",
  "git": {
-  "commit": "d88aa40c8559ea3e49bb5af28f1e77ea280a8897",
-  "uncommitted_changes": true
+  "commit": "7bf7d4bc1533f0ca7b50cf0ad83096e32e387ae0",
+  "uncommitted_changes": false
  },
  "versions": {
   "python": "3.12.3",
