@@ -358,7 +358,7 @@ The number of repairs comes from the header column `number_flights_before`, whic
 
 **Options considered.**
 - Flying days between repairs (2 / share). Lost: it assumes each aircraft flies the same amount every day it flies, and maintenance records count flight hours, not flying days.
-- Unscheduled repairs per aircraft per year, from the FAA survey's average yearly hours for instructional piston single-engine aircraft. Deferred, not rejected: the FAA site refuses automated downloads, so the figure has to be read from the table by hand. It is also an average over all instructional aircraft, which can fly less than a flight school's.
+- Unscheduled repairs per aircraft per year, from the FAA survey's yearly hours for instructional piston single-engine aircraft. Added as a second, descriptive unit in D30, not as a replacement: it brings in a national average from outside this fleet.
 - A generic flights-per-day figure from maintenance practice. Lost: no source was found, and the dataset gives its own count.
 - Flight hours from the dataset's own counts. Chosen.
 
@@ -395,4 +395,44 @@ The number of repairs comes from the header column `number_flights_before`, whic
 
 **Reason.** It measures uncertainty in the quantity the question is about, the cost difference, and it respects the grouping the data allows (D12). 4,000 resamples give p-values down to 0.00025, finer than the 0.0045 the smallest of 11 Holm-adjusted tests needs.
 
-**Limits.** The models and cutoffs are not refit, so variation from training enters only through the 5 seeds, which are averaged. Blocks may not keep every repair's flights together (UNVERIFIED, D12), and one aircraft's flights fall in many blocks, so the interval may still be too narrow. The test covers the main split only. Written after the point estimates at 1%, 5%, 10% and 49% were seen, before any interval was computed.
+**Limits.** The models and cutoffs are not refit, so variation from training enters only through the 5 seeds, which are averaged. The cheaper rule is chosen inside each resample, which makes that rule slightly cheaper on average than any fixed rule, so the comparisons against it lean against the models. Blocks may not keep every repair's flights together (UNVERIFIED, D12), and one aircraft's flights fall in many blocks, so the interval may still be too narrow. The test covers the main split only. Written after the point estimates at 1%, 5%, 10% and 49% were seen, before any interval was computed.
+
+## D30. Unscheduled repairs per aircraft per year, from FAA survey data (a descriptive unit only)
+
+**Decision.** Beside flight hours between repairs (D27), describe each share as unscheduled repairs per aircraft per year: repairs per year = H / (flight hours between repairs), with H = 348 flight hours per year. H is 4,445,582 hours flown in instructional use by one-engine piston aircraft, divided by 12,763 active one-engine piston aircraft whose primary use is instructional, both for 2018, from the FAA General Aviation and Part 135 Activity Survey as reprinted in GAMA's 2019 Databook, tables 2.2 and 2.3 (S18). At a 5% share this gives about 124 flight hours, or about 2.8 unscheduled repairs per aircraft per year. The conversion is done in `docs/results.md` and the README from `results/repair_intervals.csv`, not inside the run.
+
+**Why it is descriptive only.** No result uses it. Costs, cutoffs, break-even ratios and the significance test depend only on the share, and this conversion changes only the words used to describe a share. It cannot be used to pick the real share either: that would need the number of unscheduled repairs per aircraft, which no public source gives (D26). Its value is that "repairs per aircraft per year" is a unit every maintenance manager knows.
+
+**Options considered.**
+- Make it a required input. Lost: no part of the analysis needs it, and making it required would put an outside national average inside the results.
+- Leave it out. Lost: it is public data, and it gives the most familiar unit.
+- Read H from the FAA site directly. Lost for now: the FAA site refused automated downloads (HTTP 403 on 2026-12-26). GAMA's databook reprints the same survey tables with "Source: FAA Survey".
+- A descriptive conversion with its source and its mismatches stated. Chosen.
+
+**Reason.** It answers "what does this share mean for my fleet" in the unit a manager uses, while keeping every result independent of outside figures.
+
+**Limits.** H is an approximation, not a published average, for two reasons. The hours in table 2.3 are grouped by actual use, while the aircraft in table 2.2 are grouped by primary use, so the numerator includes instruction flown by aircraft used mainly for something else, and leaves out other flying by instructional aircraft. And it is a national average over all instructional one-engine piston aircraft, not this flight school's fleet, which may fly more or less. The survey year (2018) need not match the years of the dataset, which the paper does not give. The survey's standard errors are 2.9% on the hours and 1.6% on the aircraft count. Written before the rerun's results were seen.
+
+## D31. Each flight is scored on its own
+
+**Decision.** Every problem flight that is not inspected counts as one missed problem, and every healthy flight that is inspected counts as one false alarm, even when several flights come before the same repair.
+
+**Options considered.**
+- Score each repair once: a repair counts as caught if any of the flights before it is inspected. Lost: the data has no repair ID (D12), so flights cannot be linked to their repair. `number_flights_before` gives a flight's position before a repair, not which repair it belongs to.
+- Score each flight. Chosen.
+
+**Reason.** The decision is made before each flight: inspect or fly. The dataset's own benchmark also classifies single flights (docs/published_benchmark.md).
+
+**Limits.** In practice, an inspection that finds the fault stops the later flights from flying with it. Scoring flights one by one ignores this: catching an early flight still leaves the later flights counted as missed, and each caught flight counts as a separate saving. How this changes the comparison between the two models is not known. Written before the rerun's results were seen.
+
+## D32. Future information (look-ahead bias)
+
+**Decision.** Record how look-ahead bias, using information from after the moment of a decision, is and is not controlled. Controlled: each flight's features come only from that flight's own recording, and every fitted step (filling missing values, scaling, model fitting, setting and cutoff choice) uses training folds only (D8, D18, D19). Not controlled: the order in time. The public files have no dates (D12), so a model can be trained on flights flown after the flights it is tested on.
+
+**Options considered.**
+- Train on earlier flights and test on later ones. Lost: there are no dates, and nothing in the files shows that the flight index follows time.
+- The authors' folds, with the controls above. Chosen (D12).
+
+**Reason.** It removes every source of future information the data allows. The rest cannot be checked with this data.
+
+**Limits.** If the fleet, its sensors or its maintenance practice changed over the years, scores on truly later flights could be lower than reported here. UNVERIFIED. Written before the rerun's results were seen.

@@ -280,3 +280,18 @@ Status values: Verified (primary read); Verified (secondary only, primary not re
 **Status.** Verified (primary text, read through LII). Only the phrase above is quoted word for word. The paragraph applies it to aircraft that carry anyone other than a crewmember for hire, and to flight instruction for hire in an aircraft that the person giving it provides; that scope is paraphrased, not quoted.
 
 **Note.** The dataset's flight school is not named in the paper, so whether its aircraft fall under 91.409(b) is not stated. The claim is used only to explain why flight hours are the unit of maintenance planning for training aircraft (D27).
+
+## S18. FAA survey: instructional hours and aircraft, one-engine piston (2018)
+
+**Claim as it may be written.** In 2018, US one-engine piston aircraft flew 4,445,582 hours in instructional use, and 12,763 active one-engine piston aircraft had instruction as their primary use. Dividing gives about 348 hours per aircraft per year, an approximation because the two tables group by different things (actual use against primary use).
+
+**Source.** General Aviation Manufacturers Association, "2019 General Aviation Statistical Databook & Industry Outlook", https://gama.aero/wp-content/uploads/GAMA_2019Databook_Final-2020-03-20.pdf, page 20 (PDF page 22), tables 2.2 and 2.3, each marked "Source: FAA Survey" (the FAA General Aviation and Part 135 Activity Survey). Text extracted from the PDF with pdftotext on 2026-12-26. The FAA's own pages refused automated downloads.
+
+**Exact rows.**
+- Table 2.2, "Active U.S. General Aviation and On-Demand Part 135 Aircraft by Primary Use and Aircraft Type (2018)", row "One-Engine Piston": total active 130,179; column "Instructional" 12,763. The row's columns add to 130,180.
+- Table 2.3, "U.S. General Aviation and On-Demand Part 135 Total Hours Flown by Use and Aircraft Type (2018)", row "One-Engine Piston": total hours 12,091,523; column "Instructional" 4,445,582. Instructional one-engine plus two-engine piston hours (4,445,582 + 598,894) match the "Piston Total" instructional value of 5,044,475 within 1.
+- "% Std. Error" rows: instructional aircraft 1.6% (table 2.2), instructional hours 2.9% (table 2.3), both for all aircraft.
+
+**Status.** Verified against the PDF text (secondary source reprinting FAA data). Not checked against the FAA's own files.
+
+**Note.** Used only for the descriptive "repairs per aircraft per year" unit (D30). It is a national figure, not the dataset's fleet.
