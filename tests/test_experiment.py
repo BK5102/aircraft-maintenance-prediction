@@ -166,6 +166,14 @@ def test_write_fold_record_refuses_a_different_file(tmp_path):
     assert E.write_fold_record(meta, other, path, force=True) != fp
 
 
+def test_align_inputs_rejects_columns_known_only_from_the_future_repair():
+    features, meta = synthetic()
+    for column in ("label", "days_from_maintenance", "number_flights_before", "original_fold"):
+        leaked = features.assign(**{column: meta.set_index("flight_id")[column]})
+        with pytest.raises(ValueError, match=column):
+            E.align_inputs(leaked, meta)
+
+
 def test_align_inputs_reorders_and_rejects_missing():
     features, meta = synthetic()
     shuffled = features.sample(frac=1.0, random_state=0)

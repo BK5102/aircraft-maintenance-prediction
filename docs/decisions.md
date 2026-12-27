@@ -425,7 +425,7 @@ The number of repairs comes from the header column `number_flights_before`, whic
 
 **Limits.** In practice, an inspection that finds the fault stops the later flights from flying with it. Scoring flights one by one ignores this: catching an early flight still leaves the later flights counted as missed, and each caught flight counts as a separate saving. How this changes the comparison between the two models is not known. Written before the rerun's results were seen.
 
-## D32. Future information (look-ahead bias) (checked in D33)
+## D32. Future information (look-ahead bias) (checked in D33; restated with the leakage distinction in D37)
 
 **Decision.** Record how look-ahead bias, using information from after the moment of a decision, is and is not controlled. Controlled: each flight's features come only from that flight's own recording, and every fitted step (filling missing values, scaling, model fitting, setting and cutoff choice) uses training folds only (D8, D18, D19). Not controlled: the order in time. The public files have no dates (D12), so a model can be trained on flights flown after the flights it is tested on.
 
@@ -437,7 +437,7 @@ The number of repairs comes from the header column `number_flights_before`, whic
 
 **Limits.** If the fleet, its sensors or its maintenance practice changed over the years, scores on truly later flights could be lower than reported here. UNVERIFIED. Written before the rerun's results were seen.
 
-## D33. Check whether the flight index follows time or keeps each repair's flights together
+## D33. Check whether the flight index follows time or keeps each repair's flights together (its claim about the leave-types-out split is narrowed in D38)
 
 **Decision.** Test the order of the flight index (`Master Index`) directly, and write the result to `results/index_order.csv` on every run (`method_checks.index_order_checks`). Two statistics, each computed within every maintenance type in index order and again after shuffling the flights within each type:
 - Outside air temperature (`OAT__mean`, the flight's average). Flights flown on the same days have similar temperatures, and the temperature has a wide spread (1st to 99th percentile: -21.7 to 27.7, units not given by the paper). If neighbouring index values were flights of the same repair or the same season, the correlation of each flight's temperature with the next flight's would be clearly above the shuffled value.
@@ -457,7 +457,7 @@ The number of repairs comes from the header column `number_flights_before`, whic
 
 **Limits.** Temperature also varies within a day and between airports, so a weak time order could hide under that variation. The countdown check does not depend on weather and gives the same answer. Aircraft are still not known, so even the leave-types-out split can have the same aircraft on both sides.
 
-## D34. The significance test: which split, which blocks and how it is read (replaces D29's blocks and reading rule)
+## D34. The significance test: which split, which blocks and how it is read (replaces D29's blocks and reading rule; its choice of split and reading rule replaced by D38)
 
 **Decision.**
 - Run the paired block bootstrap (D29) on two splits: the leave-types-out split and the main split.
@@ -481,7 +481,7 @@ The number of repairs comes from the header column `number_flights_before`, whic
 - In this split the seed also changes which types are held out together, so the seed-averaged decisions mix model and split variation.
 - The models and cutoffs are not refit inside the bootstrap (D29).
 
-## D35. Check per-flight scoring with the catch rate at each position before the repair
+## D35. Check per-flight scoring with the catch rate at each position before the repair (the limit on missed repairs is withdrawn in D39)
 
 **Decision.** Report, for each model, share and cost ratio, the share of before-repair flights that are inspected at each position before the repair: 0 is the last flight before the repair, 4 the earliest kept (`results/recall_by_position.csv`, `method_checks.recall_by_position`).
 
@@ -514,3 +514,63 @@ The number of repairs comes from the header column `number_flights_before`, whic
 **Seen before writing.** On the saved predictions of the earlier run, the main-split ROC AUC of 2-day against 1-day flights was 0.472 (gradient boosting) and 0.476 (logistic regression): flights 2 days after scored slightly lower, which means slightly fewer false alarms. The cost comparison under the rule above has not been computed.
 
 **Limits.** 2 days is still close to a repair. A trend from day 1 to day 2 says nothing certain about day 30. 1,562 flights are 2 days after a repair, so the 2-day false alarm rate is less precise than the full one.
+
+## D37. Look-ahead bias and leakage are two separate problems
+
+**Decision.** Keep the two apart in every document, and check each on its own terms.
+- Look-ahead bias: a decision uses information that would not exist yet when the decision is made.
+- Leakage: the test data shares information with the training data, here flights of the same repair or the same aircraft on both sides.
+
+Look-ahead bias does not cause the leakage problem found in D33. The leakage comes from how the authors' folds were drawn. The look-ahead checks below come from what each model input is.
+
+**Look-ahead checks, one by one.**
+1. Model inputs. Each flight's 162 features are computed from that flight's own recording only (D3, docs/data.md). The recording is complete when the decision about the next flight is made.
+2. Columns that come from the future repair. The label, `days_from_maintenance`, `number_flights_before`, the maintenance type and group, and the folds are all known only once the repair has happened. None of them is a model input. `align_inputs` now refuses to run if any metadata column appears among the features, with a test. Before this change it was true but not enforced.
+3. Fitted steps. Filling missing values, scaling, model fitting, settings and cutoffs are fit on training folds only (D8, D18, D19).
+4. How the flights were chosen. The dataset keeps only flights within 2 days of an unscheduled repair, and it picked them using the repair dates. A live system would not know them. This is why the share of problem flights here (49%) is far above a real fleet's. It is handled by the costs at assumed shares (D16, D22) and checked in D36.
+5. Time order. Not checked: the files have no dates and the index has no time order (D33), so a model can be trained on flights flown after its test flights. This is not leakage, because no test flight's own information enters training. The risk is different: if the fleet, its sensors or its maintenance changed over the years, scores on truly later flights could be lower. UNVERIFIED.
+
+**Options considered.**
+- Treat both under one heading, as D32 and D33 did. Lost: it hid which check covers which risk.
+- Separate them and enforce check 2 in code. Chosen.
+
+**Limits.** Check 5 cannot be done with the public files.
+
+## D38. Keep the main split as the answer; the leave-types-out split is a robustness check (replaces D34's choice of split and reading rule)
+
+**Decision.** The main question is answered on the main split (the authors' folds), as in D12. The leave-types-out split is reported beside it as a robustness check. The bootstrap keeps whole maintenance types as blocks on both splits (D34). Reading rule, fixed before any interval was read (no run has written `significance.csv` yet):
+- Gradient boosting is called cheaper than logistic regression at a share if, on the main split with whole-type blocks, the difference is below zero with a Holm-adjusted p below 0.05 at R = 50. The same rule decides "cheaper than the no-model rule".
+- If the leave-types-out split at that share shows a difference with the other sign, or a Holm-adjusted p of 0.05 or more, the README says the advantage was not shown on problem types the model never trained on.
+
+**Why the main split (the user's decision, with the reasons recorded).**
+- No split can be shown to keep repairs apart. That would need a link from each flight to the repair carried out, and the files have none. The leave-types-out split keeps a repair's flights together only if every repair is listed under one maintenance type. A visit that fixed two problems could be listed under both, and the same aircraft can be in both training and test data. Neither can be checked. D33 stated this too strongly.
+- It answers the question a fleet faces. A fleet mostly sees the same problem types again. The leave-types-out split tests only problem types never seen in training, which is a different, harder question.
+- It is the protocol of the published benchmark, so the results can be compared.
+
+**Why the leave-types-out split is still reported.** Leakage, if present, helps the model that can learn more detail from the training flights, which is gradient boosting. If its advantage holds on problem types it never trained on, leakage is not the whole explanation. If it does not hold, the advantage may depend on seeing the same repairs or problem types in training. Either result is reported.
+
+**Why whole-type blocks also on the main split.** Every repair lies inside one type (with the caveat above), whatever the split. Blocks that cut through repairs would make the interval too narrow.
+
+**Options considered.**
+- The leave-types-out split as the answer (D34). Lost: it cannot be shown to remove leakage without repair links, and it answers a harder question than the one asked.
+- The main split as the answer, with no robustness check. Lost: the leakage risk shown in D33 would go unmeasured.
+- The main split as the answer, and the leave-types-out split as a check. Chosen.
+
+**Limits.** The main split's scores may include leakage: its scores match the random split's (D33). How much leakage changes the comparison between the models is not known. The robustness check shows whether the conclusion depends on it, not the size of the leakage.
+
+## D39. Withdraw the limit on missed repairs; keep the catch rate by position as a lead-time description (replaces part of D35)
+
+**Decision.** Remove the statement that the share of missed repairs is at most the miss rate at position 0. Keep `results/recall_by_position.csv` only as a description of lead time: how often each model inspects a flight, by how many flights it comes before the repair. Lead time means how early before a repair a problem is flagged.
+
+**Why the limit is withdrawn.** It made a statement about repairs without a link from flights to repairs.
+- It assumed that every repair kept exactly one last flight in the data. This cannot be checked.
+- It said nothing useful. Catching a problem on the last flight before a repair that was carried out anyway saves little, and the concern in D31 is about costs per repair, which the limit does not measure.
+
+**What the position table can and cannot say.** `number_flights_before` is a fact about each flight, recorded by the dataset authors from the repair records. So catch rates by position need no repair link. They show whether a model flags early flights as often as the last ones. They do not give a cost per repair, and they do not change the answer to the main question, which is scored per flight (D31) because the decision is made before each flight.
+
+**Options considered.**
+- Keep the limit. Lost: it rests on an unchecked assumption and measures nothing a manager needs.
+- Drop the position table too. Lost: it needs no repair link, and it tells a manager how early each model flags a problem.
+- Withdraw the limit and keep the table as a description. Chosen.
+
+**Limits.** Position 4 is the earliest flight kept in the data, not the first flight with the fault.

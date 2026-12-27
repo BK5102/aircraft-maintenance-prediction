@@ -148,8 +148,13 @@ def align_inputs(features: pd.DataFrame, meta: pd.DataFrame) -> tuple[pd.DataFra
     """Return the feature table and metadata in the same row order (metadata order).
 
     The feature table is indexed by flight_id. Raises if a flight is missing on
-    either side.
+    either side, or if a metadata column is also a feature: the label, the days and
+    flights to the repair, the maintenance type and the folds are all known only from
+    the future repair, so none of them may be a model input (D37).
     """
+    shared = sorted(set(map(str, features.columns)) & (set(map(str, meta.columns)) - {"flight_id"}))
+    if shared:
+        raise ValueError(f"metadata columns found among the features: {shared}")
     meta = meta.reset_index(drop=True)
     ids = meta["flight_id"].to_numpy()
     missing = set(ids) - set(features.index)
