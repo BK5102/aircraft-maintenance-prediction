@@ -50,10 +50,12 @@ from aircraft_maintenance.analysis import (
 )
 from aircraft_maintenance.data import REPO_ROOT
 from aircraft_maintenance.plots import plot_cost_curves
+from aircraft_maintenance.reporting import decisions_per_1000, repair_interval_table
 from aircraft_maintenance.scoring import (
     ALWAYS_INSPECT,
     EXACT_RATIOS,
     NEVER_INSPECT,
+    PLOTTED_SHARES,
     REAL_SHARES,
     add_real_share_costs,
     break_even_by_seed,
@@ -68,6 +70,7 @@ from aircraft_maintenance.scoring import (
     summarise_across_seeds,
     thresholds_for_ratios,
 )
+from aircraft_maintenance.significance import bootstrap_cost_differences
 from aircraft_maintenance.splits import (
     SCHEME_MAIN,
     SCHEME_NEW_TYPES,
@@ -102,6 +105,8 @@ class RunConfig:
     cost_ratios: tuple[float, ...] = tuple(float(r) for r in default_cost_ratios())
     # Assumed real shares of problem flights for the reweighted costs (D16, D22).
     real_shares: tuple[float, ...] = REAL_SHARES
+    # Resamples in the block bootstrap of the cost differences (D29).
+    n_boot: int = 4000
     quick: bool = False
     n_jobs: int = -1
     permutation_repeats: int = 5
@@ -1023,7 +1028,24 @@ def run_experiment(
         "auc_by_type": by_type,
         "auc_by_type_summary": summarise_auc_by_type(by_type),
     }
+    n_pos = int(y.sum())
+    outputs["decisions_per_1000"] = decisions_per_1000(
+        curves, real_costs, n_pos, len(y) - n_pos, EXACT_RATIOS
+    )
+    if SCHEME_MAIN in config.schemes:
+        _log("bootstrap of the cost differences (D29)")
+        outputs["significance"] = bootstrap_cost_differences(
+            raw["predictions"],
+            raw["fold_costs"],
+            raw.get("real_share_fold_costs"),
+            meta,
+            config.cost_ratios,
+            config.real_shares,
+            scheme=SCHEME_MAIN,
+            n_boot=config.n_boot,
+        )
     if real_costs is not None:
+        outputs["repair_intervals"] = repair_interval_table(meta, config.real_shares)
         outputs["real_share_costs"] = real_costs
         outputs["real_share_fold_costs"] = raw["real_share_fold_costs"]
         outputs["real_share_summary"] = build_real_share_summary(real_costs)
@@ -1045,6 +1067,8 @@ def run_experiment(
     if real_costs is not None and SCHEME_MAIN in config.schemes:
         main = real_costs[real_costs["scheme"] == SCHEME_MAIN]
         for share in config.real_shares:
+            if not np.isclose(share, PLOTTED_SHARES).any():
+                continue
             part = main[np.isclose(main["share"], share)]
             stats = summarise_across_seeds(part, ("cost_per_flight",))
             key = f"plot_main_share_{share_label(share)}"

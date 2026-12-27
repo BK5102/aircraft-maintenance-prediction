@@ -11,6 +11,7 @@ import argparse
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from aircraft_maintenance.data import PROCESSED_DIR, RAW_DIR, REPO_ROOT, cache_processed
@@ -204,6 +205,25 @@ def format_real_share_break_even(break_even: pd.DataFrame) -> str:
     return "\n".join(lines)
 
 
+def format_significance(sig: pd.DataFrame, ratio: float = 50.0) -> str:
+    """Plain-text table of significance.csv at one cost ratio (D29)."""
+    part = sig[np.isclose(sig["cost_ratio"].astype(float), ratio)]
+    lines = [
+        f"Cost difference per flight at R = {ratio:g}, main split, with a 95% block bootstrap "
+        "interval. Negative: the first rule is cheaper. Holm-adjusted p-value."
+    ]
+    for comparison, rows in part.groupby("comparison", sort=False):
+        lines.append(f"  {comparison}")
+        for _, row in rows.iterrows():
+            share = row["share"]
+            label = "data" if share == "data" else f"{100 * float(share):g}%"
+            lines.append(
+                f"    share {label:>5}  {row['difference']:+.4f}  "
+                f"({row['ci_low']:+.4f} to {row['ci_high']:+.4f})  p_holm {row['p_holm']:.4f}"
+            )
+    return "\n".join(lines)
+
+
 def cmd_report(args: argparse.Namespace) -> int:
     path = Path(args.results_dir) / "summary.csv"
     if not path.exists():
@@ -222,6 +242,10 @@ def cmd_report(args: argparse.Namespace) -> int:
     if rsb_path.exists():
         print()
         print(format_real_share_break_even(pd.read_csv(rsb_path)))
+    sig_path = Path(args.results_dir) / "significance.csv"
+    if sig_path.exists():
+        print()
+        print(format_significance(pd.read_csv(sig_path)))
     return 0
 
 

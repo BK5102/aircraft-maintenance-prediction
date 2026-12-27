@@ -337,3 +337,11 @@ def test_share_label():
     assert share_label(0.01) == "1pct"
     assert share_label(0.1) == "10pct"
     assert share_label(0.025) == "2.5pct"
+
+
+def test_real_share_grid_is_sorted_and_contains_the_plotted_shares():
+    from aircraft_maintenance.scoring import PLOTTED_SHARES, REAL_SHARES
+
+    assert list(REAL_SHARES) == sorted(REAL_SHARES)
+    assert all(0 < s < 0.49 for s in REAL_SHARES)
+    assert set(PLOTTED_SHARES) <= set(REAL_SHARES)

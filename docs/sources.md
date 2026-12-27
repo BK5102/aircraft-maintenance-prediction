@@ -267,3 +267,16 @@ Status values: Verified (primary read); Verified (secondary only, primary not re
 **How it maps to this project.** Total cost here is R x missed + 1 x false alarms. Since missed = problems - caught, minimizing it ranks thresholds the same way as maximizing caught - false alarms / R. Net benefit is caught - false alarms x p / (1 - p), divided by the number of cases. The two match when 1 / R = p / (1 - p), so R = (1 - p) / p and p = 1 / (1 + R). R = 50 corresponds to a threshold probability of about 0.0196.
 
 **Status.** Verified (primary read of the formula through the PubMed Central copy and secondary summaries; journal page confirms volume, issue and pages).
+
+## S17. Aircraft used for flight instruction for hire are inspected every 100 hours
+
+**Claim as it may be written.** Aircraft used for flight instruction for hire must have an annual or 100-hour inspection within each 100 hours of time in service, so maintenance on training aircraft is planned by flight hours.
+
+**Source.** 14 CFR 91.409(b), "Inspections". Read at Cornell Law School's Legal Information Institute, https://www.law.cornell.edu/cfr/text/14/91.409, on 2026-12-26. The page states its text is the e-CFR version; the eCFR site itself redirected the automated request.
+
+**Exact quote.**
+- 91.409(b): "within the preceding 100 hours of time in service the aircraft has received an annual or 100-hour inspection"
+
+**Status.** Verified (primary text, read through LII). Only the phrase above is quoted word for word. The paragraph applies it to aircraft that carry anyone other than a crewmember for hire, and to flight instruction for hire in an aircraft that the person giving it provides; that scope is paraphrased, not quoted.
+
+**Note.** The dataset's flight school is not named in the paper, so whether its aircraft fall under 91.409(b) is not stated. The claim is used only to explain why flight hours are the unit of maintenance planning for training aircraft (D27).

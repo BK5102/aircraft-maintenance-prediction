@@ -206,7 +206,7 @@ One entry per choice. Each entry lists every option considered, why each one los
 
 **Limits.** Costs change in steps as thresholds move, so the cheaper model can change more than once; all changes are listed. Straight-line interpolation between grid points is an approximation. A break-even point inside the seed spread is not a reliable difference, so the spread across seeds is reported beside it.
 
-## D16. Report costs at realistic shares of problem flights (computation set out in D22)
+## D16. Report costs at realistic shares of problem flights (computation set out in D22; share list replaced by D26)
 
 **Decision.** Besides the data's own share of problem flights (5,602 of 11,446, 49%), report cost and the break-even ratio at assumed real shares of 1%, 5% and 10%. The data is reweighted, not changed: a cost ratio R at real share pi behaves like an effective ratio R x w on the data, with w = pi (1 - 0.49) / (0.49 (1 - pi)) (`scoring.prevalence_weight`, `scoring.cost_per_flight_at_rate`). Status: done. D22 sets out how the costs are computed, and the results are in `results/real_share_*.csv`.
 
@@ -284,7 +284,7 @@ One entry per choice. Each entry lists every option considered, why each one los
 
 ## D22. How the real-share costs are computed (implements D16, replaces its grid plan)
 
-**Decision.** For each outer fold and model, the threshold for real share pi and cost ratio R is the lowest-cost threshold on the kept setting's out-of-fold predictions (the same predictions as D19), at an effective ratio R x w. Here w = `prevalence_weight(pi_train, pi)`, and pi_train is the share of "before" flights in that fold's training part. The threshold is applied unchanged to the test fold. Missed problems, false alarms and flight counts are summed over the 5 folds. Cost per flight = R x pi x miss rate + (1 - pi) x false alarm rate, in units of one false alarm. "Always inspect" costs 1 - pi and "never inspect" costs R x pi. The break-even rule of D15 is applied to these costs over R from 5 to 100. The out-of-fold predictions of the kept setting are saved to `artifacts/oof_predictions.parquet`. Outputs: `results/real_share_costs.csv`, `real_share_fold_costs.csv`, `real_share_summary.csv`, `real_share_break_even.csv` and one cost curve plot per share for the main scheme.
+**Decision.** For each outer fold and model, the threshold for real share pi and cost ratio R is the lowest-cost threshold on the kept setting's out-of-fold predictions (the same predictions as D19), at an effective ratio R x w. Here w = `prevalence_weight(pi_train, pi)`, and pi_train is the share of "before" flights in that fold's training part. The threshold is applied unchanged to the test fold. Missed problems, false alarms and flight counts are summed over the 5 folds. Cost per flight = R x pi x miss rate + (1 - pi) x false alarm rate, in units of one false alarm. "Always inspect" costs 1 - pi and "never inspect" costs R x pi. The break-even rule of D15 is applied to these costs over R from 5 to 100. The out-of-fold predictions of the kept setting are saved to `artifacts/oof_predictions.parquet`. Outputs: `results/real_share_costs.csv`, `real_share_fold_costs.csv`, `real_share_summary.csv`, `real_share_break_even.csv` and one cost curve plot per share for the main scheme. (Status: since D26, plots are made for 1%, 5% and 10% only.)
 
 **Options considered.**
 - One weight from the whole dataset's share (5,602 of 11,446). Lost: that share counts the test fold's labels, and the training share differs a little from fold to fold.
@@ -335,3 +335,64 @@ One entry per choice. Each entry lists every option considered, why each one los
 **Reason.** D23 fixed in advance what an engine, oil or cylinder group clearly above the others would mean. None was: the engine group scored lowest (ROC AUC about 0.59, against 0.72 to 0.81 for the other groups). The models' inputs are engine sensor readings. If the models detected a developing fault, the engine faults would be expected among the easiest to detect, not the hardest. This expectation is an assumption, not a measured fact.
 
 **Limits.** Written after the result was seen, so it is an interpretation, not a test fixed in advance. Some groups are small (oil has 139 flights). The data has no flights far from maintenance, so the reading cannot be tested with it.
+
+## D26. Test a grid of shares from 1% to 40% instead of three picked values (replaces the share list of D16)
+
+**Decision.** Compute the real-share costs (D22) at 1%, 2%, 3%, 5%, 7.5%, 10%, 15%, 20%, 30% and 40%, besides the data's own 49%. Report the range of shares over which each answer holds, so that a reader can place their own fleet on it (D27). Cost curve plots are kept for 1%, 5% and 10% only; every share is in the CSV files.
+
+**Options considered.**
+- Estimate one real share from public data. Lost: the share needs the number of unscheduled repairs per aircraft per year or per flight hour for a training fleet. No public figure was found (searched on 2026-12-26: the dataset's paper, the FAA General Aviation Activity Survey, AOPA and university flight program material). Filling the gap with a guess would present an assumption as data, and one share would hide how much the answer depends on it.
+- Keep the three picked shares of D16 (1%, 5%, 10%). Lost: they were picked by hand, and they cannot show where between them the answer changes.
+- An evenly spaced grid, for example every 1% up to 40%. Lost: 40 values with little change between neighbours at high shares, and too coarse at low shares, where 1% to 2% is already a doubling.
+- A grid evenly spaced on a log scale, from 1% to 40%. Chosen.
+
+**Reason.** The share enters the cost through the weight w = odds(share) / odds(training share) (D16, D22), and for small shares w is almost proportional to the share. Going from 1% to 2% doubles the weight of a missed problem, as going from 10% to about 20% does. Steps of a similar ratio change the decision by a similar amount, so 10 values spaced this way find the points where the cheapest option changes. The grid stops at 1% because there the cutoffs already rest on few training flights (effective ratios of about 0.05 to 1, D22), and it stops at 40% because the data's own 49% is the main result. The share is a fact about a fleet, not a setting to tune, so no value in the grid is "best": the aim is to show the answer at every plausible share.
+
+**Limits.** The grid points are still a choice; between two points the answer is read from its neighbours. Written before the rerun. The costs at 1%, 5% and 10% had already been seen (D22).
+
+## D27. Translate each share into flight hours between unscheduled repairs
+
+**Decision.** For each share, report the flights and flight hours between two unscheduled repairs of one aircraft: flights = b / share and hours = b x L / share (`reporting.repair_interval_table`, `results/repair_intervals.csv`). b is the average number of flights in the 2 days before a repair and L the mean flight length, both counted in this dataset: b = 5,602 before flights / 1,386 repairs = 4.04, and L = 1.53 hours. At 5% this gives about 124 flight hours between repairs.
+
+The number of repairs comes from the header column `number_flights_before`, which the authors do not define. It was checked against the data before use. (a) Its mean is 1.46 on flights 1 day before maintenance and 2.28 on flights 2 days before, so it grows with distance from the repair. (b) The counts fall from value 0 to value 4 (1,386, 1,221, 1,126, 1,009, 859), which must happen if each value counts one more flight back from the repair. (c) The 1,386 repairs are fewer than the 2,111 repairs of all 36 types in the full dataset (S12). So value 0 marks the last flight before a repair, and the number of flights with value 0 is the number of repairs seen. One before flight has the value -1; it is counted as a before flight but not as a repair.
+
+**Options considered.**
+- Flying days between repairs (2 / share). Lost: it assumes each aircraft flies the same amount every day it flies, and maintenance records count flight hours, not flying days.
+- Unscheduled repairs per aircraft per year, from the FAA survey's average yearly hours for instructional piston single-engine aircraft. Deferred, not rejected: the FAA site refuses automated downloads, so the figure has to be read from the table by hand. It is also an average over all instructional aircraft, which can fly less than a flight school's.
+- A generic flights-per-day figure from maintenance practice. Lost: no source was found, and the dataset gives its own count.
+- Flight hours from the dataset's own counts. Chosen.
+
+**Reason.** Aircraft used for flight instruction for hire are inspected every 100 hours of time in service (14 CFR 91.409(b), S17), so flight hours are the unit in which maintenance is planned. Every input comes from this dataset.
+
+**Limits.** The data stores at most 5 flights before each repair, so b, and with it the hours, are lower bounds. A repair with no flight in the 2 days before it leaves no trace; counting such repairs would lower b and the hours. The two errors go in opposite directions and their sizes are unknown. Only the 19 repair types in the subset count as repairs. Written before the rerun.
+
+## D28. Report the decisions per 1,000 flights, not only the cost
+
+**Decision.** For every rule (both models, always inspect, never inspect), every share and R = 5, 10, 20, 50 and 100, report per 1,000 flights: problem flights, flights inspected, problems caught, problems missed, false alarms and cost, as the mean and range across seeds (`reporting.decisions_per_1000`, `results/decisions_per_1000.csv`).
+
+**Options considered.**
+- Cost only. Lost: a cost in units of one false alarm does not say what happens to the fleet. A manager acts on how many aircraft go to the hangar and how many problems get through.
+- Counts on the 11,446 flights only. Lost: at an assumed share these flights do not exist; expected counts per 1,000 flights at that share do.
+- Counts per 1,000 flights. Chosen.
+
+**Reason.** The counts are the decisions themselves, and 1,000 flights is a scale a reader can picture. Cost = R x missed + false alarms on the same row, so the link between decisions and cost is visible.
+
+**Limits.** At an assumed share the counts are expected values: the share times the miss rate and false alarm rate measured on this data, with the same assumption as D22. Written before the rerun.
+
+## D29. Test whether the cost differences are larger than chance
+
+**Decision.** A paired block bootstrap of the cost difference between two rules, on the main split (`significance.bootstrap_cost_differences`, `results/significance.csv`). Each model's test-fold decisions are kept fixed and averaged over the 5 seeds. The test flights are resampled in blocks, one block being one maintenance type within one of the authors' folds (95 blocks), 4,000 times. Both rules are scored on the same resampled flights. The output is the difference on all flights, its 95% percentile interval and a two-sided p-value, for three comparisons: gradient boosting against logistic regression, gradient boosting against the cheaper of "always inspect" and "never inspect", and logistic regression against that cheaper rule.
+
+**How the result will be read, fixed before any interval is seen.** The main question is answered at R = 50 (the Scania reference, D5) at each of the 11 shares (the data's own and the 10 of D26). A rule is called significantly cheaper than another at a share when the Holm-adjusted p-value over the 11 shares is below 0.05. When it is not, the README says the difference cannot be told apart from chance with this data. Intervals at other cost ratios are shown as description and are not called significant.
+
+**Options considered.**
+- Count the seeds in which one model is cheaper (used until now). Lost: it shows stability over the random steps of training only, not over which flights happen to be in the data.
+- Resample single flights. Lost: flights close to the same repair are not independent, so the interval would be too narrow.
+- A paired t-test over the 5 test folds. Lost: 5 values of unequal size give almost no power.
+- Resample whole maintenance types (19 blocks). Lost: few blocks make the interval unstable, and the types differ in size by about 40 times.
+- McNemar's test on the decisions. Lost: it counts disagreements, not cost, and a missed problem and a false alarm have different costs.
+- Block bootstrap over maintenance type x fold, 4,000 resamples. Chosen.
+
+**Reason.** It measures uncertainty in the quantity the question is about, the cost difference, and it respects the grouping the data allows (D12). 4,000 resamples give p-values down to 0.00025, finer than the 0.0045 the smallest of 11 Holm-adjusted tests needs.
+
+**Limits.** The models and cutoffs are not refit, so variation from training enters only through the 5 seeds, which are averaged. Blocks may not keep every repair's flights together (UNVERIFIED, D12), and one aircraft's flights fall in many blocks, so the interval may still be too narrow. The test covers the main split only. Written after the point estimates at 1%, 5%, 10% and 49% were seen, before any interval was computed.

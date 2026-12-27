@@ -10,13 +10,14 @@ from aircraft_maintenance.scoring import (
     ALWAYS_INSPECT,
     EXACT_RATIOS,
     NEVER_INSPECT,
+    PLOTTED_SHARES,
     prevalence_weight,
     real_share_thresholds,
     share_label,
 )
 from aircraft_maintenance.splits import SCHEMES, SplitIntegrityError
 
-QUICK = E.RunConfig(seeds=(0,), quick=True, n_jobs=1, permutation_repeats=1, top_k=3)
+QUICK = E.RunConfig(seeds=(0,), quick=True, n_jobs=1, permutation_repeats=1, top_k=3, n_boot=200)
 
 
 def synthetic(n_types=8, per_type=30, seed=0):
@@ -39,6 +40,8 @@ def synthetic(n_types=8, per_type=30, seed=0):
                     "maintenance_type": f"type {t}",
                     "maintenance_group": f"group {t % 3}",
                     "days_from_maintenance": (1 if (i // 2) % 2 == 0 else 2) * (1 - 2 * (i % 2)),
+                    "number_flights_before": (i // 2) % 3 if i % 2 == 1 else -1,
+                    "flight_length_s": 3600 + 60 * (i % 7),
                     "original_fold": i * 5 // per_type,
                 }
             )
@@ -220,6 +223,30 @@ def test_run_experiment_writes_consistent_outputs(tmp_path):
     type_summary = pd.read_csv(paths["auc_by_type_summary"])
     assert (type_summary["n_seeds"] == len(QUICK.seeds)).all()
 
+    decisions = pd.read_csv(paths["decisions_per_1000"])
+    wide = decisions.pivot_table(
+        index=["scheme", "share", "model", "cost_ratio"], columns="quantity", values="mean"
+    )
+    assert np.allclose(wide["inspected"], wide["caught"] + wide["false_alarms"])
+    assert np.allclose(wide["caught"] + wide["missed"], wide["problems"])
+
+    sig = pd.read_csv(paths["significance"])
+    n_cells = (1 + len(QUICK.real_shares)) * len(QUICK.cost_ratios)
+    assert len(sig) == 3 * n_cells
+    assert (sig["ci_low"] <= sig["ci_high"]).all()
+    assert sig["p_holm"].notna().sum() == 3 * (1 + len(QUICK.real_shares))
+    # On all flights, the bootstrap's estimate is the pooled cost difference.
+    gb_lr = sig[(sig["comparison"] == "gradient boosting minus logistic regression")]
+    at_data = gb_lr[gb_lr["share"] == "data"].set_index("cost_ratio")["difference"]
+    main = curves[curves["scheme"] == "main"].pivot_table(
+        index="cost_ratio", columns="model", values="cost_per_flight"
+    )
+    expected = main["gradient boosting"] - main["logistic regression"]
+    assert np.allclose(at_data.sort_index(), expected.sort_index())
+
+    intervals = pd.read_csv(paths["repair_intervals"])
+    assert len(intervals) == len(QUICK.real_shares)
+
     top = pd.read_csv(paths["top_features"])
     assert set(top["model"]) == set(M.MODEL_NAMES)
     assert (top.groupby("model").size() == 3).all()
@@ -332,7 +359,8 @@ def test_run_experiment_writes_real_share_outputs(tmp_path):
     assert list(be.columns) == ["scheme", "share", "seed", "status", "break_even", "n_crossings"]
     assert (be["seed"].astype(str) == "mean curve").sum() == len(SCHEMES) * len(QUICK.real_shares)
     for share in QUICK.real_shares:
-        assert (results / f"cost_curves_main_share_{share_label(share)}.png").exists()
+        plotted = share in PLOTTED_SHARES
+        assert (results / f"cost_curves_main_share_{share_label(share)}.png").exists() == plotted
 
     oof = pd.read_parquet(paths["oof_predictions"])
     assert list(oof.columns) == ["scheme", "seed", "fold", "model", "flight_id", "label", "p"]

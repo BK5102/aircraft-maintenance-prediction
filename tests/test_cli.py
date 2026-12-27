@@ -79,7 +79,8 @@ def test_quick_run_and_report_end_to_end(tmp_path, capsys):
         "top_features.csv", "run_info.json", "cost_curves_main.png",
         "cost_curves_random.png", "cost_curves_new_types.png", "real_share_costs.csv",
         "real_share_summary.csv", "real_share_break_even.csv",
-        "cost_curves_main_share_1pct.png", "oof_predictions.parquet",
+        "cost_curves_main_share_1pct.png", "oof_predictions.parquet", "significance.csv",
+        "decisions_per_1000.csv", "repair_intervals.csv",
     ):  # fmt: skip
         assert (results / name).exists(), name
     metrics = pd.read_csv(results / "metrics.csv")
@@ -92,6 +93,7 @@ def test_quick_run_and_report_end_to_end(tmp_path, capsys):
     assert "Scheme: main" in out and "ROC AUC" in out and "Break-even" in out
     assert "Share 1%" in out and "Share 10%" in out
     assert "at each assumed real share" in out
+    assert "block bootstrap" in out and "share  data" in out
 
 
 def test_report_without_results_fails(tmp_path, capsys):

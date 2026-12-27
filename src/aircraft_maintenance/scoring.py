@@ -408,7 +408,11 @@ def threshold_probability(cost_ratio: float) -> float:
 # Costs at assumed real shares of problem flights (D16, D22)
 # ---------------------------------------------------------------------------
 
-REAL_SHARES = (0.01, 0.05, 0.10)
+# Assumed shares of problem flights, about evenly spaced on a log scale from 1% to 40%
+# (D26). The data's own share (49%) is the main result and is not repeated here.
+REAL_SHARES = (0.01, 0.02, 0.03, 0.05, 0.075, 0.10, 0.15, 0.20, 0.30, 0.40)
+# Shares that get their own cost curve plot; the rest are in the CSV files only.
+PLOTTED_SHARES = (0.01, 0.05, 0.10)
 REAL_SHARE_FOLD_COLUMNS = [
     "share",
     "cost_ratio",
