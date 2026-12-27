@@ -574,3 +574,20 @@ Look-ahead bias does not cause the leakage problem found in D33. The leakage com
 - Withdraw the limit and keep the table as a description. Chosen.
 
 **Limits.** Position 4 is the earliest flight kept in the data, not the first flight with the fault.
+
+## D40. How the significance result is read (written after the result was seen, by the rule fixed in D38)
+
+**Result, read by the D38 rule.** Main split, whole-type blocks, R = 50 (a missed problem costs 50 false alarms), Holm-adjusted across the 11 shares (`results/significance.csv`):
+- Gradient boosting makes cheaper decisions than logistic regression at assumed shares of 1%, 5% and 7.5%. Per 1,000 flights, it saves 22.7 false alarms' worth of cost at 1% (95% interval 12.9 to 33.5, adjusted p 0.014), 67.5 at 5% (50.6 to 98.8, adjusted p 0.003) and 110.3 at 7.5% (73.8 to 127.3, adjusted p 0.003).
+- At the data's own share (49%) and at 2%, 3%, 10%, 15%, 20%, 30% and 40%, a difference is not shown. That means the data cannot tell the two models apart there. It does not show that they are equal.
+- Robustness check (leave-types-out split): at 5% and 7.5% it agrees (adjusted p 0.003 and 0.010). At 1% it does not (adjusted p 0.18), so at 1% the advantage was not shown on problem types the model never trained on.
+- Against the cheaper of "always inspect" and "never inspect": gradient boosting is cheaper at 1%, 2%, 3% and 5% (adjusted p 0.032, 0.003, 0.003, 0.032); logistic regression only at 2% and 3%.
+
+**Checks of the assumptions.**
+- Reweighting (D36): the sign of the difference between the models is the same with false alarms from all healthy flights and from flights 2 days after a repair, at all 10 shares. Flights 2 days after scored slightly lower than flights 1 day after (ROC AUC 0.466 to 0.477 on the main split). By the D36 rule, the conclusion does not depend on that assumption over the range the data can show.
+- Lead time (D39): at 5%, gradient boosting inspects 92.9% to 93.6% of problem flights at every position from 4 flights before the repair to the last one, and logistic regression 89.4% to 90.5%. The per-flight result is not driven by the flights next to the repair.
+- Blocks (D34): with the smaller type-within-fold blocks, 10% would also count (adjusted p 0.003). This is why the block choice was fixed before the result; the reading uses whole types.
+
+**Plain answer to the main question.** If problem flights are 5% to 7.5% of a fleet's flights and a missed problem costs 50 times a false alarm, the complex model makes cheaper decisions than the simple one, beyond chance, and this holds on problem types it never trained on. At the other shares tested, the data cannot separate them.
+
+**Limits of this reading.** The shares where the difference is shown are not all next to each other (1%, then 5% and 7.5%, not 2% and 3%). Each share gets its own cutoffs, chosen in training, and 19 blocks give wide intervals, so a small change in cutoffs can move a share across the line. The real share of this fleet is not known (D26), so the answer depends on which share applies. Only R = 50 is tested.

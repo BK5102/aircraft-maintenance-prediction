@@ -86,7 +86,29 @@ The same test predictions, reweighted as if problem flights were 1%, 5% or 10% o
 4. **Unseen maintenance types.** With whole types left out, gradient boosting is cheaper than logistic regression in every seed at 19 of the 28 cost ratios at 5%, and at 12 of 28 at 10%. At some ratios it is cheaper in none of the 5 seeds, for example R = 20 at 5%. It still costs less than both reference lines in every seed at all 28 ratios at 5%, and at 22 of 28 at 10%. The random flight-level split gives the same pattern as the main split (`results/real_share_costs.csv`).
 5. **Assumptions.** Besides the share itself, the method assumes that the scores measured on this data hold at a different share. Every healthy flight in this data is a flight just after maintenance, and a real fleet's other healthy flights may score differently.
 
-## 4. The runs
+## 4. Is the difference larger than chance?
+
+Cost difference per 1,000 flights at R = 50, with a 95% block bootstrap interval (whole maintenance types as blocks, 4,000 draws) and the Holm-adjusted p-value across the 11 shares. Negative: gradient boosting is cheaper. Source: `results/significance.csv`. How the test works is explained at the top of this file. The reading is in `docs/decisions.md`, D40.
+
+| Share of problem flights | Main split: difference (interval) | adjusted p | Leave-types-out: difference (interval) | adjusted p |
+|---|---|---|---|---|
+| data (49%) | -4.3 (-14.2 to 9.6) | 1.000 | -5.6 (-18.9 to 3.4) | 1.000 |
+| 1% | -22.7 (-33.5 to -12.9) | 0.014 | -19.2 (-25.2 to -4.0) | 0.185 |
+| 2% | -16.6 (-27.4 to 7.5) | 0.801 | 2.7 (-17.4 to 17.0) | 1.000 |
+| 3% | -18.2 (-37.3 to 6.5) | 0.718 | 1.2 (-22.1 to 17.4) | 1.000 |
+| 5% | -67.5 (-98.8 to -50.6) | 0.003 | -40.3 (-67.4 to -21.8) | 0.003 |
+| 7.5% | -110.3 (-127.3 to -73.8) | 0.003 | -56.5 (-72.5 to -40.5) | 0.010 |
+| 10% | -56.5 (-78.0 to 8.9) | 0.588 | -23.0 (-39.8 to 16.8) | 1.000 |
+| 15% | -30.9 (-48.0 to 20.5) | 0.801 | -1.9 (-14.9 to 32.5) | 1.000 |
+| 20% | -10.6 (-25.9 to 31.2) | 1.000 | 6.1 (-5.5 to 35.5) | 1.000 |
+| 30% | 1.7 (-10.0 to 31.7) | 1.000 | 1.8 (-10.3 to 25.3) | 1.000 |
+| 40% | -3.3 (-12.4 to 12.5) | 1.000 | -5.0 (-16.3 to 2.3) | 1.000 |
+
+Gradient boosting is cheaper beyond chance at 1%, 5% and 7.5% on the main split; the leave-types-out check agrees at 5% and 7.5%.
+
+Checks (D36, D39): the sign of the difference stays the same at all 10 assumed shares when false alarms are counted only on flights 2 days after a repair (`results/real_share_sensitivity.csv`). At 5%, both models catch problem flights at the same rate from 4 flights before the repair to the last one (`results/recall_by_position.csv`).
+
+## 5. The runs
 
 - The full run was done twice, at commits fb2b5d7 and d88aa40. Every output file of the first run came out byte-identical in the second. The second run added the real-share and per-type files.
 - The first run took about 102 minutes on a laptop CPU with 8 parallel jobs. The second run's recorded time (61,662 s) includes hours when the laptop was asleep.
