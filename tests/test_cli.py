@@ -167,3 +167,13 @@ def test_format_real_share_helpers():
     )
     line = format_real_share_break_even(be)
     assert "share    5%" in line and "break-even none" in line
+
+
+def test_compare_needs_every_feature_set_run(tmp_path, capsys):
+    from aircraft_maintenance.cli import feature_set_dirs, main
+
+    dirs = feature_set_dirs(tmp_path)
+    assert dirs["all"] == tmp_path
+    assert dirs["no_oil"] == tmp_path / "feature_sets" / "no_oil"
+    assert main(["compare", "--results-dir", str(tmp_path)]) == 1
+    assert "run each feature set first" in capsys.readouterr().err

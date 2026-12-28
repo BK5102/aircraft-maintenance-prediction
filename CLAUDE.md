@@ -39,9 +39,12 @@ uv run amp run        # nested cross-validation, writes results/
 uv run amp report     # print the main numbers from results/summary.csv
 uv run amp run --quick  # smoke run, writes to artifacts/quick/
 uv run amp run --oof-predictions PATH  # where to save the inner out-of-fold predictions (default artifacts/oof_predictions.parquet)
+uv run amp run --feature-set no_oil --schemes main new_types         # D43; writes results/feature_sets/no_oil
+uv run amp run --feature-set steady_no_oil --schemes main new_types  # D43, D44; writes results/feature_sets/steady_no_oil
+uv run amp compare    # after the three runs: writes results/feature_set_significance.csv and feature_set_metrics.csv
 ```
 
-The full run takes about 100 minutes with `--n-jobs 8`. Do not run the test suite at the same time; it slows both.
+The full run takes about 100 minutes with `--n-jobs 8`. The two feature-set runs take less (two schemes, and fewer columns for steady_no_oil). Do not run the test suite at the same time; it slows both.
 
 Add each new command here in the same commit that adds it.
 

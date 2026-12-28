@@ -260,3 +260,30 @@ def significance_table(
         for blocks in BLOCKS
     ]  # fmt: skip
     return pd.concat(parts, ignore_index=True)
+
+
+def compare_feature_sets(
+    significance_by_set: dict[str, pd.DataFrame], ratio: float = TEST_RATIO
+) -> pd.DataFrame:
+    """The tested rows of each feature set's significance table, with one more Holm step.
+
+    Keeps gradient boosting minus logistic regression at `ratio` with whole maintenance
+    types as blocks (the D38 rows) and adds `feature_set`. `p_holm` is the adjustment
+    within one feature set and scheme (11 shares, D38). `p_holm_all_sets` adjusts again
+    across every feature set of the same scheme, for a reader who asks whether any
+    feature set shows a difference (D43).
+    """
+    parts = []
+    for name, sig in significance_by_set.items():
+        part = sig[
+            np.isclose(sig["cost_ratio"].astype(float), ratio)
+            & (sig["blocks"] == "maintenance type")
+            & sig["comparison"].str.startswith("gradient boosting minus logistic")
+        ].copy()
+        part.insert(0, "feature_set", name)
+        parts.append(part)
+    out = pd.concat(parts, ignore_index=True)
+    out["p_holm_all_sets"] = np.nan
+    for _, idx in out.groupby("scheme").groups.items():
+        out.loc[idx, "p_holm_all_sets"] = holm(out.loc[idx, "p_value"])
+    return out

@@ -575,7 +575,7 @@ Look-ahead bias does not cause the leakage problem found in D33. The leakage com
 
 **Limits.** Position 4 is the earliest flight kept in the data, not the first flight with the fault.
 
-## D40. How the significance result is read (written after the result was seen, by the rule fixed in D38)
+## D40. How the significance result is read (written after the result was seen, by the rule fixed in D38; what the signal is, questioned in D42)
 
 **Result, read by the D38 rule.** Main split, whole-type blocks, R = 50 (a missed problem costs 50 false alarms), Holm-adjusted across the 11 shares (`results/significance.csv`):
 - Gradient boosting makes cheaper decisions than logistic regression at assumed shares of 1%, 5% and 7.5%. Per 1,000 flights, it saves 22.7 false alarms' worth of cost at 1% (95% interval 12.9 to 33.5, adjusted p 0.014), 67.5 at 5% (50.6 to 98.8, adjusted p 0.003) and 110.3 at 7.5% (73.8 to 127.3, adjusted p 0.003).
@@ -591,3 +591,139 @@ Look-ahead bias does not cause the leakage problem found in D33. The leakage com
 **Plain answer to the main question.** If problem flights are 5% to 7.5% of a fleet's flights and a missed problem costs 50 times a false alarm, the complex model makes cheaper decisions than the simple one, beyond chance, and this holds on problem types it never trained on. At the other shares tested, the data cannot separate them.
 
 **Limits of this reading.** The shares where the difference is shown are not all next to each other (1%, then 5% and 7.5%, not 2% and 3%). Each share gets its own cutoffs, chosen in training, and 19 blocks give wide intervals, so a small change in cutoffs can move a share across the line. The real share of this fleet is not known (D26), so the answer depends on which share applies. Only R = 50 is tested.
+
+## D41. Why the data cannot tell the two models apart at most shares (written after the results were seen)
+
+D40 found a difference at 1%, 5% and 7.5% only. This entry records why the other shares show none. There are three separate reasons. The numbers are from the main split at R = 50 (`results/decisions_per_1000.csv`, `results/low_score_likelihood_ratio.csv`).
+
+**Reason 1. At high shares both models inspect almost every flight, so their decisions are the same.** Skipping an inspection lowers the expected cost only where problem flights are rare enough. With share s and cost ratio R, the likelihood ratio among the skipped flights must be below (1 - s) / (R x s). The likelihood ratio is the share of all problem flights that fall in a group divided by the share of all healthy flights that fall in it. At R = 50 that limit is 1.98 at 1%, 0.98 at 2%, 0.65 at 3%, 0.38 at 5%, 0.25 at 7.5%, 0.18 at 10%, 0.08 at 20%, 0.03 at 40% and 0.021 at the data's own 49% (`fault_checks.skip_limit`). Inspected flights per 1,000:
+
+| Share | Gradient boosting | Logistic regression |
+|---|---|---|
+| 1% | 115 | 134 |
+| 5% | 679 | 662 |
+| 10% | 865 | 1,000 |
+| 20% | 957 | 1,000 |
+| 49% (data) | 996 | 1,000 |
+
+Logistic regression inspects 999.5 of 1,000 flights at 10% and above. At the data's own share both are within 4 flights of "always inspect". Two rules that make the same decisions have the same cost. This is not a failure of the test. It follows from how well the scores separate the two classes (ROC AUC about 0.75 to 0.78).
+
+**Reason 2. Gradient boosting's whole advantage comes from a small group of flights it scores as clearly healthy.** Likelihood ratio among the lowest-scored flights (mean over 5 seeds):
+
+| Lowest share of scores | Gradient boosting | Logistic regression |
+|---|---|---|
+| 1% | 0.038 | 0.43 |
+| 2% | 0.052 | 0.43 |
+| 5% | 0.072 | 0.30 |
+| 10% | 0.12 | 0.26 |
+
+Logistic regression never reaches a group where problems are rarer than about 1 in 4 relative to healthy flights. So it can skip few flights once the limit falls to about 0.26 (0.25 at 7.5%) and none at 10% and above (limit 0.18). Gradient boosting can skip a few flights down to a limit of about 0.04. The two models differ only at shares where that small group is worth skipping and logistic regression has nothing comparable. That is about 5% to 10%.
+
+**Reason 3. At low shares the differences are small next to the uncertainty from 19 maintenance types.** At 2% and 3% the two models inspect a similar number of flights (315 against 328, and 490 against 440 per 1,000). The difference in cost is a few false alarms per 1,000 flights. The 95% intervals come from resampling 19 whole types (D34, D38), so they are wide, and a difference that size is not shown.
+
+**What this means.** The tie at high shares is a property of a weak score, not a lack of data. More flights of the same kind would not change it. Only a score that separates the classes better can make skipping worthwhile at higher shares. D42 to D44 look at what the scores detect and at better inputs.
+
+## D42. The main risk: the models may detect a change made at the shop visit, not a developing fault (written after the results were seen)
+
+**What was found.** Oil pressure (95th percentile over a flight, `results/oil_step_by_type.csv`) is about 71.7 before a repair and about 73.1 after it, a step of 1.43. Oil pressure alone separates before from after with ROC AUC 0.654. The step has the same size across repair types that have no physical link to oil pressure:
+
+| Repair type | Step (after minus before) | ROC AUC of oil pressure alone |
+|---|---|---|
+| Intake gasket leak | +1.63 | 0.66 |
+| Rocker cover leak | +1.66 | 0.70 |
+| Baffle crack | +1.81 | 0.71 |
+| Baffle screw | +1.10 | 0.66 |
+| Engine failure | -0.22 | 0.51 |
+| Engine run rough | +0.13 | 0.50 |
+| Engine/propeller overspeed | +0.19 | 0.50 |
+| Pilot-noticed issue | -0.31 | 0.48 |
+
+Before the repair, oil pressure does not move from 4 flights before to the last flight (71.69 to 71.75). It steps up after the visit. The types with no step are also the types the models detect at chance level (ROC AUC 0.45 to 0.56 for engine failure, run rough, overspeed and pilot-noticed, `results/auc_by_type_summary.csv`).
+
+Exploratory checks with fixed model settings (not the nested pipeline) pointed the same way. Gradient boosting reached ROC AUC 0.715 with the 14 oil features alone. With every feature except oil it reached 0.601, and logistic regression 0.596, so the gap between the models closed. These numbers came from one-off scripts. D43 repeats the comparison in the full pipeline.
+
+**Why this is a risk.** A loose baffle screw has no way to change oil pressure. A step of the same size across unrelated repairs, with no trend before it, points to something done at the visit itself. Possible causes are an oil and filter change or a replaced sensor. None of this can be checked: the release has no work orders (UNVERIFIED). Intake gasket (4,310 flights) and rocker cover (2,260) make up 57% of the data, and both show the step.
+
+If this is right, the models mostly answer "has this aircraft just been to the shop?" and not "does this engine have a fault?". The cost savings in D40 would then come partly from a timing pattern the maintenance schedule already knows. A model like that would not catch a fault on an aircraft that is not near a shop visit.
+
+**How the leave-types-out check can be passed without detecting a fault.** D38 used the leave-types-out split to ask whether the advantage holds on problem types the model never trained on. A change made at every visit is shared by all types. A model that learns it passes the check on new types without learning anything about any fault. So passing that check does not by itself show fault detection. D40's sentence "this holds on problem types it never trained on" stays true as a measurement. It does not show the model detects those faults.
+
+**What was not concluded.** A fault and a visit change can both produce a step at the repair. The data cannot separate them for one flight. The pattern across types is the evidence, and it is indirect. The oil cooler type (75 problem flights) may carry a real oil signal.
+
+## D43. Fix what the models are given: three feature sets, with reading rules fixed before the runs
+
+**Decision.** Run the full pipeline (nested cross-validation, 5 seeds, thresholds chosen in training) on three feature sets and compare them:
+1. `all`: the 162 whole-flight features (the current run, repeated so every output comes from the same code).
+2. `no_oil`: the same without the 14 oil pressure and oil temperature features (148 columns).
+3. `steady_no_oil`: 34 features from steady cruise only, without oil sensors, including cylinder-to-cylinder comparisons (D44).
+
+Commands: `uv run amp run --feature-set no_oil --schemes main new_types` and the same with `steady_no_oil`. They write to `results/feature_sets/NAME/`. `uv run amp compare` then writes `results/feature_set_significance.csv` and `results/feature_set_metrics.csv`.
+
+**Options considered.**
+- Keep all features (the status quo). Loses: it cannot tell whether any signal exists beyond the oil step (D42).
+- Remove the oil step by adjusting oil pressure for "after a visit". Loses: whether a flight follows a visit is the label itself. Using it would put the answer in the inputs (leakage, rule 2).
+- Compare each aircraft with its own earlier flights. This is how an engine trend monitoring program works. Loses: the release has no aircraft ID.
+- Swap in another model (XGBoost, random forest). Loses: it would learn the same oil step. The limit is in the inputs, not in model capacity.
+- A sequence model on the per-second data. Loses: hours of CPU time per run, and it would also learn the step unless oil is removed.
+- Drop oil, and separately build features from how the faults show up in the engine sensors. Chosen. Dropping oil is the smallest change that removes the step. The steady-cruise set also removes the flight-phase and cold-start differences, which no whole-flight summary can.
+
+**Why the random split is left out of the two new runs.** It checks whether the flight index carries time or repair order (D33). That is a property of the data, not of the features, and the `all` run still includes it.
+
+**Reading rules, fixed before the runs.**
+- The main question for each feature set uses the D38 rule: main split, whole-type blocks, R = 50, Holm-adjusted across 11 shares, difference shown where adjusted p < 0.05. `p_holm_all_sets` (Holm across all three sets) is also reported, for a reader who asks whether any set shows a difference.
+- "Gradient boosting's advantage depends on the oil signal" is read if a share shows a difference with `all` and not with `no_oil`.
+- "Signal other than the visit step exists" is read for a feature set if its main-split ROC AUC is above 0.5 for every seed and the build-up check (D46) has a lower 95% bound above 0.5.
+- No feature set replaces `all` as the reported answer after its result is seen. All three are reported side by side.
+
+**Limits.** Dropping oil also drops any real oil fault (the oil cooler type, 75 problem flights, 1.3%). Other sensors may still carry visit changes that the data cannot reveal. The steady-cruise limits were chosen by me (D44). The three runs add tests, which `p_holm_all_sets` accounts for.
+
+## D44. How steady cruise is defined and which features come from it
+
+**Decision.** A second counts as steady cruise when engine RPM is at least 2,000, indicated airspeed is at least 65 kt, the median vertical speed over a centred 30-second window is within 300 ft/min, and RPM varied by at most 150 over the previous 60 seconds (`operating_state.py`). From those seconds, each flight gets 34 features:
+- steady seconds and the steady share of the flight;
+- mean RPM, airspeed, altitude, outside air temperature and fuel flow, as context;
+- spread (standard deviation) of RPM, fuel flow and normal acceleration;
+- mean exhaust gas temperature (EGT) and cylinder head temperature (CHT) of each of the 4 cylinders;
+- the spread between the hottest and coolest cylinder in the same second (mean and 95th percentile), for EGT and for CHT;
+- each cylinder minus the mean of the four in the same second, for EGT and CHT;
+- the spread of each cylinder's EGT over time.
+
+**Why steady cruise.** The whole-flight features mix taxi, climb, cruise and descent, and they include the cold start. Two flights can then differ because of how they were flown or the weather, not because of the engine. Instruction flights vary a lot in this. Steady cruise compares like with like.
+
+**Why cylinder-to-cylinder comparisons.** Without an aircraft ID, no flight can be compared with the same engine's earlier flights. The four cylinders of one engine in the same second share the weather, altitude and power setting. A difference between them is more likely to come from that engine. Expected fault signatures, not checked against a source (UNVERIFIED): an intake leak lets extra air into one cylinder, which leans its mixture and changes its EGT; a cracked or missing baffle reduces cooling air to one cylinder, which raises its CHT; a misfiring cylinder shows a low or unsteady EGT.
+
+**How the limits were chosen.** Coverage only, before any model was fit on these features. On every fifth flight, a first rule with RPM 2,100, airspeed 70 kt, vertical speed 250 ft/min, RPM range 75 and a 120-second hold left 53% of flights with no steady second. Most of the loss came from the hold and the tight RPM range, because instruction flights rarely hold one power setting for long. The chosen rule leaves 490 of 11,446 flights (4.3%) with no steady second. Those flights get NaN, which the pipeline imputes with values from the training data only.
+
+**Options considered.** Whole-flight features with the cold start trimmed: loses because climbs, descents and manoeuvres stay mixed in. A tighter steady rule: loses half the flights. Per-phase features (climb, cruise, descent): more columns and more choices to tune, for a first test.
+
+**Limits.** The share of flights with no steady second differs a little by label: 3.8% after a repair and 4.8% before. So the steady share itself carries a small amount of label information that is not engine condition. The cylinder spread is missing on 8.9% of flights (the 540 flights with one CHT sensor, plus flights with no steady second). Sensor faults are kept as recorded, as in the whole-flight features: 539 of 20.6 million steady seconds have an EGT at or below zero, in 14 flights. The thresholds are my choice and were not tuned on results.
+
+## D45. Unequal severity: a missed engine or cylinder problem costs more
+
+**Decision.** Repeat the cost comparison with a heavier cost for missed problems in the severe class. The severe class is maintenance group "engine" or "cylinder" (the dataset's own `hierarchy` column). Other groups are baffle, oil and other. With severity weight k, a missed severe problem costs k x R, any other missed problem costs R, and a false alarm costs 1. k is 1 (the main cost), 3 or 10. Each model's threshold is chosen again for each k on the inner out-of-fold predictions only (`severity.py`, `results/severity_costs.csv`, `results/severity_summary.csv`). The miss rate is reported separately for each class, at the data's share and at assumed shares of 1%, 5% and 10%.
+
+**Options considered.**
+- One cost for every miss (the current method). Loses: a missed engine failure and a missed baffle screw are not equally costly to a maintenance manager.
+- A separate weight for each of the 19 types. Loses: 19 numbers I would have to invent, with no source.
+- Two classes from the dataset's own group column, with the weight swept over 1, 3 and 10. Chosen. The split is not my judgment of each type, and sweeping the weight shows how much the answer depends on it.
+- Scale the weights so the average cost of a miss stays R. Loses: it hides that severe misses raise the stakes, and R is already swept.
+
+**Why the decision does not use the type.** Before the inspection the type of problem is not known. The type is used only to weight the cost when choosing the threshold in training and when scoring the test folds.
+
+**What is reported and what is not.** Costs and miss rates by class, with the mean, minimum and maximum across seeds. No significance test is added. One test family (D38) is the answer to the main question, and more tests would raise the number of chance findings.
+
+**Limits.** The group labels are coarse. "Engine seal/tube/bolt loose" is in the engine group but may be minor. "Intake gasket leak" is in "other" but can make an engine run rough. The weights 3 and 10 are assumptions. The models detect engine types at near chance level (D42), so a heavier weight is expected to push both models towards inspecting more.
+
+## D46. A test the shop visit cannot pass: does the score rise as the repair gets closer?
+
+**Decision.** Among flights before a repair only, compare the scores of the last two flights before the repair (`number_flights_before` 0 and 1) with flights 4 and 5 before it (3 and 4). Position 2 is left out so the groups do not touch. Report the ROC AUC of the seed-averaged score, its range over seeds, and a 95% interval from resampling whole maintenance types (`fault_checks.buildup_check`, `results/buildup_check.csv`).
+
+**Why this test.** No shop visit happens between these flights. A change made at the visit, such as an oil change, cannot make them differ. If a fault develops, the flights closest to the repair should score higher.
+
+**Reading rule, fixed before the feature-set runs.** A sign of a developing fault is read when the lower 95% bound is above 0.5.
+
+**Limits.**
+- A fault present at the same level on all five flights gives no rise. So no rise does not show the models miss the fault.
+- The meaning of `number_flights_before` is not documented (UNVERIFIED). It agrees with the days: position 0 is 78% day -1, and position 4 is 63% day -2.
+- Other things change with position. In the whole-flight data the share of cold starts is about 30% at position 0 and 41% at position 4 (an exploratory count). That can move a whole-flight score without any fault. The steady-cruise set leaves out the start of the flight.
+- For the `all` set, this result was seen before the rule was written: ROC AUC 0.531 for gradient boosting (95% interval 0.520 to 0.554) and 0.532 for logistic regression (0.519 to 0.552) on the main split. For `all` it is a description, not a test fixed in advance. For `no_oil` and `steady_no_oil` the rule was fixed first.

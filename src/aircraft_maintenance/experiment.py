@@ -49,6 +49,11 @@ from aircraft_maintenance.analysis import (
     summarise_auc_by_type,
 )
 from aircraft_maintenance.data import REPO_ROOT
+from aircraft_maintenance.fault_checks import (
+    buildup_check,
+    low_score_likelihood_ratios,
+    oil_step_by_type,
+)
 from aircraft_maintenance.method_checks import (
     healthy_score_drift,
     index_order_checks,
@@ -76,6 +81,7 @@ from aircraft_maintenance.scoring import (
     summarise_across_seeds,
     thresholds_for_ratios,
 )
+from aircraft_maintenance.severity import severity_costs, summarise_severity
 from aircraft_maintenance.significance import significance_table
 from aircraft_maintenance.splits import (
     SCHEME_MAIN,
@@ -117,6 +123,8 @@ class RunConfig:
     n_jobs: int = -1
     permutation_repeats: int = 5
     top_k: int = 15
+    # Which feature table the run uses (D43). Recorded in run_info.json.
+    feature_set: str = "all"
 
     def grid(self, name: str) -> list[dict]:
         """The tuning grid of one model. Quick mode uses a reduced grid."""
@@ -1055,7 +1063,25 @@ def run_experiment(
             outputs["real_share_sensitivity"] = real_share_sensitivity(
                 raw["predictions"], real_fold, meta, EXACT_RATIOS, SCHEME_MAIN
             )
+    # What the models detect: a change made at the shop visit or a developing fault (D41,
+    # D42, D46). The oil table needs the oil columns, so it is skipped without them.
+    oil_steps = oil_step_by_type(meta, features)
+    if len(oil_steps):
+        outputs["oil_step_by_type"] = oil_steps
+    outputs["buildup_check"] = buildup_check(raw["predictions"], meta)
+    outputs["low_score_likelihood_ratio"] = low_score_likelihood_ratios(raw["predictions"])
     tested = [s for s in (SCHEME_MAIN, SCHEME_NEW_TYPES) if s in config.schemes]
+    if tested and len(raw["oof_predictions"]):
+        # Costs with a heavier cost for missed engine and cylinder problems (D45).
+        _log("costs by severity class (D45)")
+        severity = severity_costs(
+            raw["predictions"][raw["predictions"]["scheme"].isin(tested)],
+            raw["oof_predictions"][raw["oof_predictions"]["scheme"].isin(tested)],
+            meta,
+            EXACT_RATIOS,
+        )
+        outputs["severity_costs"] = severity
+        outputs["severity_summary"] = summarise_severity(severity)
     if tested:
         _log("bootstrap of the cost differences (D29, D34)")
         outputs["significance"] = significance_table(

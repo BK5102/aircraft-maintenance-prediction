@@ -116,3 +116,25 @@ def test_significance_table_covers_each_scheme_and_block_definition():
     # Holm is applied within each scheme, block definition and comparison: 2 shares tested.
     counts = out.dropna(subset=["p_holm"]).groupby(["scheme", "blocks", "comparison"]).size()
     assert (counts == 2).all()
+
+
+def test_compare_feature_sets_adds_a_holm_step_across_sets():
+    from aircraft_maintenance.significance import compare_feature_sets
+
+    def table(p):
+        return pd.DataFrame(
+            {
+                "scheme": ["main", "main"],
+                "blocks": ["maintenance type", "maintenance type x fold"],
+                "comparison": ["gradient boosting minus logistic regression"] * 2,
+                "share": ["data", "data"],
+                "cost_ratio": [50.0, 50.0],
+                "difference": [-0.01, -0.01],
+                "p_value": [p, p],
+                "p_holm": [p, p],
+            }
+        )
+
+    out = compare_feature_sets({"all": table(0.01), "no_oil": table(0.04)})
+    assert list(out["feature_set"]) == ["all", "no_oil"]
+    assert np.allclose(out["p_holm_all_sets"], [0.02, 0.04])

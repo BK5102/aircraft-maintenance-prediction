@@ -296,9 +296,31 @@ def test_run_experiment_writes_consistent_outputs(tmp_path):
     assert set(top["model"]) == set(M.MODEL_NAMES)
     assert (top.groupby("model").size() == 3).all()
 
+    # Checks of what the models detect (D41, D42, D46). No oil columns in the toy data.
+    assert "oil_step_by_type" not in paths
+    buildup = pd.read_csv(paths["buildup_check"])
+    assert set(buildup["scheme"]) == set(SCHEMES)
+    assert set(buildup["model"]) == set(M.MODEL_NAMES)
+    lr_low = pd.read_csv(paths["low_score_likelihood_ratio"])
+    assert (lr_low["likelihood_ratio"] >= 0).all()
+
+    # Severity weight 1 repeats the main costs at the assumed shares (D45).
+    severity = pd.read_csv(paths["severity_costs"])
+    assert set(severity["scheme"]) == {"main", "new_types"}
+    k1 = severity[(severity["severity_weight"] == 1) & (severity["share"] != "data")].copy()
+    real_all = pd.read_csv(paths["real_share_costs"])
+    for frame in (k1, real_all):
+        frame["share"] = frame["share"].astype(float).round(12)
+        frame["cost_ratio"] = frame["cost_ratio"].astype(float).round(9)
+    both = k1.merge(real_all, on=["scheme", "model", "seed", "share", "cost_ratio"])
+    assert len(both) == len(k1) > 0
+    assert np.allclose(both["cost_per_flight_x"], both["cost_per_flight_y"])
+    assert (pd.read_csv(paths["severity_summary"])["cost_per_flight_mean"].notna()).all()
+
     info = json.loads(paths["run_info"].read_text())
     assert info["n_flights"] == n
     assert info["config"]["real_shares"] == list(QUICK.real_shares)
+    assert info["config"]["feature_set"] == "all"
     assert info["folds_fingerprint"] == json.loads(paths["folds"].read_text())["fingerprint"]
 
 
