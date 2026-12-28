@@ -5,7 +5,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from aircraft_maintenance.cli import format_break_even, format_report, main
+from aircraft_maintenance.cli import (
+    format_break_even,
+    format_real_share,
+    format_real_share_break_even,
+    format_report,
+    main,
+)
 from aircraft_maintenance.data import SENSORS
 
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "2days"
@@ -71,7 +77,11 @@ def test_quick_run_and_report_end_to_end(tmp_path, capsys):
     for name in (
         "folds.json", "metrics.csv", "cost_curves.csv", "summary.csv", "break_even.csv",
         "top_features.csv", "run_info.json", "cost_curves_main.png",
-        "cost_curves_random.png", "cost_curves_new_types.png",
+        "cost_curves_random.png", "cost_curves_new_types.png", "real_share_costs.csv",
+        "real_share_summary.csv", "real_share_break_even.csv",
+        "cost_curves_main_share_1pct.png", "oof_predictions.parquet", "significance.csv",
+        "decisions_per_1000.csv", "repair_intervals.csv", "index_order.csv",
+        "healthy_score_drift.csv", "recall_by_position.csv", "real_share_sensitivity.csv",
     ):  # fmt: skip
         assert (results / name).exists(), name
     metrics = pd.read_csv(results / "metrics.csv")
@@ -82,6 +92,10 @@ def test_quick_run_and_report_end_to_end(tmp_path, capsys):
     assert main(["report", "--results-dir", str(results)]) == 0
     out = capsys.readouterr().out
     assert "Scheme: main" in out and "ROC AUC" in out and "Break-even" in out
+    assert "Share 1%" in out and "Share 10%" in out
+    assert "at each assumed real share" in out
+    assert "block bootstrap" in out and "share  data" in out
+    assert "main split:" in out and "new_types split:" in out
 
 
 def test_report_without_results_fails(tmp_path, capsys):
@@ -116,3 +130,50 @@ def test_format_helpers():
         }
     )
     assert "break-even none" in format_break_even(be)
+
+
+def test_format_real_share_helpers():
+    summary = pd.DataFrame(
+        {
+            "scheme": ["main", "main", "main"],
+            "share": [0.01, 0.01, 0.05],
+            "model": [
+                "always inspect",
+                "gradient boosting minus logistic regression",
+                "always inspect",
+            ],
+            "quantity": ["cost_per_flight"] * 3,
+            "cost_ratio": [5.0, 5.0, 5.0],
+            "mean": [0.99, -0.002, 0.95],
+            "std": [0.0, 0.001, 0.0],
+            "min": [0.99, -0.003, 0.95],
+            "max": [0.99, -0.001, 0.95],
+            "n_seeds": [5, 5, 5],
+            "n_seeds_gb_better": [np.nan, 4, np.nan],
+        }
+    )
+    text = format_real_share(summary)
+    assert "Share 1%" in text and "Share 5%" in text
+    assert "0.9900 (0.0000)" in text and "4/5s" in text
+    be = pd.DataFrame(
+        {
+            "scheme": ["main"],
+            "share": [0.05],
+            "seed": ["mean curve"],
+            "status": ["complex never cheaper"],
+            "break_even": [np.nan],
+            "n_crossings": [0],
+        }
+    )
+    line = format_real_share_break_even(be)
+    assert "share    5%" in line and "break-even none" in line
+
+
+def test_compare_needs_every_feature_set_run(tmp_path, capsys):
+    from aircraft_maintenance.cli import feature_set_dirs, main
+
+    dirs = feature_set_dirs(tmp_path)
+    assert dirs["all"] == tmp_path
+    assert dirs["no_oil"] == tmp_path / "feature_sets" / "no_oil"
+    assert main(["compare", "--results-dir", str(tmp_path)]) == 1
+    assert "run each feature set first" in capsys.readouterr().err

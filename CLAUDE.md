@@ -4,10 +4,12 @@
 
 Before an aircraft's next flight, should it be sent for inspection? This project compares a simple baseline (logistic regression) with a complex model (gradient boosting). It scores each model by the total cost of its decisions: missed problems and false alarms. The data is the NGAFID aviation maintenance dataset: real flights of a Cessna 172 fleet, labelled before or after unplanned maintenance.
 
-- `README.md`: one page. Problem, data, method, result, limits, what could be improved.
+- `README.md`: one page in plain words, for readers outside the field. Problem, data, method, result, limits, what could be improved. Detailed numbers go in `docs/results.md`.
+- `docs/results.md`: every result table and check, with the spread across seeds.
 - `docs/decisions.md`: one entry per choice. Options considered and the reason for the choice.
 - `docs/data.md`: facts about the dataset, checked against the files.
 - `docs/sources.md`: every outside claim, with its source and a quote.
+- `results/`: committed output of the full run. Regenerate with `uv run amp run`, never edit by hand.
 
 ## Writing rules (all docs, comments, commit messages and chat)
 
@@ -35,7 +37,14 @@ uv run ruff check . && uv run ruff format --check .
 uv run amp features   # build the per-flight feature table from data/raw/ngafid/2days
 uv run amp run        # nested cross-validation, writes results/
 uv run amp report     # print the main numbers from results/summary.csv
+uv run amp run --quick  # smoke run, writes to artifacts/quick/
+uv run amp run --oof-predictions PATH  # where to save the inner out-of-fold predictions (default artifacts/oof_predictions.parquet)
+uv run amp run --feature-set no_oil --schemes main new_types         # D43; writes results/feature_sets/no_oil
+uv run amp run --feature-set steady_no_oil --schemes main new_types  # D43, D44; writes results/feature_sets/steady_no_oil
+uv run amp compare    # after the three runs: writes results/feature_set_significance.csv and feature_set_metrics.csv
 ```
+
+The full run takes about 100 minutes with `--n-jobs 8`. The two feature-set runs take less (two schemes, and fewer columns for steady_no_oil). Do not run the test suite at the same time; it slows both.
 
 Add each new command here in the same commit that adds it.
 

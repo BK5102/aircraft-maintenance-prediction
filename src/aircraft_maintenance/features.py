@@ -33,6 +33,14 @@ from aircraft_maintenance.data import (
 )
 
 STATS = ("mean", "std", "min", "max", "p05", "p95", "missing_frac")
+# Feature sets compared in D43. "all": the 162 whole-flight features. "no_oil": the same
+# without the oil pressure and oil temperature sensors (148 columns). "steady_no_oil":
+# steady-cruise engine features without oil sensors (`operating_state.py`).
+FEATURE_SET_ALL = "all"
+FEATURE_SET_NO_OIL = "no_oil"
+FEATURE_SET_STEADY = "steady_no_oil"
+FEATURE_SETS = (FEATURE_SET_ALL, FEATURE_SET_NO_OIL, FEATURE_SET_STEADY)
+OIL_SENSORS = ("E1 OilT", "E1 OilP")
 DURATION_COLUMN = "duration_s"
 FEATURES_FILE = "features.parquet"
 
@@ -105,3 +113,28 @@ def build_feature_table(
     processed.mkdir(parents=True, exist_ok=True)
     table.to_parquet(cache)
     return table
+
+
+def drop_oil(table: pd.DataFrame) -> pd.DataFrame:
+    """Return `table` without the columns of the oil sensors in `OIL_SENSORS`."""
+    oil = [c for c in table.columns if str(c).split("__")[0] in OIL_SENSORS]
+    return table.drop(columns=oil)
+
+
+def load_feature_set(
+    name: str,
+    root: str | Path,
+    processed_dir: str | Path | None = None,
+    use_cache: bool = True,
+) -> pd.DataFrame:
+    """Return the feature table of one feature set in `FEATURE_SETS` (D43)."""
+    if name == FEATURE_SET_ALL:
+        return build_feature_table(root, processed_dir=processed_dir, use_cache=use_cache)
+    if name == FEATURE_SET_NO_OIL:
+        table = build_feature_table(root, processed_dir=processed_dir, use_cache=use_cache)
+        return drop_oil(table)
+    if name == FEATURE_SET_STEADY:
+        from aircraft_maintenance.operating_state import build_steady_table
+
+        return build_steady_table(root, processed_dir=processed_dir, use_cache=use_cache)
+    raise ValueError(f"unknown feature set '{name}'; expected one of {FEATURE_SETS}")

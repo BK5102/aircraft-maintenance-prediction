@@ -1,6 +1,6 @@
 # Sources
 
-This file lists every outside claim the README makes, the primary source for it, the exact quote, and whether the quote was checked against that source. Checked on 2026-12-24. A claim marked anything other than "Verified (primary read)" should be worded with care or dropped.
+This file lists every outside claim the README and the other docs make, the primary source for it, the exact quote, and whether the quote was checked against that source. Checked on 2026-12-24. A claim marked anything other than "Verified (primary read)" should be worded with care or dropped.
 
 Status values: Verified (primary read); Verified (secondary only, primary not readable); Contradicted (the source says something else, given below); Not found.
 
@@ -199,10 +199,14 @@ Status values: Verified (primary read); Verified (secondary only, primary not re
 **Exact quotes.**
 - Abstract: "This paper presents the largest publicly available, non-simulated, fleet-wide aircraft flight recording and maintenance log data for use in predicting part failure and maintenance need. We present 31,177 hours of flight data across 28,935 flights, which occur relative to 2,111 unplanned maintenance events clustered into 36 types of maintenance issues."
 - Data section: "The data was collected automatically by a flight school after each flight and uploaded to the NGAFID database." "All flights were flown with Cessna 172 aircraft. 23 sensors record data every second, resulting in more than 100 million rows of flight data with a total size of 4.3 GB."
+- Section 1: "This dataset is constructed using flight records and unplanned maintenance logs of a single flight school over multiple years."
+- Section 3.1: "Five years of textual maintenance records from a fleet which provided data to the NGAFID have been clustered by maintenance issue type." This refers to the maintenance records, not to the period the flights cover.
+- Section 3.1: "Only the first 5 flights before and after and any flights during maintenance are extracted."
+- Section 3.2: "The data subset is defined as all flights within two days of the maintenance period."
 
 **Status.** Verified (primary read).
 
-**Note.** "Largest" is the authors' claim as of 2022. The paper's own benchmark uses a subset: "5844 flights after maintenance and 5602 flights before maintenance in 19 different classes".
+**Note.** The paper does not give the number of aircraft in the fleet or the total number of flights the fleet flew, so the share of all flights that come shortly before unscheduled maintenance cannot be worked out from it (searched in the HTML version, arXiv 2210.07317v1, sections 1 to 4 and the start of section 5, on 2026-12-26; the rest was not read word for word). "Largest" is the authors' claim as of 2022. The paper's own benchmark uses a subset: "5844 flights after maintenance and 5602 flights before maintenance in 19 different classes".
 
 ## S13. New: DOT&E measured the F-35 diagnostic false alarm rate (defense)
 
@@ -263,3 +267,45 @@ Status values: Verified (primary read); Verified (secondary only, primary not re
 **How it maps to this project.** Total cost here is R x missed + 1 x false alarms. Since missed = problems - caught, minimizing it ranks thresholds the same way as maximizing caught - false alarms / R. Net benefit is caught - false alarms x p / (1 - p), divided by the number of cases. The two match when 1 / R = p / (1 - p), so R = (1 - p) / p and p = 1 / (1 + R). R = 50 corresponds to a threshold probability of about 0.0196.
 
 **Status.** Verified (primary read of the formula through the PubMed Central copy and secondary summaries; journal page confirms volume, issue and pages).
+
+## S17. Aircraft used for flight instruction for hire are inspected every 100 hours
+
+**Claim as it may be written.** Aircraft used for flight instruction for hire must have an annual or 100-hour inspection within each 100 hours of time in service, so maintenance on training aircraft is planned by flight hours.
+
+**Source.** 14 CFR 91.409(b), "Inspections". Read at Cornell Law School's Legal Information Institute, https://www.law.cornell.edu/cfr/text/14/91.409, on 2026-12-26. The page states its text is the e-CFR version; the eCFR site itself redirected the automated request.
+
+**Exact quote.**
+- 91.409(b): "within the preceding 100 hours of time in service the aircraft has received an annual or 100-hour inspection"
+
+**Status.** Verified (primary text, read through LII). Only the phrase above is quoted word for word. The paragraph applies it to aircraft that carry anyone other than a crewmember for hire, and to flight instruction for hire in an aircraft that the person giving it provides; that scope is paraphrased, not quoted.
+
+**Note.** The dataset's flight school is not named in the paper, so whether its aircraft fall under 91.409(b) is not stated. The claim is used only to explain why flight hours are the unit of maintenance planning for training aircraft (D27).
+
+## S18. FAA survey: instructional hours and aircraft, one-engine piston (2018)
+
+**Claim as it may be written.** In 2018, US one-engine piston aircraft flew 4,445,582 hours in instructional use, and 12,763 active one-engine piston aircraft had instruction as their primary use. Dividing gives about 348 hours per aircraft per year, an approximation because the two tables group by different things (actual use against primary use).
+
+**Source.** General Aviation Manufacturers Association, "2019 General Aviation Statistical Databook & Industry Outlook", https://gama.aero/wp-content/uploads/GAMA_2019Databook_Final-2020-03-20.pdf, page 20 (PDF page 22), tables 2.2 and 2.3, each marked "Source: FAA Survey" (the FAA General Aviation and Part 135 Activity Survey). Text extracted from the PDF with pdftotext on 2026-12-26. The FAA's own pages refused automated downloads.
+
+**Exact rows.**
+- Table 2.2, "Active U.S. General Aviation and On-Demand Part 135 Aircraft by Primary Use and Aircraft Type (2018)", row "One-Engine Piston": total active 130,179; column "Instructional" 12,763. The row's columns add to 130,180.
+- Table 2.3, "U.S. General Aviation and On-Demand Part 135 Total Hours Flown by Use and Aircraft Type (2018)", row "One-Engine Piston": total hours 12,091,523; column "Instructional" 4,445,582. Instructional one-engine plus two-engine piston hours (4,445,582 + 598,894) match the "Piston Total" instructional value of 5,044,475 within 1.
+- "% Std. Error" rows: instructional aircraft 1.6% (table 2.2), instructional hours 2.9% (table 2.3), both for all aircraft.
+
+**Status.** Verified against the PDF text (secondary source reprinting FAA data). Not checked against the FAA's own files.
+
+**Note.** Used only for the descriptive "repairs per aircraft per year" unit (D30). It is a national figure, not the dataset's fleet.
+
+## S19. Missing or damaged baffles and seals reduce engine cooling
+
+**Claim as it may be written.** A missing, broken or misplaced cylinder baffle or seal lets cooling air go around the cylinder fins instead of across them, which degrades engine cooling.
+
+**Source.** Mike Busch, "It's Baffling", AOPA, March 29, 2017, https://www.aopa.org/news-and-media/all-news/2017/march/29/its-baffling. Read on 2026-12-27.
+
+**Exact quotes.**
+- "Any missing, broken, or improperly positioned baffles or seals will degrade engine cooling" ... "without flowing vertically across the cylinder cooling fins."
+- "even small leaks in the system of baffles and seals can have a serious adverse impact on engine cooling."
+
+**Status.** Verified against the page. The article does not state in general terms that the cylinder nearest the leak shows a higher CHT; its CHT examples are single cases. So the claim "a baffle fault raises the CHT of the cylinder it cools" stays an expectation, not a sourced fact.
+
+**Note.** Used in D44 for why cylinder-to-cylinder CHT comparisons may carry baffle faults. The matching claim for induction leaks (a leak leans the nearest cylinder and raises its EGT) is UNVERIFIED: the article found for it refused automated reading.

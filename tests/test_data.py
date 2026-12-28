@@ -1,6 +1,7 @@
 import os
 import pickle
 import shutil
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -73,6 +74,25 @@ def test_metadata_rejects_label_that_contradicts_date_diff(raw_root):
     header.write_text(text)
     with pytest.raises(ValueError, match="date_diff"):
         load_metadata(raw_root)
+
+
+def test_all_missing_hierarchy_becomes_other_without_warning(raw_root):
+    header = raw_root / "flight_header.csv"
+    raw = pd.read_csv(header)
+    raw["hierarchy"] = np.nan
+    raw.to_csv(header, index=False)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        meta = load_metadata(raw_root)
+    assert (meta["maintenance_group"] == "other").all()
+    assert str(meta["maintenance_group"].dtype) == "string"
+
+
+def test_hierarchy_text_values_are_kept():
+    raw = pd.read_csv(FIXTURE / "flight_header.csv").sort_values("Master Index")
+    meta = load_metadata(FIXTURE)
+    expected = raw["hierarchy"].where(raw["hierarchy"].notna(), "other").tolist()
+    assert meta["maintenance_group"].tolist() == expected
 
 
 def test_metadata_rejects_duplicate_index(raw_root):
