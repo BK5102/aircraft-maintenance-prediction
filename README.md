@@ -104,13 +104,19 @@ A sequence model on the raw per-second readings, like the authors' deep model, w
 
 ## Limits
 
-- One fleet of small training aircraft at one flight school. Not airliners or military jets.
+These limit the answer to the main question:
+
+- **Every healthy flight in the data is a flight just after a repair.** How the models score ordinary flights is not measured. This is also why a change made at the repair visit can look like a warning sign to a model.
+- **There are no work orders,** so what was done at each visit (for example an oil change) cannot be confirmed. The oil-pressure explanation is likely, not proven.
+- **The cost ratio R is assumed.** The reference value of 50 comes from trucks. Costs for R from 5 to 100 are in `results/cost_curves.csv`.
+- **The share of problem flights in a real fleet is assumed.** The answer is reported for each share from 1% to 40%.
+- **A "before" label means a repair followed, not that the flight showed the fault.** Some problem flights may look normal, which caps how well any model can do.
+
+Other limits:
+
 - No aircraft IDs, so flights from the same aircraft can be in both training and test data.
-- The cost ratio R is assumed. The reference value of 50 comes from trucks.
-- The share of problem flights in a real fleet is assumed.
-- Every healthy flight in the data is a flight just after a repair. How the models score ordinary flights is not measured.
-- A "before" label means a repair followed, not that the flight showed the fault.
 - Flight summaries lose short events within a flight, such as a brief temperature spike.
+- One fleet of small training aircraft at one flight school. Not airliners or military jets.
 
 ## What I would do next
 
