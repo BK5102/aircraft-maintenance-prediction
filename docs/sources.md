@@ -295,3 +295,17 @@ Status values: Verified (primary read); Verified (secondary only, primary not re
 **Status.** Verified against the PDF text (secondary source reprinting FAA data). Not checked against the FAA's own files.
 
 **Note.** Used only for the descriptive "repairs per aircraft per year" unit (D30). It is a national figure, not the dataset's fleet.
+
+## S19. Missing or damaged baffles and seals reduce engine cooling
+
+**Claim as it may be written.** A missing, broken or misplaced cylinder baffle or seal lets cooling air go around the cylinder fins instead of across them, which degrades engine cooling.
+
+**Source.** Mike Busch, "It's Baffling", AOPA, March 29, 2017, https://www.aopa.org/news-and-media/all-news/2017/march/29/its-baffling. Read on 2026-12-27.
+
+**Exact quotes.**
+- "Any missing, broken, or improperly positioned baffles or seals will degrade engine cooling" ... "without flowing vertically across the cylinder cooling fins."
+- "even small leaks in the system of baffles and seals can have a serious adverse impact on engine cooling."
+
+**Status.** Verified against the page. The article does not state in general terms that the cylinder nearest the leak shows a higher CHT; its CHT examples are single cases. So the claim "a baffle fault raises the CHT of the cylinder it cools" stays an expectation, not a sourced fact.
+
+**Note.** Used in D44 for why cylinder-to-cylinder CHT comparisons may carry baffle faults. The matching claim for induction leaks (a leak leans the nearest cylinder and raises its EGT) is UNVERIFIED: the article found for it refused automated reading.
