@@ -1,6 +1,6 @@
 """Checks of what the models detect: a developing fault or a change made at the visit.
 
-Recorded in D41, D42 and D46.
+Recorded in D41, D42, D46 and D50.
 
 - `oil_step_by_type`: the oil pressure after the repair minus before it, per maintenance
   type, and how well oil pressure alone separates before from after. A step of the same
@@ -14,6 +14,9 @@ Recorded in D41, D42 and D46.
 - `low_score_likelihood_ratios`: how much rarer problem flights are than healthy flights
   among the lowest-scored flights. Skipping an inspection pays only where that ratio is
   low enough for the share of problem flights and the cost ratio (D41).
+- `oil_by_position` and `oil_change_tests`: oil pressure on each of the five flights
+  before a repair and on the two days after it, and whether it rises before the repair
+  or steps at the visit, with intervals from resampling whole maintenance types (D50).
 """
 
 from __future__ import annotations
@@ -220,6 +223,177 @@ def low_score_likelihood_ratios(
                 }
             )
     return pd.DataFrame(rows)
+
+
+BEFORE_POSITIONS = (4, 3, 2, 1, 0)
+AFTER_DAYS = (1, 2)
+OIL_POSITION_COLUMNS = (
+    "column",
+    "side",
+    "number_flights_before",
+    "days_from_maintenance",
+    "n",
+    "median",
+    "ci_low",
+    "ci_high",
+    "n_types",
+    "n_boot",
+)
+OIL_TEST_COLUMNS = (
+    "column",
+    "comparison",
+    "n_first",
+    "n_second",
+    "median_difference",
+    "diff_ci_low",
+    "diff_ci_high",
+    "auc",
+    "auc_ci_low",
+    "auc_ci_high",
+    "n_types",
+    "n_boot",
+)
+BUILDUP = "build-up: last 2 flights before minus flights 4 and 5 before"
+VISIT_STEP = "visit step: day 1 after minus last 2 flights before"
+
+
+def _type_members(types: np.ndarray) -> list[np.ndarray]:
+    codes, uniques = pd.factorize(types)
+    return [np.flatnonzero(codes == i) for i in range(len(uniques))]
+
+
+def _resample(members: list[np.ndarray], rng: np.random.Generator) -> np.ndarray:
+    pick = rng.integers(0, len(members), len(members))
+    return np.concatenate([members[i] for i in pick])
+
+
+def _oil_data(meta: pd.DataFrame, features: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
+    keep = ["label", "maintenance_type", "number_flights_before", "days_from_maintenance"]
+    return meta.set_index("flight_id")[keep].join(features[cols], how="inner")
+
+
+def oil_by_position(
+    meta: pd.DataFrame, features: pd.DataFrame, n_boot: int = 2000, seed: int = 0
+) -> pd.DataFrame:
+    """Median oil pressure per flight position, with a 95% interval.
+
+    Rows per oil column: before flights at `number_flights_before` 4, 3, 2, 1, 0 (0 is the
+    last flight before the repair, D27), then after flights on day 1 and day 2. After
+    flights have no flight count, only the day. The interval is the 2.5th and 97.5th
+    percentile of the median over `n_boot` draws of whole maintenance types with
+    replacement, so flights of one repair stay together. Returns an empty table without
+    the oil columns.
+    """
+    cols = [c for c in OIL_STEP_COLUMNS if c in features.columns]
+    if not cols:
+        return pd.DataFrame(columns=OIL_POSITION_COLUMNS)
+    data = _oil_data(meta, features, cols)
+    groups = [("before", p, np.nan) for p in BEFORE_POSITIONS] + [
+        ("after", np.nan, d) for d in AFTER_DAYS
+    ]
+    rng = np.random.default_rng(seed)
+    rows = []
+    for col in cols:
+        for side, pos, day in groups:
+            if side == "before":
+                mask = (data["label"] == 1) & (data["number_flights_before"] == pos)
+            else:
+                mask = (data["label"] == 0) & (data["days_from_maintenance"] == day)
+            part = data[mask]
+            v = part[col].to_numpy(dtype=float)
+            row = {
+                "column": col,
+                "side": side,
+                "number_flights_before": pos,
+                "days_from_maintenance": day,
+                "n": int(v.size),
+                "n_boot": n_boot,
+            }
+            if v.size == 0:
+                rows.append({**row, "n_types": 0})
+                continue
+            members = _type_members(part["maintenance_type"].to_numpy())
+            draws = np.array([np.nanmedian(v[_resample(members, rng)]) for _ in range(n_boot)])
+            rows.append(
+                {
+                    **row,
+                    "median": float(np.nanmedian(v)),
+                    "ci_low": float(np.nanpercentile(draws, 2.5)),
+                    "ci_high": float(np.nanpercentile(draws, 97.5)),
+                    "n_types": len(members),
+                }
+            )
+    return pd.DataFrame(rows, columns=OIL_POSITION_COLUMNS)
+
+
+def _compare(
+    first: np.ndarray, second: np.ndarray, types: np.ndarray, n_boot: int, rng
+) -> dict[str, float]:
+    """Median of `second` minus median of `first`, and ROC AUC with `second` as positive."""
+    v = np.r_[first, second]
+    y = np.r_[np.zeros(first.size, dtype=int), np.ones(second.size, dtype=int)]
+
+    def stats(idx: np.ndarray) -> tuple[float, float]:
+        vv, yy = v[idx], y[idx]
+        a, b = vv[yy == 0], vv[yy == 1]
+        if a.size == 0 or b.size == 0:
+            return float("nan"), float("nan")
+        return float(np.nanmedian(b) - np.nanmedian(a)), _auc(yy, vv)
+
+    diff, auc = stats(np.arange(v.size))
+    members = _type_members(types)
+    draws = np.array([stats(_resample(members, rng)) for _ in range(n_boot)])
+    return {
+        "n_first": int(first.size),
+        "n_second": int(second.size),
+        "median_difference": diff,
+        "diff_ci_low": float(np.nanpercentile(draws[:, 0], 2.5)),
+        "diff_ci_high": float(np.nanpercentile(draws[:, 0], 97.5)),
+        "auc": auc,
+        "auc_ci_low": float(np.nanpercentile(draws[:, 1], 2.5)),
+        "auc_ci_high": float(np.nanpercentile(draws[:, 1], 97.5)),
+        "n_types": len(members),
+        "n_boot": n_boot,
+    }
+
+
+def oil_change_tests(
+    meta: pd.DataFrame, features: pd.DataFrame, n_boot: int = 2000, seed: int = 0
+) -> pd.DataFrame:
+    """Does oil pressure rise before the repair, and does it step at the visit?
+
+    Two comparisons per oil column, on the same scale:
+    - build-up: the last two flights before the repair (positions 0 and 1) against
+      flights 4 and 5 before it (positions 3 and 4). No visit happens between them.
+    - visit step: after flights on day 1 against the last two flights before the repair.
+    Each gives the difference in medians (second group minus first) and the ROC AUC with
+    the second group as positive (0.5 is no difference), each with a 95% interval from
+    resampling whole maintenance types. Returns an empty table without the oil columns.
+    """
+    cols = [c for c in OIL_STEP_COLUMNS if c in features.columns]
+    if not cols:
+        return pd.DataFrame(columns=OIL_TEST_COLUMNS)
+    data = _oil_data(meta, features, cols)
+    before = data[data["label"] == 1]
+    near = before[before["number_flights_before"].isin(NEAR_POSITIONS)]
+    far = before[before["number_flights_before"].isin(FAR_POSITIONS)]
+    day1 = data[(data["label"] == 0) & (data["days_from_maintenance"] == 1)]
+    rng = np.random.default_rng(seed)
+    rows = []
+    for col in cols:
+        for name, first, second in ((BUILDUP, far, near), (VISIT_STEP, near, day1)):
+            types = np.r_[
+                first["maintenance_type"].to_numpy(), second["maintenance_type"].to_numpy()
+            ]
+            out = _compare(
+                first[col].to_numpy(dtype=float),
+                second[col].to_numpy(dtype=float),
+                types,
+                n_boot,
+                rng,
+            )
+            rows.append({"column": col, "comparison": name, **out})
+    return pd.DataFrame(rows, columns=OIL_TEST_COLUMNS)
 
 
 def skip_limit(share: float, cost_ratio: float) -> float:

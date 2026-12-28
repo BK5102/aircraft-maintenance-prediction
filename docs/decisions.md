@@ -623,7 +623,7 @@ Logistic regression never reaches a group where problems are rarer than about 1 
 
 **What this means.** The tie at high shares is a property of a weak score, not a lack of data. More flights of the same kind would not change it. Only a score that separates the classes better can make skipping worthwhile at higher shares. D42 to D44 look at what the scores detect and at better inputs.
 
-## D42. The main risk: the models may detect a change made at the shop visit, not a developing fault (written after the results were seen)
+## D42. The main risk: the models may detect a change made at the shop visit, not a developing fault (written after the results were seen; the oil figures by position are replaced by D50)
 
 **What was found.** Oil pressure (95th percentile over a flight, `results/oil_step_by_type.csv`) is about 71.7 before a repair and about 73.1 after it, a step of 1.43. Oil pressure alone separates before from after with ROC AUC 0.654. The step has the same size across repair types that have no physical link to oil pressure:
 
@@ -787,3 +787,56 @@ A model is cheaper than the better of the two no-model rules only at 2% (gradien
 - No significance test was run on these rows (D45). They are the mean, minimum and maximum over 5 seeds.
 
 **Plain reading.** If missing an engine or cylinder problem is much worse than missing a baffle or gasket problem, neither model is a safe way to skip inspections: both miss the severe problems more often. The complex model still saves money at assumed shares of 1% to 5%, but less of it.
+
+## D50. Oil pressure by flight position, computed in the run with intervals (replaces the position figures in D42)
+
+**Decision.** Add two tables to the run, from the oil readings only (no model): `results/oil_by_position.csv` and `results/oil_change_tests.csv` (`fault_checks.oil_by_position` and `fault_checks.oil_change_tests`).
+- `oil_by_position`: the median of each oil pressure column on before flights at positions 4, 3, 2, 1 and 0 (0 is the last flight before the repair, D27), and on after flights on day 1 and day 2. After flights have no flight count, only the day.
+- `oil_change_tests`: two comparisons. Build-up: the last two flights before the repair (positions 0 and 1) against flights 4 and 5 before it (positions 3 and 4), the same groups as D46. Visit step: after flights on day 1 against the last two flights before the repair. Each gives the difference in medians and the ROC AUC of oil pressure alone (0.5 means no difference).
+- Every value has a 95% interval from 2,000 draws of whole maintenance types with replacement.
+
+**Why.** D42 says oil pressure "does not move from 4 flights before to the last flight (71.69 to 71.75)", and the README uses that as one of three reasons for the shop-visit reading. Those two numbers came from a one-off script. No committed code produces them, and they have no interval. A reader who reruns the project could not check them.
+
+**Options considered.**
+- Keep the one-off figures with a note. Lost: they cannot be reproduced, and a difference of 0.06 means nothing without its uncertainty.
+- A separate command outside the run. Lost: `results/` is the output of one full run (CLAUDE.md). Two sources at different commits would make the provenance harder to follow.
+- Compare the same repair's flights with each other (position 0 against position 4 of one repair). This would remove differences between aircraft. Lost: the data has no repair ID (D12), so flights cannot be linked to their repair.
+- Fit a straight line of oil pressure against position. Lost: it assumes a shape, and after flights have no position. Comparing groups needs no shape.
+- Medians by position and the two comparisons, with intervals from whole types. Chosen.
+
+**Why these choices.** The median is not moved by a few extreme readings. ROC AUC is on the same scale as the build-up check of the scores (D46). Whole maintenance types are resampled for the same reason as in D38 and D46: flights of one repair come from one aircraft and are listed under one type, so they stay together in each draw.
+
+**How the result will be read (fixed before the run).** For `E1 OilP__p95`, the column used in D42 (the mean is reported too):
+- "No build-up" if both build-up intervals (median difference and ROC AUC) contain "no change" (0 and 0.5).
+- "Build-up" if both exclude "no change" on the same side.
+- "Unclear" otherwise.
+- "Visit step" if both visit-step intervals exclude "no change". "No visit step" if both contain it.
+
+**Limits.**
+- The medians at positions 4 and 0 were seen in the one-off script. For the build-up part this run confirms a known figure and adds its uncertainty. It is not a blind test. The visit-step comparison on day 1 was not computed before.
+- The groups are not paired, so differences between aircraft add noise.
+- The share of cold starts changes with position (D46) and could move oil pressure without any fault.
+- The visit step compares flights 2 to 3 days apart, so weather differs too. The step across unrelated repair types (D42) is the stronger evidence.
+
+## D51. No sequence model on the per-second data; model work on this release stops here (extends D13)
+
+**Decision.** No sequence model is fit: no convolution, recurrent or attention model over the per-second readings. Model work on this release ends with the three feature sets of D43. This entry records why, after the oil finding (D42, D47).
+
+**Options considered.**
+- Train the published deep model (ConvMHSA, D10) on all sensors, on a GPU. Lost: it would see the oil step too. A higher score would carry the same doubt as gradient boosting's: it could come from the visit, not the fault. The time cost is in D13.
+- Train a sequence model without the oil sensors. This is the one option that could change the answer. Per-second readings can hold short patterns that a whole-flight summary loses, such as a temperature spike in one cylinder during climb (D13 limits). Lost for now, for four reasons:
+  - Time. One pass over the training flights took about 85 minutes on this laptop's CPU (D13). Nested cross-validation with 5 seeds needs many such fits per split.
+  - The targeted check has been run. The steady-cruise set (D44) looks where engine faults are expected to show, and found weak separation (ROC AUC 0.56, D48).
+  - Other sensors may carry visit changes as well (electrical current, D47, UNVERIFIED). A sequence model can find such a change as easily as a fault. Without work orders, a gain could not be credited to the fault.
+  - Size. The data has 11,446 flights from 1,386 repairs seen (D27). The published model has 10,153,857 parameters (D10). This is a judgment, not a measured result: a model of that size on this many flights is likely to fit the training flights closely and generalise poorly.
+- A small sequence model on short windows of one flight phase, such as climb. Kept as future work (README, "What I would do next", item 4). It needs the same work orders to be read.
+- Stop model work and report what the data can and cannot show. Chosen.
+
+**Reason.** The limit is the data, not the model. Three facts of this release cap what any model can show:
+- No work orders. What was done at each visit cannot be checked, so a visit change (such as an oil change) cannot be told apart from a fault (D42).
+- No aircraft IDs and no dates. An engine cannot be compared with its own history, and flights cannot be linked to their repair (D12).
+- Only 2 days, at most 5 flights, before each repair. A fault present at the same level on all of them gives no rise (D46).
+
+A better model on these inputs can raise ROC AUC. It cannot show that the gain comes from the fault. That is the question the oil finding raised, and the data cannot answer it.
+
+**Limits.** This project cannot say whether per-second patterns, without the oil sensors, carry a fault signal. That stays open. The decision would change with work orders for the repairs, aircraft IDs with flights far from any repair, or a GPU and time for nested runs of a sequence model.

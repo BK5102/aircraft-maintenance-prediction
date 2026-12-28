@@ -298,6 +298,7 @@ def test_run_experiment_writes_consistent_outputs(tmp_path):
 
     # Checks of what the models detect (D41, D42, D46). No oil columns in the toy data.
     assert "oil_step_by_type" not in paths
+    assert "oil_by_position" not in paths and "oil_change_tests" not in paths
     buildup = pd.read_csv(paths["buildup_check"])
     assert set(buildup["scheme"]) == set(SCHEMES)
     assert set(buildup["model"]) == set(M.MODEL_NAMES)

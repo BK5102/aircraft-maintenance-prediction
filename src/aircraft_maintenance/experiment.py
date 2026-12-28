@@ -52,6 +52,8 @@ from aircraft_maintenance.data import REPO_ROOT
 from aircraft_maintenance.fault_checks import (
     buildup_check,
     low_score_likelihood_ratios,
+    oil_by_position,
+    oil_change_tests,
     oil_step_by_type,
 )
 from aircraft_maintenance.method_checks import (
@@ -1068,6 +1070,10 @@ def run_experiment(
     oil_steps = oil_step_by_type(meta, features)
     if len(oil_steps):
         outputs["oil_step_by_type"] = oil_steps
+        # Oil pressure by flight position, and whether it builds up or steps at the visit
+        # (D50). These use the oil readings only, not the models.
+        outputs["oil_by_position"] = oil_by_position(meta, features)
+        outputs["oil_change_tests"] = oil_change_tests(meta, features)
     outputs["buildup_check"] = buildup_check(raw["predictions"], meta)
     outputs["low_score_likelihood_ratio"] = low_score_likelihood_ratios(raw["predictions"])
     tested = [s for s in (SCHEME_MAIN, SCHEME_NEW_TYPES) if s in config.schemes]
