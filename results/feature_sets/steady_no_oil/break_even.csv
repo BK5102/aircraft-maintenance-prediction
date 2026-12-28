@@ -1,0 +1,13 @@
+scheme,seed,status,break_even,n_crossings
+main,0,complex model cheaper at every cost ratio tested,,0
+main,1,the cheaper model changes within the range tested,5.763429096382492,2
+main,2,complex model cheaper at every cost ratio tested,,0
+main,3,complex model cheaper at every cost ratio tested,,0
+main,4,complex model never cheaper at any cost ratio tested,,0
+main,mean curve,complex model cheaper at every cost ratio tested,,0
+new_types,0,the cheaper model changes within the range tested,,1
+new_types,1,complex model never cheaper at any cost ratio tested,,0
+new_types,2,complex model cheaper at every cost ratio tested,,0
+new_types,3,complex model never cheaper at any cost ratio tested,,0
+new_types,4,complex model never cheaper at any cost ratio tested,,0
+new_types,mean curve,the cheaper model changes within the range tested,,1

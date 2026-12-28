@@ -1,0 +1,21 @@
+scheme,model,seed,auc_2_days_vs_1_day,n_1_day,n_2_days
+main,gradient boosting,0,0.4582992947,4282,1562
+main,gradient boosting,1,0.4534758549,4282,1562
+main,gradient boosting,2,0.454240677,4282,1562
+main,gradient boosting,3,0.4588074069,4282,1562
+main,gradient boosting,4,0.4616338321,4282,1562
+main,logistic regression,0,0.4644038918,4282,1562
+main,logistic regression,1,0.4644038918,4282,1562
+main,logistic regression,2,0.4644038918,4282,1562
+main,logistic regression,3,0.4644038918,4282,1562
+main,logistic regression,4,0.4644038918,4282,1562
+new_types,gradient boosting,0,0.4605658024,4282,1562
+new_types,gradient boosting,1,0.4647828267,4282,1562
+new_types,gradient boosting,2,0.4645057086,4282,1562
+new_types,gradient boosting,3,0.4546224526,4282,1562
+new_types,gradient boosting,4,0.4648318662,4282,1562
+new_types,logistic regression,0,0.4635361317,4282,1562
+new_types,logistic regression,1,0.4660467155,4282,1562
+new_types,logistic regression,2,0.4643872961,4282,1562
+new_types,logistic regression,3,0.4566228311,4282,1562
+new_types,logistic regression,4,0.4682080424,4282,1562
