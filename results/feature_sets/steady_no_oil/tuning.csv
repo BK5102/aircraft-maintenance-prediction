@@ -1,0 +1,601 @@
+scheme,seed,fold,model,params,inner_log_loss,chosen
+main,0,0,logistic regression,"{""C"": 0.01}",0.6877894328,False
+main,0,0,logistic regression,"{""C"": 0.1}",0.6877232513,True
+main,0,0,logistic regression,"{""C"": 1.0}",0.6878567698,False
+main,0,0,logistic regression,"{""C"": 10.0}",0.6879858986,False
+main,0,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6902480347,False
+main,0,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6893494473,True
+main,0,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.68998145,False
+main,0,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6907839612,False
+main,0,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6919721717,False
+main,0,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6897272029,False
+main,0,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6921352451,False
+main,0,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6932121571,False
+main,0,1,logistic regression,"{""C"": 0.01}",0.6875984133,True
+main,0,1,logistic regression,"{""C"": 0.1}",0.6876822687,False
+main,0,1,logistic regression,"{""C"": 1.0}",0.6878697519,False
+main,0,1,logistic regression,"{""C"": 10.0}",0.6879988355,False
+main,0,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6884917938,False
+main,0,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6885529764,False
+main,0,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.686872389,True
+main,0,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6879889993,False
+main,0,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6916981245,False
+main,0,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6886982724,False
+main,0,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6932608095,False
+main,0,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6904598492,False
+main,0,2,logistic regression,"{""C"": 0.01}",0.6881434246,True
+main,0,2,logistic regression,"{""C"": 0.1}",0.6882711551,False
+main,0,2,logistic regression,"{""C"": 1.0}",0.688417975,False
+main,0,2,logistic regression,"{""C"": 10.0}",0.6884759932,False
+main,0,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6894573342,False
+main,0,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6892534952,False
+main,0,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.688939452,True
+main,0,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6892754168,False
+main,0,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.691874588,False
+main,0,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6896898479,False
+main,0,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6940968633,False
+main,0,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6908666733,False
+main,0,3,logistic regression,"{""C"": 0.01}",0.6875640207,True
+main,0,3,logistic regression,"{""C"": 0.1}",0.687571137,False
+main,0,3,logistic regression,"{""C"": 1.0}",0.6877132357,False
+main,0,3,logistic regression,"{""C"": 10.0}",0.6877668896,False
+main,0,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6882435291,False
+main,0,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6877468303,True
+main,0,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6887579975,False
+main,0,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6879561293,False
+main,0,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6908224338,False
+main,0,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6881847795,False
+main,0,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6912608758,False
+main,0,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6892624822,False
+main,0,4,logistic regression,"{""C"": 0.01}",0.6890963707,True
+main,0,4,logistic regression,"{""C"": 0.1}",0.6891467581,False
+main,0,4,logistic regression,"{""C"": 1.0}",0.6892743078,False
+main,0,4,logistic regression,"{""C"": 10.0}",0.6893369968,False
+main,0,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6889842658,False
+main,0,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6893432585,False
+main,0,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6889267033,True
+main,0,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6891803359,False
+main,0,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6902546231,False
+main,0,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6892083637,False
+main,0,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.692162477,False
+main,0,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6922785596,False
+main,1,0,logistic regression,"{""C"": 0.01}",0.6877894328,False
+main,1,0,logistic regression,"{""C"": 0.1}",0.6877232513,True
+main,1,0,logistic regression,"{""C"": 1.0}",0.6878567698,False
+main,1,0,logistic regression,"{""C"": 10.0}",0.6879858986,False
+main,1,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6909621732,True
+main,1,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6909935082,False
+main,1,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6914269659,False
+main,1,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6918249198,False
+main,1,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6945382272,False
+main,1,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6936626921,False
+main,1,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6963177039,False
+main,1,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6961789371,False
+main,1,1,logistic regression,"{""C"": 0.01}",0.6875984133,True
+main,1,1,logistic regression,"{""C"": 0.1}",0.6876822687,False
+main,1,1,logistic regression,"{""C"": 1.0}",0.6878697519,False
+main,1,1,logistic regression,"{""C"": 10.0}",0.6879988355,False
+main,1,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6881561841,False
+main,1,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6885932303,False
+main,1,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.687103405,True
+main,1,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6888186353,False
+main,1,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6888531286,False
+main,1,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6899862912,False
+main,1,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6927003328,False
+main,1,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6906701828,False
+main,1,2,logistic regression,"{""C"": 0.01}",0.6881434246,True
+main,1,2,logistic regression,"{""C"": 0.1}",0.6882711551,False
+main,1,2,logistic regression,"{""C"": 1.0}",0.688417975,False
+main,1,2,logistic regression,"{""C"": 10.0}",0.6884759932,False
+main,1,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.688443016,False
+main,1,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6883963318,False
+main,1,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6885362291,False
+main,1,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6879864032,True
+main,1,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6889497152,False
+main,1,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6910927602,False
+main,1,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.691144171,False
+main,1,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6891991694,False
+main,1,3,logistic regression,"{""C"": 0.01}",0.6875640207,True
+main,1,3,logistic regression,"{""C"": 0.1}",0.687571137,False
+main,1,3,logistic regression,"{""C"": 1.0}",0.6877132357,False
+main,1,3,logistic regression,"{""C"": 10.0}",0.6877668896,False
+main,1,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6889114531,False
+main,1,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6890670855,False
+main,1,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6881662175,False
+main,1,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6877875304,True
+main,1,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6913379158,False
+main,1,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6906697032,False
+main,1,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6917026436,False
+main,1,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6891372471,False
+main,1,4,logistic regression,"{""C"": 0.01}",0.6890963707,True
+main,1,4,logistic regression,"{""C"": 0.1}",0.6891467581,False
+main,1,4,logistic regression,"{""C"": 1.0}",0.6892743078,False
+main,1,4,logistic regression,"{""C"": 10.0}",0.6893369968,False
+main,1,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6905359384,False
+main,1,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6900267044,False
+main,1,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6892811757,True
+main,1,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6912371556,False
+main,1,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6925574541,False
+main,1,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6929821581,False
+main,1,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6951739333,False
+main,1,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6959989727,False
+main,2,0,logistic regression,"{""C"": 0.01}",0.6877894328,False
+main,2,0,logistic regression,"{""C"": 0.1}",0.6877232513,True
+main,2,0,logistic regression,"{""C"": 1.0}",0.6878567698,False
+main,2,0,logistic regression,"{""C"": 10.0}",0.6879858986,False
+main,2,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6903006198,False
+main,2,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.690362908,False
+main,2,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6910285458,False
+main,2,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6891561714,True
+main,2,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6926935931,False
+main,2,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6928771708,False
+main,2,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6952398785,False
+main,2,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6920273666,False
+main,2,1,logistic regression,"{""C"": 0.01}",0.6875984133,True
+main,2,1,logistic regression,"{""C"": 0.1}",0.6876822687,False
+main,2,1,logistic regression,"{""C"": 1.0}",0.6878697519,False
+main,2,1,logistic regression,"{""C"": 10.0}",0.6879988355,False
+main,2,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6882825756,False
+main,2,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6879988584,True
+main,2,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6883693149,False
+main,2,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6887488211,False
+main,2,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6895472195,False
+main,2,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6887061288,False
+main,2,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6897065565,False
+main,2,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6935992781,False
+main,2,2,logistic regression,"{""C"": 0.01}",0.6881434246,True
+main,2,2,logistic regression,"{""C"": 0.1}",0.6882711551,False
+main,2,2,logistic regression,"{""C"": 1.0}",0.688417975,False
+main,2,2,logistic regression,"{""C"": 10.0}",0.6884759932,False
+main,2,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.68944648,False
+main,2,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.690019152,False
+main,2,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6897582796,False
+main,2,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6890987217,True
+main,2,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6914046245,False
+main,2,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6900047706,False
+main,2,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6905724899,False
+main,2,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6981826399,False
+main,2,3,logistic regression,"{""C"": 0.01}",0.6875640207,True
+main,2,3,logistic regression,"{""C"": 0.1}",0.687571137,False
+main,2,3,logistic regression,"{""C"": 1.0}",0.6877132357,False
+main,2,3,logistic regression,"{""C"": 10.0}",0.6877668896,False
+main,2,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6886582957,False
+main,2,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6886439515,False
+main,2,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6879273165,False
+main,2,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6870703827,True
+main,2,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6897538747,False
+main,2,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6890970319,False
+main,2,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6899470057,False
+main,2,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6907420533,False
+main,2,4,logistic regression,"{""C"": 0.01}",0.6890963707,True
+main,2,4,logistic regression,"{""C"": 0.1}",0.6891467581,False
+main,2,4,logistic regression,"{""C"": 1.0}",0.6892743078,False
+main,2,4,logistic regression,"{""C"": 10.0}",0.6893369968,False
+main,2,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6897180606,False
+main,2,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6894324156,True
+main,2,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6911207755,False
+main,2,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6901248918,False
+main,2,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6899217252,False
+main,2,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6914289037,False
+main,2,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6925854185,False
+main,2,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6955020603,False
+main,3,0,logistic regression,"{""C"": 0.01}",0.6877894328,False
+main,3,0,logistic regression,"{""C"": 0.1}",0.6877232513,True
+main,3,0,logistic regression,"{""C"": 1.0}",0.6878567698,False
+main,3,0,logistic regression,"{""C"": 10.0}",0.6879858986,False
+main,3,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6901230234,False
+main,3,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6892337265,True
+main,3,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6910882461,False
+main,3,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6902051973,False
+main,3,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6918146416,False
+main,3,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6930020386,False
+main,3,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6945167718,False
+main,3,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6937754169,False
+main,3,1,logistic regression,"{""C"": 0.01}",0.6875984133,True
+main,3,1,logistic regression,"{""C"": 0.1}",0.6876822687,False
+main,3,1,logistic regression,"{""C"": 1.0}",0.6878697519,False
+main,3,1,logistic regression,"{""C"": 10.0}",0.6879988355,False
+main,3,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6883706729,False
+main,3,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6877611356,True
+main,3,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6882465631,False
+main,3,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6888629101,False
+main,3,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6897202777,False
+main,3,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6892884889,False
+main,3,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.690625787,False
+main,3,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6892165785,False
+main,3,2,logistic regression,"{""C"": 0.01}",0.6881434246,True
+main,3,2,logistic regression,"{""C"": 0.1}",0.6882711551,False
+main,3,2,logistic regression,"{""C"": 1.0}",0.688417975,False
+main,3,2,logistic regression,"{""C"": 10.0}",0.6884759932,False
+main,3,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6875490066,True
+main,3,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.688019843,False
+main,3,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6911864925,False
+main,3,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6886133731,False
+main,3,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6900201287,False
+main,3,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.690405702,False
+main,3,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6927515346,False
+main,3,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6897752683,False
+main,3,3,logistic regression,"{""C"": 0.01}",0.6875640207,True
+main,3,3,logistic regression,"{""C"": 0.1}",0.687571137,False
+main,3,3,logistic regression,"{""C"": 1.0}",0.6877132357,False
+main,3,3,logistic regression,"{""C"": 10.0}",0.6877668896,False
+main,3,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6879803796,False
+main,3,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6871187461,False
+main,3,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6880284049,False
+main,3,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6869449526,True
+main,3,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6873088226,False
+main,3,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6874272404,False
+main,3,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.690063047,False
+main,3,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6893167787,False
+main,3,4,logistic regression,"{""C"": 0.01}",0.6890963707,True
+main,3,4,logistic regression,"{""C"": 0.1}",0.6891467581,False
+main,3,4,logistic regression,"{""C"": 1.0}",0.6892743078,False
+main,3,4,logistic regression,"{""C"": 10.0}",0.6893369968,False
+main,3,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6903900001,False
+main,3,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6897721156,True
+main,3,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6897784147,False
+main,3,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6898655693,False
+main,3,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6910085535,False
+main,3,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6910587132,False
+main,3,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6916359823,False
+main,3,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6915827726,False
+main,4,0,logistic regression,"{""C"": 0.01}",0.6877894328,False
+main,4,0,logistic regression,"{""C"": 0.1}",0.6877232513,True
+main,4,0,logistic regression,"{""C"": 1.0}",0.6878567698,False
+main,4,0,logistic regression,"{""C"": 10.0}",0.6879858986,False
+main,4,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6898551326,False
+main,4,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6897141974,True
+main,4,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6900592395,False
+main,4,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6902591496,False
+main,4,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6899775055,False
+main,4,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6905157049,False
+main,4,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6920993257,False
+main,4,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.693831529,False
+main,4,1,logistic regression,"{""C"": 0.01}",0.6875984133,True
+main,4,1,logistic regression,"{""C"": 0.1}",0.6876822687,False
+main,4,1,logistic regression,"{""C"": 1.0}",0.6878697519,False
+main,4,1,logistic regression,"{""C"": 10.0}",0.6879988355,False
+main,4,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6876452927,False
+main,4,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6867160412,True
+main,4,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6875227654,False
+main,4,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6876707111,False
+main,4,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.688543856,False
+main,4,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6891763502,False
+main,4,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.69024727,False
+main,4,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6910959565,False
+main,4,2,logistic regression,"{""C"": 0.01}",0.6881434246,True
+main,4,2,logistic regression,"{""C"": 0.1}",0.6882711551,False
+main,4,2,logistic regression,"{""C"": 1.0}",0.688417975,False
+main,4,2,logistic regression,"{""C"": 10.0}",0.6884759932,False
+main,4,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.688613013,False
+main,4,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6885887281,True
+main,4,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6889421232,False
+main,4,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6886806363,False
+main,4,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6896315501,False
+main,4,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6892670612,False
+main,4,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6911706681,False
+main,4,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6904355024,False
+main,4,3,logistic regression,"{""C"": 0.01}",0.6875640207,True
+main,4,3,logistic regression,"{""C"": 0.1}",0.687571137,False
+main,4,3,logistic regression,"{""C"": 1.0}",0.6877132357,False
+main,4,3,logistic regression,"{""C"": 10.0}",0.6877668896,False
+main,4,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6885026773,False
+main,4,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.687694359,False
+main,4,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6886245492,False
+main,4,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6875795982,True
+main,4,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6890595624,False
+main,4,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6890120621,False
+main,4,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6903560329,False
+main,4,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6907702883,False
+main,4,4,logistic regression,"{""C"": 0.01}",0.6890963707,True
+main,4,4,logistic regression,"{""C"": 0.1}",0.6891467581,False
+main,4,4,logistic regression,"{""C"": 1.0}",0.6892743078,False
+main,4,4,logistic regression,"{""C"": 10.0}",0.6893369968,False
+main,4,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6902121343,False
+main,4,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.690135761,False
+main,4,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6899879386,False
+main,4,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6899862295,True
+main,4,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.690101691,False
+main,4,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6905211587,False
+main,4,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6907556988,False
+main,4,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6927361379,False
+new_types,0,0,logistic regression,"{""C"": 0.01}",0.6912686979,True
+new_types,0,0,logistic regression,"{""C"": 0.1}",0.6914473423,False
+new_types,0,0,logistic regression,"{""C"": 1.0}",0.6914976703,False
+new_types,0,0,logistic regression,"{""C"": 10.0}",0.6914478759,False
+new_types,0,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6943493011,False
+new_types,0,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.693127875,True
+new_types,0,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6988896802,False
+new_types,0,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7007085283,False
+new_types,0,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6946787372,False
+new_types,0,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.69595598,False
+new_types,0,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7104886515,False
+new_types,0,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7054064047,False
+new_types,0,1,logistic regression,"{""C"": 0.01}",0.6970228987,True
+new_types,0,1,logistic regression,"{""C"": 0.1}",0.6988778564,False
+new_types,0,1,logistic regression,"{""C"": 1.0}",0.6995559651,False
+new_types,0,1,logistic regression,"{""C"": 10.0}",0.6997319343,False
+new_types,0,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.704803535,False
+new_types,0,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.7037755624,True
+new_types,0,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.717374474,False
+new_types,0,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7087994476,False
+new_types,0,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7139943893,False
+new_types,0,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7098983127,False
+new_types,0,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.721777015,False
+new_types,0,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.716224681,False
+new_types,0,2,logistic regression,"{""C"": 0.01}",0.6904300778,True
+new_types,0,2,logistic regression,"{""C"": 0.1}",0.6904958573,False
+new_types,0,2,logistic regression,"{""C"": 1.0}",0.6905327613,False
+new_types,0,2,logistic regression,"{""C"": 10.0}",0.690495598,False
+new_types,0,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6948759751,True
+new_types,0,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6958551754,False
+new_types,0,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7016204175,False
+new_types,0,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6981842587,False
+new_types,0,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6979246344,False
+new_types,0,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6969733946,False
+new_types,0,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7046575425,False
+new_types,0,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7062729935,False
+new_types,0,3,logistic regression,"{""C"": 0.01}",0.687651941,False
+new_types,0,3,logistic regression,"{""C"": 0.1}",0.6875020798,True
+new_types,0,3,logistic regression,"{""C"": 1.0}",0.687583797,False
+new_types,0,3,logistic regression,"{""C"": 10.0}",0.6875800246,False
+new_types,0,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6951591658,False
+new_types,0,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6938436029,True
+new_types,0,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6988496551,False
+new_types,0,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6957748764,False
+new_types,0,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7002986319,False
+new_types,0,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6943235508,False
+new_types,0,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6997034414,False
+new_types,0,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.6998379748,False
+new_types,0,4,logistic regression,"{""C"": 0.01}",0.6920127396,True
+new_types,0,4,logistic regression,"{""C"": 0.1}",0.6920453275,False
+new_types,0,4,logistic regression,"{""C"": 1.0}",0.6921703148,False
+new_types,0,4,logistic regression,"{""C"": 10.0}",0.6921512315,False
+new_types,0,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.696141548,False
+new_types,0,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6953121083,True
+new_types,0,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6979706038,False
+new_types,0,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6968696,False
+new_types,0,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6992393262,False
+new_types,0,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6981697685,False
+new_types,0,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7110647398,False
+new_types,0,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7048157287,False
+new_types,1,0,logistic regression,"{""C"": 0.01}",0.6908053492,True
+new_types,1,0,logistic regression,"{""C"": 0.1}",0.691197837,False
+new_types,1,0,logistic regression,"{""C"": 1.0}",0.691394218,False
+new_types,1,0,logistic regression,"{""C"": 10.0}",0.6915034724,False
+new_types,1,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6942276751,False
+new_types,1,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6938735914,True
+new_types,1,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6978084358,False
+new_types,1,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7016610293,False
+new_types,1,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6964305764,False
+new_types,1,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6975490436,False
+new_types,1,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7048521779,False
+new_types,1,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7004668823,False
+new_types,1,1,logistic regression,"{""C"": 0.01}",0.6985805212,True
+new_types,1,1,logistic regression,"{""C"": 0.1}",0.701210695,False
+new_types,1,1,logistic regression,"{""C"": 1.0}",0.7021040508,False
+new_types,1,1,logistic regression,"{""C"": 10.0}",0.7023352992,False
+new_types,1,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.7082924871,True
+new_types,1,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.7083370168,False
+new_types,1,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7190313261,False
+new_types,1,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7183050908,False
+new_types,1,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7163290105,False
+new_types,1,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7128537753,False
+new_types,1,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7341147372,False
+new_types,1,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7194604246,False
+new_types,1,2,logistic regression,"{""C"": 0.01}",0.6914169726,True
+new_types,1,2,logistic regression,"{""C"": 0.1}",0.6920005744,False
+new_types,1,2,logistic regression,"{""C"": 1.0}",0.6923694234,False
+new_types,1,2,logistic regression,"{""C"": 10.0}",0.692450627,False
+new_types,1,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.699676645,False
+new_types,1,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6988490342,True
+new_types,1,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.701275683,False
+new_types,1,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7026878811,False
+new_types,1,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6997492227,False
+new_types,1,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7055563363,False
+new_types,1,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7065212952,False
+new_types,1,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7121316022,False
+new_types,1,3,logistic regression,"{""C"": 0.01}",0.6894506504,False
+new_types,1,3,logistic regression,"{""C"": 0.1}",0.689375621,True
+new_types,1,3,logistic regression,"{""C"": 1.0}",0.6895073108,False
+new_types,1,3,logistic regression,"{""C"": 10.0}",0.689552021,False
+new_types,1,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.7041804708,False
+new_types,1,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.702037972,True
+new_types,1,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7071133306,False
+new_types,1,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7058208564,False
+new_types,1,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7041749289,False
+new_types,1,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7044978459,False
+new_types,1,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7239855445,False
+new_types,1,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7167635106,False
+new_types,1,4,logistic regression,"{""C"": 0.01}",0.6880752774,True
+new_types,1,4,logistic regression,"{""C"": 0.1}",0.6881493421,False
+new_types,1,4,logistic regression,"{""C"": 1.0}",0.688510245,False
+new_types,1,4,logistic regression,"{""C"": 10.0}",0.6885255969,False
+new_types,1,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6942536923,True
+new_types,1,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6954089433,False
+new_types,1,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.698252195,False
+new_types,1,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6972725024,False
+new_types,1,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6985916987,False
+new_types,1,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6963541706,False
+new_types,1,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7032701031,False
+new_types,1,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7120795643,False
+new_types,2,0,logistic regression,"{""C"": 0.01}",0.6980225337,True
+new_types,2,0,logistic regression,"{""C"": 0.1}",0.6996067811,False
+new_types,2,0,logistic regression,"{""C"": 1.0}",0.7002387371,False
+new_types,2,0,logistic regression,"{""C"": 10.0}",0.7004465079,False
+new_types,2,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.7010616276,False
+new_types,2,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6994051024,True
+new_types,2,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7084296987,False
+new_types,2,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7114071421,False
+new_types,2,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7097809122,False
+new_types,2,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7080221175,False
+new_types,2,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.728154971,False
+new_types,2,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7112116894,False
+new_types,2,1,logistic regression,"{""C"": 0.01}",0.690103328,False
+new_types,2,1,logistic regression,"{""C"": 0.1}",0.6900950637,False
+new_types,2,1,logistic regression,"{""C"": 1.0}",0.6900549837,False
+new_types,2,1,logistic regression,"{""C"": 10.0}",0.6900460421,True
+new_types,2,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6954346236,True
+new_types,2,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6973599149,False
+new_types,2,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7006504587,False
+new_types,2,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6968246933,False
+new_types,2,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7032633237,False
+new_types,2,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7042306815,False
+new_types,2,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7045978751,False
+new_types,2,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.707939897,False
+new_types,2,2,logistic regression,"{""C"": 0.01}",0.6893180801,True
+new_types,2,2,logistic regression,"{""C"": 0.1}",0.6907205643,False
+new_types,2,2,logistic regression,"{""C"": 1.0}",0.6918804165,False
+new_types,2,2,logistic regression,"{""C"": 10.0}",0.6921822467,False
+new_types,2,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6947497286,True
+new_types,2,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6964570394,False
+new_types,2,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6977222669,False
+new_types,2,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6979259435,False
+new_types,2,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6998623103,False
+new_types,2,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7029443715,False
+new_types,2,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7050474132,False
+new_types,2,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7038147083,False
+new_types,2,3,logistic regression,"{""C"": 0.01}",0.6904790248,True
+new_types,2,3,logistic regression,"{""C"": 0.1}",0.6916882209,False
+new_types,2,3,logistic regression,"{""C"": 1.0}",0.6926194734,False
+new_types,2,3,logistic regression,"{""C"": 10.0}",0.6927592968,False
+new_types,2,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6958276579,True
+new_types,2,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.7015927082,False
+new_types,2,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7012910826,False
+new_types,2,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7086478989,False
+new_types,2,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7100370873,False
+new_types,2,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7023083801,False
+new_types,2,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7120489181,False
+new_types,2,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.719313404,False
+new_types,2,4,logistic regression,"{""C"": 0.01}",0.6900091671,True
+new_types,2,4,logistic regression,"{""C"": 0.1}",0.6901956789,False
+new_types,2,4,logistic regression,"{""C"": 1.0}",0.6904975597,False
+new_types,2,4,logistic regression,"{""C"": 10.0}",0.6905748993,False
+new_types,2,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6964422286,False
+new_types,2,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6959219995,True
+new_types,2,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7010710837,False
+new_types,2,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7010288418,False
+new_types,2,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7025857326,False
+new_types,2,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6980416119,False
+new_types,2,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7100396402,False
+new_types,2,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7049030967,False
+new_types,3,0,logistic regression,"{""C"": 0.01}",0.6912934278,True
+new_types,3,0,logistic regression,"{""C"": 0.1}",0.6915055271,False
+new_types,3,0,logistic regression,"{""C"": 1.0}",0.6915972016,False
+new_types,3,0,logistic regression,"{""C"": 10.0}",0.6915719955,False
+new_types,3,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6957643972,False
+new_types,3,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6940098865,True
+new_types,3,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7014587999,False
+new_types,3,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7017268253,False
+new_types,3,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7075521802,False
+new_types,3,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7032679957,False
+new_types,3,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7057230859,False
+new_types,3,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7038512142,False
+new_types,3,1,logistic regression,"{""C"": 0.01}",0.6913694015,True
+new_types,3,1,logistic regression,"{""C"": 0.1}",0.6924896938,False
+new_types,3,1,logistic regression,"{""C"": 1.0}",0.6933146861,False
+new_types,3,1,logistic regression,"{""C"": 10.0}",0.6934535342,False
+new_types,3,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.696387733,False
+new_types,3,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6954059144,True
+new_types,3,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7015755172,False
+new_types,3,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7035763476,False
+new_types,3,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6968243578,False
+new_types,3,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6967275169,False
+new_types,3,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7050541182,False
+new_types,3,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7100357231,False
+new_types,3,2,logistic regression,"{""C"": 0.01}",0.6974546201,True
+new_types,3,2,logistic regression,"{""C"": 0.1}",0.7025857197,False
+new_types,3,2,logistic regression,"{""C"": 1.0}",0.7051851598,False
+new_types,3,2,logistic regression,"{""C"": 10.0}",0.7058513475,False
+new_types,3,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.7049272841,False
+new_types,3,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6984491477,True
+new_types,3,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7071361679,False
+new_types,3,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7100082598,False
+new_types,3,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7074371483,False
+new_types,3,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7049375691,False
+new_types,3,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.713895285,False
+new_types,3,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7109944747,False
+new_types,3,3,logistic regression,"{""C"": 0.01}",0.6903501638,True
+new_types,3,3,logistic regression,"{""C"": 0.1}",0.6909913027,False
+new_types,3,3,logistic regression,"{""C"": 1.0}",0.6914166627,False
+new_types,3,3,logistic regression,"{""C"": 10.0}",0.691514605,False
+new_types,3,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6943487739,True
+new_types,3,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6952519908,False
+new_types,3,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6966922201,False
+new_types,3,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6958983924,False
+new_types,3,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6968930849,False
+new_types,3,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6993311805,False
+new_types,3,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7162020048,False
+new_types,3,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7018828242,False
+new_types,3,4,logistic regression,"{""C"": 0.01}",0.6895403263,True
+new_types,3,4,logistic regression,"{""C"": 0.1}",0.6908265992,False
+new_types,3,4,logistic regression,"{""C"": 1.0}",0.6915375008,False
+new_types,3,4,logistic regression,"{""C"": 10.0}",0.6916357012,False
+new_types,3,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.696629158,True
+new_types,3,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6989257477,False
+new_types,3,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7016629348,False
+new_types,3,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7021346356,False
+new_types,3,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7047347005,False
+new_types,3,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7042974405,False
+new_types,3,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7053651228,False
+new_types,3,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.712032013,False
+new_types,4,0,logistic regression,"{""C"": 0.01}",0.6887683019,False
+new_types,4,0,logistic regression,"{""C"": 0.1}",0.6887222337,True
+new_types,4,0,logistic regression,"{""C"": 1.0}",0.6888603249,False
+new_types,4,0,logistic regression,"{""C"": 10.0}",0.6889086056,False
+new_types,4,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6927247489,False
+new_types,4,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6919363776,True
+new_types,4,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.69521989,False
+new_types,4,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6937325333,False
+new_types,4,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6952993097,False
+new_types,4,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6942550643,False
+new_types,4,0,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7008056529,False
+new_types,4,0,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7011630231,False
+new_types,4,1,logistic regression,"{""C"": 0.01}",0.6914642926,True
+new_types,4,1,logistic regression,"{""C"": 0.1}",0.6917010915,False
+new_types,4,1,logistic regression,"{""C"": 1.0}",0.6921273462,False
+new_types,4,1,logistic regression,"{""C"": 10.0}",0.6922765076,False
+new_types,4,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6952720246,True
+new_types,4,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.695892414,False
+new_types,4,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6963029444,False
+new_types,4,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6967500139,False
+new_types,4,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6988612279,False
+new_types,4,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6982174747,False
+new_types,4,1,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7057127857,False
+new_types,4,1,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7014746045,False
+new_types,4,2,logistic regression,"{""C"": 0.01}",0.691294471,False
+new_types,4,2,logistic regression,"{""C"": 0.1}",0.6909648145,False
+new_types,4,2,logistic regression,"{""C"": 1.0}",0.6908866929,False
+new_types,4,2,logistic regression,"{""C"": 10.0}",0.6908463623,True
+new_types,4,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6946804439,True
+new_types,4,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6969433776,False
+new_types,4,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6980101132,False
+new_types,4,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6984162571,False
+new_types,4,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6977437609,False
+new_types,4,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7037998861,False
+new_types,4,2,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7054820818,False
+new_types,4,2,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7096985286,False
+new_types,4,3,logistic regression,"{""C"": 0.01}",0.6895483669,True
+new_types,4,3,logistic regression,"{""C"": 0.1}",0.6898223371,False
+new_types,4,3,logistic regression,"{""C"": 1.0}",0.6901427704,False
+new_types,4,3,logistic regression,"{""C"": 10.0}",0.6902031742,False
+new_types,4,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6937936919,True
+new_types,4,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6939265644,False
+new_types,4,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6953534776,False
+new_types,4,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.6974090907,False
+new_types,4,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6993580606,False
+new_types,4,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.6974577046,False
+new_types,4,3,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7028460503,False
+new_types,4,3,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.704850992,False
+new_types,4,4,logistic regression,"{""C"": 0.01}",0.6966631487,True
+new_types,4,4,logistic regression,"{""C"": 0.1}",0.6983572661,False
+new_types,4,4,logistic regression,"{""C"": 1.0}",0.6988910415,False
+new_types,4,4,logistic regression,"{""C"": 10.0}",0.6990715974,False
+new_types,4,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.7062086885,False
+new_types,4,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.7018282785,True
+new_types,4,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7117256486,False
+new_types,4,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7087813518,False
+new_types,4,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7058564106,False
+new_types,4,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7060956237,False
+new_types,4,4,gradient boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7208624876,False
+new_types,4,4,gradient boosting,"{""l2_regularization"": 1.0, ""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7151266377,False

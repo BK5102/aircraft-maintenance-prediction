@@ -1,0 +1,121 @@
+scheme,share,seed,status,break_even,n_crossings
+main,0.01,0,the cheaper model changes within the range tested,34.30292625,2
+main,0.01,1,the cheaper model changes within the range tested,45.342559,7
+main,0.01,2,the cheaper model changes within the range tested,43.01883203,2
+main,0.01,3,the cheaper model changes within the range tested,47.61788327,5
+main,0.01,4,the cheaper model changes within the range tested,22.54527726,9
+main,0.01,mean curve,the cheaper model changes within the range tested,11.38804928,6
+main,0.02,0,the cheaper model changes within the range tested,17.58634843,3
+main,0.02,1,the cheaper model changes within the range tested,22.12633932,6
+main,0.02,2,the cheaper model changes within the range tested,18.78836413,4
+main,0.02,3,the cheaper model changes within the range tested,21.97474622,4
+main,0.02,4,the cheaper model changes within the range tested,10.73187287,6
+main,0.02,mean curve,the cheaper model changes within the range tested,5.63650924,5
+main,0.03,0,the cheaper model changes within the range tested,11.25272484,4
+main,0.03,1,the cheaper model changes within the range tested,14.78659276,7
+main,0.03,2,the cheaper model changes within the range tested,14.01922275,5
+main,0.03,3,the cheaper model changes within the range tested,15.57269624,6
+main,0.03,4,the cheaper model changes within the range tested,7.335683043,11
+main,0.03,mean curve,the cheaper model changes within the range tested,14.33860911,7
+main,0.05,0,the cheaper model changes within the range tested,6.167989416,4
+main,0.05,1,the cheaper model changes within the range tested,8.738637711,10
+main,0.05,2,the cheaper model changes within the range tested,8.431236924,4
+main,0.05,3,the cheaper model changes within the range tested,8.97723455,9
+main,0.05,4,the cheaper model changes within the range tested,9.270945172,9
+main,0.05,mean curve,the cheaper model changes within the range tested,8.738643976,6
+main,0.075,0,the cheaper model changes within the range tested,14.32703579,5
+main,0.075,1,the cheaper model changes within the range tested,5.577312286,6
+main,0.075,2,the cheaper model changes within the range tested,15.4213104,3
+main,0.075,3,the cheaper model changes within the range tested,5.551066384,6
+main,0.075,4,the cheaper model changes within the range tested,6.366956073,6
+main,0.075,mean curve,the cheaper model changes within the range tested,5.355144717,4
+main,0.1,0,the cheaper model changes within the range tested,10.38277187,3
+main,0.1,1,the cheaper model changes within the range tested,7.460852743,7
+main,0.1,2,the cheaper model changes within the range tested,10.90011297,3
+main,0.1,3,the cheaper model changes within the range tested,7.946562634,7
+main,0.1,4,the cheaper model changes within the range tested,7.859627293,7
+main,0.1,mean curve,the cheaper model changes within the range tested,7.738071476,5
+main,0.15,0,the cheaper model changes within the range tested,6.710664758,2
+main,0.15,1,the cheaper model changes within the range tested,6.904636706,5
+main,0.15,2,the cheaper model changes within the range tested,6.93608371,3
+main,0.15,3,the cheaper model changes within the range tested,6.127304676,4
+main,0.15,4,the cheaper model changes within the range tested,6.597178931,5
+main,0.15,mean curve,the cheaper model changes within the range tested,6.683613382,3
+main,0.2,0,the cheaper model changes within the range tested,11.57907878,3
+main,0.2,1,the cheaper model changes within the range tested,10.31575438,3
+main,0.2,2,the cheaper model changes within the range tested,5.020093425,2
+main,0.2,3,the cheaper model changes within the range tested,19.17012997,3
+main,0.2,4,the cheaper model changes within the range tested,17.21837431,3
+main,0.2,mean curve,the cheaper model changes within the range tested,,1
+main,0.3,0,the cheaper model changes within the range tested,,1
+main,0.3,1,the cheaper model changes within the range tested,8.186050319,5
+main,0.3,2,the cheaper model changes within the range tested,,1
+main,0.3,3,the cheaper model changes within the range tested,10.39085737,3
+main,0.3,4,the cheaper model changes within the range tested,9.941260424,3
+main,0.3,mean curve,the cheaper model changes within the range tested,,1
+main,0.4,0,complex model never cheaper at any cost ratio tested,,0
+main,0.4,1,the cheaper model changes within the range tested,6.388701828,2
+main,0.4,2,complex model never cheaper at any cost ratio tested,,0
+main,0.4,3,the cheaper model changes within the range tested,6.998483679,3
+main,0.4,4,the cheaper model changes within the range tested,6.342299805,2
+main,0.4,mean curve,complex model never cheaper at any cost ratio tested,,0
+new_types,0.01,0,complex model never cheaper at any cost ratio tested,,0
+new_types,0.01,1,the cheaper model changes within the range tested,55.38169982,3
+new_types,0.01,2,the cheaper model changes within the range tested,38.31970435,2
+new_types,0.01,3,the cheaper model changes within the range tested,32.47095394,3
+new_types,0.01,4,the cheaper model changes within the range tested,23.72510267,4
+new_types,0.01,mean curve,the cheaper model changes within the range tested,49.87138664,2
+new_types,0.02,0,the cheaper model changes within the range tested,25.19251292,4
+new_types,0.02,1,the cheaper model changes within the range tested,27.34840086,8
+new_types,0.02,2,the cheaper model changes within the range tested,18.25539526,6
+new_types,0.02,3,the cheaper model changes within the range tested,16.06899564,4
+new_types,0.02,4,the cheaper model changes within the range tested,11.74272758,4
+new_types,0.02,mean curve,the cheaper model changes within the range tested,24.67179097,4
+new_types,0.03,0,the cheaper model changes within the range tested,45.79690497,2
+new_types,0.03,1,the cheaper model changes within the range tested,18.86254883,6
+new_types,0.03,2,the cheaper model changes within the range tested,12.46907358,6
+new_types,0.03,3,the cheaper model changes within the range tested,10.60335087,5
+new_types,0.03,4,the cheaper model changes within the range tested,7.748602555,6
+new_types,0.03,mean curve,the cheaper model changes within the range tested,17.47675603,4
+new_types,0.05,0,the cheaper model changes within the range tested,9.900089762,4
+new_types,0.05,1,the cheaper model changes within the range tested,10.92161862,6
+new_types,0.05,2,the cheaper model changes within the range tested,7.346161661,6
+new_types,0.05,3,the cheaper model changes within the range tested,6.268602417,5
+new_types,0.05,4,the cheaper model changes within the range tested,17.21963199,5
+new_types,0.05,mean curve,the cheaper model changes within the range tested,8.042864223,6
+new_types,0.075,0,the cheaper model changes within the range tested,6.361699618,4
+new_types,0.075,1,the cheaper model changes within the range tested,6.919144747,8
+new_types,0.075,2,the cheaper model changes within the range tested,12.71844873,5
+new_types,0.075,3,the cheaper model changes within the range tested,19.73774734,3
+new_types,0.075,4,the cheaper model changes within the range tested,20.56324929,3
+new_types,0.075,mean curve,the cheaper model changes within the range tested,6.203248458,4
+new_types,0.1,0,the cheaper model changes within the range tested,13.44917389,2
+new_types,0.1,1,the cheaper model changes within the range tested,5.166466748,6
+new_types,0.1,2,the cheaper model changes within the range tested,9.07842283,5
+new_types,0.1,3,the cheaper model changes within the range tested,15.08476834,3
+new_types,0.1,4,the cheaper model changes within the range tested,8.146579107,5
+new_types,0.1,mean curve,the cheaper model changes within the range tested,14.59167602,3
+new_types,0.15,0,the cheaper model changes within the range tested,8.777585122,4
+new_types,0.15,1,the cheaper model changes within the range tested,5.339243739,4
+new_types,0.15,2,the cheaper model changes within the range tested,6.374463093,4
+new_types,0.15,3,the cheaper model changes within the range tested,9.073768061,3
+new_types,0.15,4,the cheaper model changes within the range tested,9.501198451,3
+new_types,0.15,mean curve,the cheaper model changes within the range tested,9.580312829,2
+new_types,0.2,0,the cheaper model changes within the range tested,6.393404773,2
+new_types,0.2,1,the cheaper model changes within the range tested,5.607238556,4
+new_types,0.2,2,the cheaper model changes within the range tested,6.380630601,2
+new_types,0.2,3,the cheaper model changes within the range tested,6.394280529,3
+new_types,0.2,4,the cheaper model changes within the range tested,6.53854961,2
+new_types,0.2,mean curve,the cheaper model changes within the range tested,6.604034686,2
+new_types,0.3,0,the cheaper model changes within the range tested,,1
+new_types,0.3,1,complex model never cheaper at any cost ratio tested,,0
+new_types,0.3,2,complex model never cheaper at any cost ratio tested,,0
+new_types,0.3,3,the cheaper model changes within the range tested,31.68224978,2
+new_types,0.3,4,complex model never cheaper at any cost ratio tested,,0
+new_types,0.3,mean curve,complex model never cheaper at any cost ratio tested,,0
+new_types,0.4,0,complex model never cheaper at any cost ratio tested,,0
+new_types,0.4,1,complex model never cheaper at any cost ratio tested,,0
+new_types,0.4,2,complex model never cheaper at any cost ratio tested,,0
+new_types,0.4,3,the cheaper model changes within the range tested,19.94756542,1
+new_types,0.4,4,complex model never cheaper at any cost ratio tested,,0
+new_types,0.4,mean curve,complex model never cheaper at any cost ratio tested,,0

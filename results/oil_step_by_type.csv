@@ -1,0 +1,41 @@
+column,maintenance_type,maintenance_group,n_before,n_after,median_before,median_after,step,auc_lower_before
+E1 OilP__p95,all types,other,5602,5844,71.6984375,73.125,1.4265625,0.6544266116
+E1 OilP__p95,baffle crack/damage/loose/miss,baffle,304,296,71.78125,73.59375,1.8125,0.7054754179
+E1 OilP__p95,baffle plug need repair/replace,baffle,254,258,71.75,73.175,1.425,0.699452176
+E1 OilP__p95,baffle rivet loose/miss/damage,baffle,55,58,72.1875,73.596875,1.409375,0.6343260188
+E1 OilP__p95,baffle screw miss/loose,baffle,211,192,71.875,72.971875,1.096875,0.6634453989
+E1 OilP__p95,baffle seal loose/damage,baffle,197,186,72.053125,73.5625,1.509375,0.6732028819
+E1 OilP__p95,baffle tie/tie rod loose or damage,baffle,144,131,71.3734375,73.125,1.7515625,0.6862807464
+E1 OilP__p95,cylinder compression issue,cylinder,143,122,72.89375,73.8125,0.91875,0.627536398
+E1 OilP__p95,cylinder crack/fail/need part repair,cylinder,108,95,71.1875,72.3125,1.125,0.656042885
+E1 OilP__p95,engine failure/fire/time out,engine,161,138,72.4375,72.21875,-0.21875,0.5056485732
+E1 OilP__p95,engine idle/rpm issue,engine,93,69,72.1875,72,-0.1875,0.5062334424
+E1 OilP__p95,engine need repair/reinstall/clean,engine,80,73,72.6875,73.1625,0.475,0.5647260274
+E1 OilP__p95,engine run rough,engine,141,132,71.5625,71.6875,0.125,0.5000537288
+E1 OilP__p95,engine seal/tube/bolt loose or damage,engine,76,78,71.5625,73.3203125,1.7578125,0.7080802969
+E1 OilP__p95,engine/propeller overspeed or damage,engine,94,82,72.25,72.4375,0.1875,0.4973404255
+E1 OilP__p95,intake gasket leak/damage,other,2098,2212,71.5,73.125,1.625,0.6577476482
+E1 OilP__p95,intake tube/bolt/seal/boot loose or damage,other,269,328,71.625,73.25,1.625,0.7023302203
+E1 OilP__p95,oil cooler need maintenance,oil,75,64,71.4375,72.84375,1.40625,0.6330208333
+E1 OilP__p95,pilot/in-flight noticed issue,other,75,94,72.8125,72.5,-0.3125,0.4764539007
+E1 OilP__p95,rocker cover leak/loose/damage,other,1024,1236,71.59375,73.25,1.65625,0.696261014
+E1 OilP__mean,all types,other,5602,5844,65.30933715,66.26946781,0.960130658,0.5900357712
+E1 OilP__mean,baffle crack/damage/loose/miss,baffle,304,296,65.47885846,66.2796482,0.8007897314,0.6118421053
+E1 OilP__mean,baffle plug need repair/replace,baffle,254,258,65.67617148,66.23470921,0.5585377265,0.5853933956
+E1 OilP__mean,baffle rivet loose/miss/damage,baffle,55,58,65.16788637,66.34385439,1.175968023,0.6476489028
+E1 OilP__mean,baffle screw miss/loose,baffle,211,192,65.54249089,65.61732766,0.07483676393,0.5299911137
+E1 OilP__mean,baffle seal loose/damage,baffle,197,186,65.26749304,66.7388711,1.471378054,0.6100103706
+E1 OilP__mean,baffle tie/tie rod loose or damage,baffle,144,131,65.25377981,65.92232619,0.6685463786,0.5315415606
+E1 OilP__mean,cylinder compression issue,cylinder,143,122,65.98042816,66.81628705,0.8358588861,0.5881577439
+E1 OilP__mean,cylinder crack/fail/need part repair,cylinder,108,95,64.81850091,65.53279743,0.7142965181,0.6087719298
+E1 OilP__mean,engine failure/fire/time out,engine,161,138,66.02422506,65.6155591,-0.4086659616,0.4974795211
+E1 OilP__mean,engine idle/rpm issue,engine,93,69,66.089431,65.33866992,-0.7507610792,0.4470936575
+E1 OilP__mean,engine need repair/reinstall/clean,engine,80,73,66.31235843,66.72787299,0.4155145566,0.5238013699
+E1 OilP__mean,engine run rough,engine,141,132,65.37035496,65.16202697,-0.208327993,0.5020954223
+E1 OilP__mean,engine seal/tube/bolt loose or damage,engine,76,78,65.67449402,66.00398164,0.3294876127,0.5548245614
+E1 OilP__mean,engine/propeller overspeed or damage,engine,94,82,65.26652835,65.92702644,0.6604980977,0.5404774261
+E1 OilP__mean,intake gasket leak/damage,other,2098,2212,65.19081003,66.41145386,1.220643832,0.6053412188
+E1 OilP__mean,intake tube/bolt/seal/boot loose or damage,other,269,328,65.23632011,66.12261147,0.8862913599,0.5745647838
+E1 OilP__mean,oil cooler need maintenance,oil,75,64,64.9555617,66.60314893,1.647587234,0.6304166667
+E1 OilP__mean,pilot/in-flight noticed issue,other,75,94,66.82106465,66.3932753,-0.4277893542,0.4965957447
+E1 OilP__mean,rocker cover leak/loose/damage,other,1024,1236,65.1267419,66.30775927,1.181017377,0.61981853

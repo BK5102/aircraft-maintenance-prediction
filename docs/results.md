@@ -108,8 +108,76 @@ Gradient boosting is cheaper beyond chance at 1%, 5% and 7.5% on the main split;
 
 Checks (D36, D39): the sign of the difference stays the same at all 10 assumed shares when false alarms are counted only on flights 2 days after a repair (`results/real_share_sensitivity.csv`). At 5%, both models catch problem flights at the same rate from 4 flights before the repair to the last one (`results/recall_by_position.csv`).
 
-## 5. The runs
+## 5. What the models detect: the oil-pressure finding
+
+The models were checked for what they actually pick up. The finding: most of their skill comes from a step in oil pressure at the shop visit, not from a fault building up. Readings in `docs/decisions.md`, D41, D42, D47 and D48.
+
+**The oil-pressure step** (`results/oil_step_by_type.csv`, 95th percentile of oil pressure over a flight). Before a repair it is about 71.7; after it, about 73.1. The step is about the same for repairs with no link to oil pressure, and close to zero for engine running problems:
+
+| Repair type | Problem flights | Step (after minus before) | ROC AUC of oil pressure alone |
+|---|---|---|---|
+| All types | 5,602 | +1.43 | 0.65 |
+| Intake gasket leak | 2,098 | +1.63 | 0.66 |
+| Rocker cover leak | 1,024 | +1.66 | 0.70 |
+| Baffle crack | 304 | +1.81 | 0.71 |
+| Baffle screw | 211 | +1.10 | 0.66 |
+| Oil cooler | 75 | +1.41 | 0.63 |
+| Engine failure | 161 | -0.22 | 0.51 |
+| Engine run rough | 141 | +0.13 | 0.50 |
+| Engine/propeller overspeed | 94 | +0.19 | 0.50 |
+| Pilot-noticed issue | 75 | -0.31 | 0.48 |
+
+**Three feature sets in the same pipeline** (`results/feature_set_metrics.csv`, `results/feature_set_significance.csv`; D43). ROC AUC on the main split, mean over 5 seeds (range in brackets):
+
+| Feature set | Columns | Gradient boosting | Logistic regression | Cheaper model at R = 50 (adjusted p < 0.05) |
+|---|---|---|---|---|
+| All features | 162 | 0.775 (0.773 to 0.776) | 0.749 | Gradient boosting at 1%, 5%, 7.5% |
+| No oil | 148 | 0.596 (0.594 to 0.598) | 0.594 | Logistic regression at 7.5%, 10%, 15% |
+| Steady cruise, no oil | 34 | 0.564 (0.559 to 0.567) | 0.563 | Neither, at any share |
+
+Gradient boosting minus logistic regression without oil, per 1,000 flights at R = 50 (main split; `results/feature_sets/no_oil/significance.csv`):
+
+| Share | Difference (95% interval) | adjusted p | adjusted p across all three sets |
+|---|---|---|---|
+| data (49%) | +2.8 (+0.3 to +5.6) | 0.084 | 0.273 |
+| 1% | -0.6 (-6.4 to +3.2) | 1.000 | 1.000 |
+| 5% | -2.9 (-5.4 to +1.5) | 0.426 | 1.000 |
+| 7.5% | +2.8 (+1.1 to +7.1) | 0.015 | 0.045 |
+| 10% | +2.2 (+0.9 to +5.7) | 0.018 | 0.056 |
+| 15% | +3.0 (+1.6 to +6.3) | 0.003 | 0.008 |
+
+Positive: gradient boosting is more expensive. Without oil, both models inspect close to every flight from 5% upward (980 or more per 1,000) and close to none at 1% (20 and 11 per 1,000). Among gradient boosting's lowest 1% of scores, problem flights are 0.31 times as common as healthy flights, against 0.038 with oil (`low_score_likelihood_ratio.csv`).
+
+**A test the shop visit cannot pass** (`buildup_check.csv`; D46). Among flights before a repair, ROC AUC of the score for the last two flights against flights 4 and 5 before the repair, main split, with a 95% interval from resampling whole types:
+
+| Feature set | Gradient boosting | Logistic regression |
+|---|---|---|
+| All features | 0.531 (0.520 to 0.554) | 0.532 (0.519 to 0.552) |
+| No oil | 0.545 (0.529 to 0.562) | 0.531 (0.520 to 0.547) |
+| Steady cruise, no oil | 0.500 (0.478 to 0.515) | 0.518 (0.501 to 0.530) |
+
+The whole-flight sets include the cold start, and cold starts are less common close to the repair (D46). The steady-cruise set leaves the start out; there only logistic regression passes, by 0.001.
+
+## 6. Unequal severity
+
+A missed engine or cylinder problem costs k x R and any other missed problem R (D45, D49). All features, main split, R = 50, mean over 5 seeds (`results/severity_summary.csv`):
+
+| Share | k | Gradient boosting cost per 1,000 | Logistic regression cost per 1,000 | Gradient boosting misses: engine and cylinder / other |
+|---|---|---|---|---|
+| 1% | 1 | 391 | 414 | 63% / 55% |
+| 1% | 10 | 696 | 716 | 27% / 20% |
+| 5% | 1 | 802 | 869 | 9.8% / 6.2% |
+| 5% | 10 | 930 | 950 | 1.4% / 0.7% |
+| 10% | 1 | 844 | 900 | 2.9% / 1.3% |
+| 10% | 10 | 909 | 900 | 0.3% / 0.1% |
+| data (49%) | 10 | 534 | 515 | 0.07% / 0.00% |
+
+"Always inspect" costs 990, 950, 900 and 511 per 1,000 flights at these shares. No significance test was run on these rows.
+
+## 7. The runs
 
 - The full run was done twice, at commits fb2b5d7 and d88aa40. Every output file of the first run came out byte-identical in the second. The second run added the real-share and per-type files.
 - The first run took about 102 minutes on a laptop CPU with 8 parallel jobs. The second run's recorded time (61,662 s) includes hours when the laptop was asleep.
 - Both runs recorded `uncommitted_changes: true` in `results/run_info.json`. That value was read at the end of the run, after the run had written its own files, so it does not show whether the code was committed (D24). The code now reads it at the start.
+- The run at commit 31831be (6,209 s, with other work on the laptop) repeated every file of the earlier run byte for byte and added the oil-step, build-up, likelihood-ratio and severity files. The two feature-set runs took 480 s (steady cruise, commit ab710e6) and 1,515 s (no oil, commit 31831be), on the main and leave-types-out splits only (D43).
+- The runs at 31831be recorded `uncommitted_changes: true`. The only uncommitted files at their start were the untracked outputs of the earlier feature-set runs in `results/feature_sets/`; `git status` counts untracked files. The code at ab710e6 and 31831be is the same (31831be changed only `docs/`).
