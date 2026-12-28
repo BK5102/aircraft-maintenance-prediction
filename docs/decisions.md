@@ -640,7 +640,7 @@ Logistic regression never reaches a group where problems are rarer than about 1 
 
 Before the repair, oil pressure does not move from 4 flights before to the last flight (71.69 to 71.75). It steps up after the visit. The types with no step are also the types the models detect at chance level (ROC AUC 0.45 to 0.56 for engine failure, run rough, overspeed and pilot-noticed, `results/auc_by_type_summary.csv`).
 
-Exploratory checks with fixed model settings (not the nested pipeline) pointed the same way. Gradient boosting reached ROC AUC 0.715 with the 14 oil features alone. With every feature except oil it reached 0.601, and logistic regression 0.596, so the gap between the models closed. These numbers came from one-off scripts. D43 repeats the comparison in the full pipeline.
+Exploratory checks with fixed model settings (not the nested pipeline) pointed the same way (confirmed in the full pipeline in D47). Gradient boosting reached ROC AUC 0.715 with the 14 oil features alone. With every feature except oil it reached 0.601, and logistic regression 0.596, so the gap between the models closed. These numbers came from one-off scripts. D43 repeats the comparison in the full pipeline.
 
 **Why this is a risk.** A loose baffle screw has no way to change oil pressure. A step of the same size across unrelated repairs, with no trend before it, points to something done at the visit itself. Possible causes are an oil and filter change or a replaced sensor. None of this can be checked: the release has no work orders (UNVERIFIED). Intake gasket (4,310 flights) and rocker cover (2,260) make up 57% of the data, and both show the step.
 
@@ -724,6 +724,66 @@ Commands: `uv run amp run --feature-set no_oil --schemes main new_types` and the
 
 **Limits.**
 - A fault present at the same level on all five flights gives no rise. So no rise does not show the models miss the fault.
-- The meaning of `number_flights_before` is not documented (UNVERIFIED). It agrees with the days: position 0 is 78% day -1, and position 4 is 63% day -2.
+- The authors do not define `number_flights_before`. D27 checked against the data that 0 marks the last flight before a repair. It also agrees with the days: position 0 is 78% day -1, and position 4 is 63% day -2.
 - Other things change with position. In the whole-flight data the share of cold starts is about 30% at position 0 and 41% at position 4 (an exploratory count). That can move a whole-flight score without any fault. The steady-cruise set leaves out the start of the flight.
 - For the `all` set, this result was seen before the rule was written: ROC AUC 0.531 for gradient boosting (95% interval 0.520 to 0.554) and 0.532 for logistic regression (0.519 to 0.552) on the main split. For `all` it is a description, not a test fixed in advance. For `no_oil` and `steady_no_oil` the rule was fixed first.
+
+## D47. Result without the oil features, read by the D43 rules (written after the result was seen)
+
+`results/feature_sets/no_oil/`: the full pipeline on the 148 features left after removing oil pressure and oil temperature. Main split, R = 50, whole-type blocks, Holm across 11 shares (D38), unless stated.
+
+**1. Most of the separation came from oil.** ROC AUC on the main split falls from 0.775 (gradient boosting) and 0.749 (logistic regression) with all features to 0.596 (seed range 0.594 to 0.598) and 0.594. On the leave-types-out split it is 0.575 and 0.583. ROC AUC 0.5 is chance, so about two thirds of the separation above chance came from the 14 oil features (65% for gradient boosting, 62% for logistic regression).
+
+**2. Gradient boosting's advantage depends on the oil signal (D43 rule met).** With all features, gradient boosting was cheaper at 1%, 5% and 7.5% (D40). Without oil, none of those shares shows gradient boosting cheaper. Instead it is a little more expensive than logistic regression at three shares:
+
+| Share | Gradient boosting minus logistic regression, per 1,000 flights | 95% interval | Adjusted p |
+|---|---|---|---|
+| 7.5% | +2.8 | +1.1 to +7.1 | 0.015 |
+| 10% | +2.2 | +0.9 to +5.7 | 0.018 |
+| 15% | +3.0 | +1.6 to +6.3 | 0.003 |
+
+The unit is the cost of one false alarm. With the extra Holm step across all three feature sets (`results/feature_set_significance.csv`), 7.5% and 15% still count (0.045 and 0.008) and 10% does not (0.056). The `all` set's advantages at 1%, 5% and 7.5% also survive that step (0.045, 0.008, 0.008). On the leave-types-out split, gradient boosting is more expensive at the data's share and at every share from 5% to 40% (adjusted p 0.003 to 0.009).
+
+**3. Why the advantage went away (reason 2 of D41).** Gradient boosting's group of clearly healthy flights is gone. Among its lowest 1% of scores, the likelihood ratio is now 0.31, against 0.038 with oil. Logistic regression's is 0.48. Neither model has a group pure enough to skip at most shares.
+
+**4. Both models now make close to the same decisions as a rule with no model.** Per 1,000 flights at R = 50:
+- at 1%, gradient boosting inspects 20 and logistic regression 11. That is close to "never inspect", and the cost (501) is about the same as never inspecting (500);
+- at 3%, both inspect 872;
+- from 5% upward, both inspect 980 or more, close to "always inspect".
+
+A model is cheaper than the better of the two no-model rules only at 2% (gradient boosting saves 126 false alarms' worth per 1,000 flights and logistic regression 130, both adjusted p 0.003), and for gradient boosting also at 3% (26, adjusted p 0.0495).
+
+**5. What the remaining signal looks like.** The top features of both models are electrical current (amp1 and amp2), outside air temperature, RPM, airspeed, and the minimum cylinder head temperatures (`results/feature_sets/no_oil/top_features.csv`). Outside air temperature reflects the weather on the day of the flight. Minimum cylinder head temperature reflects a cold start. Electrical current may reflect the battery and charging state, which could also change at a shop visit (UNVERIFIED). None of these is a direct sign of the faults in the data. Engine-group problems are detected at ROC AUC 0.54 (gradient boosting) and 0.55 (logistic regression).
+
+**6. The build-up check (D46).** Gradient boosting 0.545 (95% interval 0.529 to 0.562) and logistic regression 0.531 (0.520 to 0.547). Both lower bounds are above 0.5, and ROC AUC is above 0.5 for every seed, so the D43 rule "signal other than the visit step exists" is met. One limit applies: these whole-flight features include cold-start minimums, and cold starts are less common close to the repair (D46). So this rise cannot be separated from a change in how the flights started.
+
+**7. Severity (D45).** Without oil, a heavier cost for missed engine and cylinder problems does not change the reading at the data's share or at 5% and 10%: both models already inspect almost every flight. At 1% with weight 10, both move to inspecting far more flights (false alarm rate 67% for gradient boosting and 60% for logistic regression) and still miss 21% and 28% of engine and cylinder problems.
+
+**Plain reading.** The complex model's cost advantage came from the oil-pressure step at the shop visit. Without the oil features, the simple model is as cheap or slightly cheaper, and both models make close to the same decisions as "always inspect" or "never inspect". This supports the D42 risk. It does not prove that no fault signal exists in the other sensors.
+
+## D48. Result with steady-cruise features without oil, read by the D43 rules (written after the result was seen)
+
+`results/feature_sets/steady_no_oil/`: 34 features from steady cruise only (D44).
+
+**1. Weak separation.** ROC AUC on the main split is 0.564 for gradient boosting (seed range 0.559 to 0.567) and 0.563 for logistic regression; on the leave-types-out split 0.536 and 0.554.
+
+**2. The main question.** Gradient boosting and logistic regression show no cost difference at any share on the main split (smallest adjusted p 0.099; 0.24 across all three sets) or the leave-types-out split. The data cannot tell them apart.
+
+**3. Against the no-model rules.** At 2%, gradient boosting saves 80 false alarms' worth per 1,000 flights against the better no-model rule and logistic regression 85 (adjusted p 0.003 and 0.020). At 3%, logistic regression is 7.5 more expensive than that rule (adjusted p 0.011). At the other shares no model differs from the rule.
+
+**4. The build-up check (D46).** Gradient boosting 0.500 (95% interval 0.478 to 0.515): not met. Logistic regression 0.518 (0.501 to 0.530): met, with the lower bound 0.001 above the line. So by the rule fixed in advance, logistic regression's steady-cruise score shows a sign of rising towards the repair. The margin is so small that a different resampling seed could move it either way. This set leaves out the start of each flight, so a cold start cannot cause it.
+
+**5. What the signal looks like.** Gradient boosting's top features include the CHT of cylinder 2, the spread of normal acceleration (turbulence), outside air temperature, and four cylinder-minus-mean features (EGT of cylinders 4, 2 and 3, CHT of cylinders 2 and 3). The cylinder-to-cylinder comparisons are used, as D44 expected. Detection is highest for cylinder-group problems (ROC AUC 0.585 for gradient boosting) and at chance for engine-group problems (0.51 and 0.48).
+
+**Plain reading.** Steady cruise without oil leaves a weak signal, a little above chance. The simple and complex models are equally cheap on it. A fault building up is shown for logistic regression only, at the edge of the rule.
+
+## D49. Result with a heavier cost for missed engine and cylinder problems (written after the result was seen)
+
+`results/severity_summary.csv`, all features, main split, R = 50. Severity weight k: a missed engine or cylinder problem costs k x 50 false alarms (D45).
+
+- **Both models miss engine and cylinder problems more often than other problems,** at every share and weight. At 1% with k = 1, gradient boosting misses 63% of engine and cylinder problem flights and 55% of the others; at 5%, 9.8% against 6.2%. This matches D42: the signal the models use is weakest on engine types.
+- **A heavier weight makes both models inspect more,** as expected. At 1%, going from k = 1 to k = 10 raises gradient boosting's false alarm rate from 11% to 40% and lowers its miss rate on engine and cylinder problems from 63% to 27%.
+- **The complex model stays cheaper at 1% and 5% at every weight, but a heavy weight removes its advantage at 10% and at the data's share.** At 1% it is cheaper by 22.7, 26.9 and 20.0 per 1,000 flights at k = 1, 3 and 10, in every seed. At 5%, gradient boosting is cheaper than logistic regression at every weight (per 1,000 flights: 67.5 at k = 1, 121 at k = 3, 20 at k = 10, cheaper in every seed). At 10% with k = 10 it is no longer cheaper: the mean difference is +9.0 per 1,000 flights and the seeds range from -14 to +34. At the data's share with k = 10, gradient boosting costs more than "always inspect" (534 against 511 per 1,000 flights, mean over seeds).
+- No significance test was run on these rows (D45). They are the mean, minimum and maximum over 5 seeds.
+
+**Plain reading.** If missing an engine or cylinder problem is much worse than missing a baffle or gasket problem, neither model is a safe way to skip inspections: both miss the severe problems more often. The complex model still saves money at assumed shares of 1% to 5%, but less of it.
