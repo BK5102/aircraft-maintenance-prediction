@@ -77,7 +77,7 @@ The difference is larger than luck would explain at shares of 1%, 5% and 7.5% (D
 **2. However, most of what the models used was oil pressure, and oil pressure changes at the repair visit, not with the fault** (D42). Three facts support this:
 
 - Oil pressure is about 1.4 units higher after the repair than before it. The change is the same size for intake gasket leaks, rocker cover leaks and loose baffle screws, and none of those repairs has anything to do with oil pressure.
-- Oil pressure does not change over the last 5 flights before the repair. A developing fault would be expected to change it gradually.
+- Oil pressure stays almost flat over the last 5 flights before the repair, and if anything falls slightly. Then, after the visit, it jumps by about 1.4 units. The jump is about 20 times larger than any change before it, and in the opposite direction, so it is not the end of a gradual rise (D52).
 - The repairs with no oil step (engine failure, rough running, overspeed) are the same ones that both models detect no better than guessing.
 
 The most likely cause is something done at every visit, such as an oil change. Without work orders this cannot be confirmed, so it is reported as likely, not proven.

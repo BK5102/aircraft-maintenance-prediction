@@ -110,7 +110,7 @@ Checks (D36, D39): the sign of the difference stays the same at all 10 assumed s
 
 ## 5. What the models detect: the oil-pressure finding
 
-The models were checked for what they actually pick up. The finding: most of their skill comes from a step in oil pressure at the shop visit, not from a fault building up. Readings in `docs/decisions.md`, D41, D42, D47 and D48.
+The models were checked for what they actually pick up. The finding: most of their skill comes from a step in oil pressure at the shop visit, not from a fault building up. Readings in `docs/decisions.md`, D41, D42, D47, D48 and D52.
 
 **The oil-pressure step** (`results/oil_step_by_type.csv`, 95th percentile of oil pressure over a flight). Before a repair it is about 71.7; after it, about 73.1. The step is about the same for repairs with no link to oil pressure, and close to zero for engine running problems:
 
@@ -126,6 +126,20 @@ The models were checked for what they actually pick up. The finding: most of the
 | Engine run rough | 141 | +0.13 | 0.50 |
 | Engine/propeller overspeed | 94 | +0.19 | 0.50 |
 | Pilot-noticed issue | 75 | -0.31 | 0.48 |
+
+**Oil pressure by flight position** (`results/oil_by_position.csv`, `results/oil_change_tests.csv`; D50, D52). Median of the 95th percentile of oil pressure, with 95% intervals from resampling whole types:
+
+| Flights | Number | Median (95% interval) |
+|---|---|---|
+| 4 before the repair | 859 | 71.75 (71.63 to 72.19) |
+| 3 before | 1,009 | 71.81 (71.69 to 72.06) |
+| 2 before | 1,126 | 71.74 (71.63 to 72.13) |
+| 1 before | 1,221 | 71.63 (71.50 to 71.94) |
+| Last before | 1,386 | 71.69 (71.56 to 71.91) |
+| Day 1 after | 4,282 | 73.06 (72.88 to 73.19) |
+| Day 2 after | 1,562 | 73.27 (72.94 to 73.44) |
+
+Last 2 flights before minus flights 4 and 5 before: -0.07 (-0.31 to 0.00), ROC AUC 0.487 (0.473 to 0.494); "unclear" by the D50 rule, and a small fall if anything. Day 1 after minus last 2 before: +1.38 (+1.06 to +1.56), ROC AUC 0.656 (0.625 to 0.675); a clear step at the visit, about 20 times the change before it.
 
 **Three feature sets in the same pipeline** (`results/feature_set_metrics.csv`, `results/feature_set_significance.csv`; D43). ROC AUC on the main split, mean over 5 seeds (range in brackets):
 
