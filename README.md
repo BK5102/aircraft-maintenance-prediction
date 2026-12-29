@@ -17,7 +17,7 @@ For this reason, accuracy is the wrong measure here. Accuracy counts both mistak
 
 ## The data
 
-The project uses the NGAFID maintenance dataset (Yang and Desell, NeurIPS 2022; Zenodo record 6624956; S12). It comes from Cessna 172 training aircraft at one flight school.
+To answer this question with real flights, the project uses the NGAFID maintenance dataset (Yang and Desell, NeurIPS 2022; Zenodo record 6624956; S12). It comes from Cessna 172 training aircraft at one flight school.
 
 - **11,446 flights.** Of these, 5,602 were flown in the 2 days before an **unscheduled repair** (a repair made because a problem was found). The other 5,844 were flown in the 2 days after one. This project calls the first group "problem flights" and the second "healthy flights".
 - **19 repair types,** such as an intake gasket leak, a loose baffle screw or an engine running rough.
@@ -33,7 +33,7 @@ Both models need the same input: one row of numbers per flight. So each flight's
 1. **Read each flight's readings:** one row per second, one column per sensor.
 2. **Summarise each sensor over the whole flight** with 7 numbers: the average, the spread (standard deviation), the lowest and highest values, the 5th and 95th percentiles, and the share of seconds with no reading. Seconds with no reading are skipped, not counted as zero. With 23 sensors, this gives 23 x 7 = 161 numbers. Adding the flight length makes **162 numbers per flight.**
 3. **Fill gaps using the training flights only.** Sometimes a sensor has no reading at all in a flight. In that case the simple model fills the gap with the middle value (median) of the training flights, so test flights never affect it. The complex model handles gaps on its own.
-4. **Build a second set of inputs from steady cruise only,** for the follow-up checks. This keeps only the seconds when the aircraft is cruising with the engine at a steady setting: RPM at least 2,000, airspeed at least 65 knots, climbing or descending at less than 300 feet per minute, and RPM stable over 60 seconds. It then compares each cylinder's temperature with the average of all four cylinders in the same second. A cylinder that runs hotter than the others points to a problem in that cylinder, whatever the weather. This gives 34 numbers per flight (D44).
+4. **Build a second set of inputs from steady cruise only,** for the follow-up checks. This keeps only the seconds when the aircraft is cruising with the engine at a steady setting: RPM at least 2,000, airspeed at least 65 knots, climbing or descending at less than 300 feet per minute, and RPM stable over 60 seconds. It then compares each cylinder's temperature with the average of all four cylinders in the same second. Those four cylinders share the same weather, altitude and power setting. So if one cylinder runs hotter than the other three, the cause is more likely to be in that cylinder. This gives 34 numbers per flight (D44).
 
 Summaries make the inputs easy to check and explain. On the other hand, they lose short events, such as a brief temperature spike (D13, D51).
 
@@ -43,13 +43,15 @@ Summaries make the inputs easy to check and explain. On the other hand, they los
 
 **From risk score to decision.** Each model gives every flight a risk score between 0 and 1. A flight whose score is above a cutoff is sent for inspection. The cutoff is set to whatever value gives the lowest cost on the training flights.
 
-**Pricing the decisions.** The cost of a set of decisions is:
+**Counting the cost of the decisions.** The cost of a set of decisions is:
 
 > Cost = (number of missed problems x R) + (number of false alarms x 1)
 
 Here R is the **cost ratio**: how many unneeded inspections one missed problem is worth. For example, R = 50 means that missing one problem is as bad as 50 unneeded inspections.
 
-**How R was set.** No public cost figures exist for these aircraft, so R had to come from somewhere else (D5). The reference value comes from Scania, the truck maker. Its experts published a cost table for predicting truck failures (S11). In that table, the most expensive missed failure costs 500, and an unneeded workshop check costs 7 to 10. Dividing the largest missed-failure cost by the largest check cost, 500 / 10, gives **R = 50**. Since a truck is not an aircraft, a single value would be a guess. The project therefore also tests every R from 5 to 100 (28 values in all: 25 spaced so that each step multiplies R by about 1.13, plus 10, 20 and 50). It then reports where, if anywhere, the cheaper model changes.
+**How R was set.** No public cost figures exist for these aircraft, so the reference value of R was taken from a related field (D5). Scania, the truck maker, published a cost table for predicting truck failures, with each cost set by the company's own experts (S11). The table has two kinds of cost. A missed or late warning of a failure costs 200 to 500. An unneeded workshop check costs 7 to 10. The values used here are the two costs for a failure that is about to happen. If the truck is about to fail and no warning is given, the cost is 500. If the truck is healthy but a warning of an imminent failure sends it to the workshop, the cost is 10. These are also the largest cost of each kind. Dividing one by the other gives **R = 500 / 10 = 50**.
+
+Other pairs of costs in the same table give other ratios. The lowest is 20: the cheapest missed or late warning (200, for example a warning that comes one step too late) against the most expensive check (10). The highest is about 71: a missed imminent failure (500) against the cheapest check (7). In addition, a truck is not an aircraft, so any single value is uncertain. For both reasons, the project also tests every R from 5 to 100, a range that covers all of these ratios. There are 28 values in all: 25 values spaced so that each step multiplies R by about 1.13, plus 10, 20 and 50. The results then show where, if anywhere, the cheaper model changes.
 
 As a baseline, two rules that use no model at all are scored too: "inspect every aircraft" and "inspect none". A model is only useful if it beats both. For example, take 1,000 flights with 50 problem flights and R = 50. Inspecting every aircraft gives 950 false alarms, so it costs 950. Inspecting none misses all 50 problems, so it costs 50 x 50 = 2,500.
 
@@ -77,7 +79,7 @@ The difference is larger than luck would explain at shares of 1%, 5% and 7.5% (D
 **2. However, most of what the models used was oil pressure, and oil pressure changes at the repair visit, not with the fault** (D42). Three facts support this:
 
 - Oil pressure is about 1.4 units higher after the repair than before it. The change is the same size for intake gasket leaks, rocker cover leaks and loose baffle screws, and none of those repairs has anything to do with oil pressure.
-- Oil pressure stays almost flat over the last 5 flights before the repair, and if anything falls slightly. Then, after the visit, it jumps by about 1.4 units. The jump is about 20 times larger than any change before it, and in the opposite direction, so it is not the end of a gradual rise (D52).
+- Oil pressure stays almost flat over the last 5 flights before the repair, and if anything falls slightly. Then, after the visit, it jumps by about 1.4 units. The jump is about 20 times the size of the change over the flights before it, and in the opposite direction, so it is not the end of a gradual rise (D52).
 - The repairs with no oil step (engine failure, rough running, overspeed) are the same ones that both models detect no better than guessing.
 
 The most likely cause is something done at every visit, such as an oil change. Without work orders this cannot be confirmed, so it is reported as likely, not proven.
@@ -101,14 +103,14 @@ Full tables and every check are in [docs/results.md](docs/results.md).
 ## What this means
 
 - **For the main question:** the complex model's cost advantage came from a change tied to the repair visit. Without that change, the simple model is just as good. So the first result is not a reason to choose the complex model.
-- **For a maintenance manager:** these models mostly tell whether an aircraft has just come out of the shop, which the maintenance records already show. Moreover, they do worst on the engine problems that matter most.
+- **For a maintenance manager:** these models mostly tell whether an aircraft has just had a repair visit, which the maintenance records already show. Moreover, they do worst on the engine problems that matter most.
 - **For anyone testing models:** the complex model passed the leakage checks, the significance test and the test on unseen repair types. Even so, it was detecting something other than the fault, because a change made at every repair visit passes all three. Only checking what the model relied on, and then removing it, revealed this.
 
 ## Why I stopped here
 
 The main limit is the data, not the model. Without work orders, a change made at the visit cannot be told apart from a fault. Without aircraft IDs or dates, an engine cannot be compared with its own history. And with at most 5 flights before each repair, a fault that is already present looks the same on all of them.
 
-I also considered a sequence model that reads the raw per-second readings, like the dataset authors' deep learning model, and decided not to build it (D51). With the oil sensors, it would learn the same visit change. Without them, it might find short patterns that the summaries lose. Even then, without work orders, any gain could not be credited to the fault. It would also take about 85 minutes of laptop time per training pass (D13). As for the authors' published accuracy of 76.1%, it is likely too high, because their code picked the model by its test score and scaled the readings using test flights ([docs/published_benchmark.md](docs/published_benchmark.md)).
+I also considered a sequence model that reads the raw per-second readings, like the dataset authors' deep learning model, and decided not to build it (D51). With the oil sensors, it would learn the same visit change. Without them, it might find short patterns that the summaries lose. Even then, without work orders, no one could show that a gain came from the fault. It would also take about 85 minutes of laptop time per training pass (D13). As for the authors' published accuracy of 76.1%, it is likely too high, because their code picked the model by its test score and scaled the readings using test flights ([docs/published_benchmark.md](docs/published_benchmark.md)).
 
 ## Limits
 
