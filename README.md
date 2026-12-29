@@ -1,122 +1,137 @@
 # aircraft-maintenance-prediction
 
-Should an aircraft be sent for inspection before its next flight? This project compares a simple model with a complex one on real flight recordings from a fleet of training aircraft. The question is one: **does the complex model make cheaper inspection decisions than the simple one?** Cheaper means fewer missed problems and fewer unnecessary inspections, weighted by what each costs.
+Before each flight, a maintenance team makes a choice: inspect the aircraft, or let it fly. A computer model can help by reading the aircraft's sensor data and flagging the flights that look risky. This project asks one question about such models: **does a complex model make cheaper inspect-or-fly decisions than a simple one?** Here, "cheaper" means fewer mistakes, with each kind of mistake weighted by what it costs.
 
-## In short
-
-- **Data:** 11,446 real flights of Cessna 172 training aircraft. Each flight was flown in the two days before an unscheduled repair or in the two days after it.
-- **Models:** logistic regression (simple: one readable weight per input) against gradient boosting (complex: many small decision trees). Both get the same inputs.
-- **First answer:** the complex model looked cheaper. If 5% of flights are problem flights and a missed problem costs as much as 50 unnecessary inspections, it saved about 68 inspections' worth of cost per 1,000 flights, beyond chance.
-- **Then I checked what the models were detecting.** Most of their skill came from one thing: oil pressure is about 1.4 units higher after the shop visit than before it. The step is the same for repairs that have nothing to do with oil, such as a loose baffle screw, and there is no build-up before the repair. That points to something done at the visit (for example an oil change), not to the fault.
-- **Without the oil sensors, the complex model's advantage is gone.** The simple model is as cheap or slightly cheaper, and both models make close to the same decisions as "inspect every aircraft" or "inspect none".
-- **Conclusion:** in this data, the complex model does not make cheaper decisions for a reason that would hold in a real fleet. Its edge came from a signal tied to the shop visit. The simple model is enough for what the data can show.
+**Short answer: no.** At first, the complex model did look cheaper. However, a check of what the models were reading showed that the advantage came from a change in oil pressure made at the repair visit itself, not from the fault. Once the oil sensors were removed, the simple model was just as cheap.
 
 ## The problem
 
-Maintenance prediction systems read aircraft sensor data and flag aircraft that may need work. They make two kinds of mistake:
+A model that flags aircraft for inspection can make two kinds of mistake:
 
-- A **false alarm** sends an aircraft for inspection when nothing is wrong.
-- A **missed problem** clears an aircraft to fly when it has a fault.
+- A **false alarm**: the aircraft is inspected, but nothing is wrong.
+- A **missed problem**: the aircraft flies with a fault.
 
-Both are common. The Pentagon's test office found that F-35 production aircraft went 0.71 flight hours between diagnostic false alarms, against a requirement of 50 (DOT&E FY2017; S13). GAO found that the US military services "generally lack metrics to evaluate the results of predictive maintenance" (GAO-23-105556; S9).
+Both mistakes happen in practice. For example, the Pentagon's test office found that F-35 aircraft went 0.71 flight hours between diagnostic false alarms, against a requirement of 50 (S13). Moreover, the two mistakes do not cost the same. A missed fault can mean a much larger repair or an unsafe flight, while a false alarm costs one unneeded inspection.
 
-Accuracy counts both mistakes as equally bad. In maintenance they are not: Scania priced a missed truck failure at up to 500 and an unnecessary workshop check at 7 to 10 (S11). So this project scores the models by the cost of their decisions. Sources and exact quotes for every outside claim are in [docs/sources.md](docs/sources.md).
+For this reason, accuracy is the wrong measure here. Accuracy counts both mistakes as equally bad. This project therefore scores each model by the total cost of its decisions. Sources and exact quotes for every outside claim are in [docs/sources.md](docs/sources.md).
 
-## Data
+## The data
 
-The NGAFID aviation maintenance dataset (Yang and Desell, NeurIPS 2022; Zenodo record 6624956, CC BY 4.0; S12), the authors' benchmark subset:
+The project uses the NGAFID maintenance dataset (Yang and Desell, NeurIPS 2022; Zenodo record 6624956; S12). It comes from Cessna 172 training aircraft at one flight school.
 
-- 11,446 flights of Cessna 172 training aircraft at one flight school: 5,602 in the two days before an **unscheduled repair** (a repair done because a problem was found, not a planned service), and 5,844 in the two days after one.
-- 19 kinds of repair, such as an intake gasket leak or an engine running rough.
-- 23 sensors recorded every second, including engine RPM, oil pressure, oil temperature and the temperatures of each of the 4 cylinders.
+- **11,446 flights.** Of these, 5,602 were flown in the 2 days before an **unscheduled repair** (a repair made because a problem was found). The other 5,844 were flown in the 2 days after one. This project calls the first group "problem flights" and the second "healthy flights".
+- **19 repair types,** such as an intake gasket leak, a loose baffle screw or an engine running rough.
+- **23 sensors, each read once per second.** They include engine RPM, oil pressure, oil temperature, fuel flow, the exhaust and head temperature of each of the 4 cylinders, airspeed, altitude and electrical voltage. Since a flight lasts from 10 minutes to 5.7 hours, each flight is a table of 605 to 20,679 rows by 23 columns.
+- **What is missing:** there are no aircraft IDs, no dates and no work orders. As the results show, this limits what any model can prove.
 
-The public files have no aircraft ID and no dates, so the project uses the dataset authors' own train and test groups (D12, D38). Data checks are in [docs/data.md](docs/data.md).
+The download (1.1 GB) holds two parts: a header file with one row per flight (its label, repair type, days from the repair and test group), and a file with each flight's per-second readings. Checks of the data are in [docs/data.md](docs/data.md).
 
-## What I did
+## From raw readings to model inputs
 
-1. **Summarised each flight** into 162 numbers: for each sensor the average, spread, lowest, highest and share of missing readings, plus flight length.
-2. **Trained both models on the same numbers,** so any difference comes from the model.
-3. **Priced the decisions.** Cost = missed problems x R + unnecessary inspections x 1, for R from 5 to 100. R = 50 is the reference. Two rules with no model are scored too: inspect every aircraft, and inspect none.
-4. **Kept test data out of every step.** Each model is trained on 4 of 5 groups and tested on the fifth, five times. Settings and the inspection cutoff are chosen inside the training groups only. Everything is repeated with 5 random seeds.
-5. **Recomputed costs for rarer problems.** Half the flights in this dataset are problem flights; in a real fleet far fewer are. Costs were recomputed for assumed shares from 1% to 40% (below).
-6. **Tested whether differences are larger than chance.** Whole repair types are resampled 4,000 times to get 95% intervals, and the p-values are corrected for testing 11 shares (Holm). The reading rule was written down before the test was run (D38).
-7. **Checked what the models detect,** and then tested fixes:
-   - oil pressure before and after each kind of repair;
-   - the full pipeline again without the oil sensors;
-   - the full pipeline on steady-cruise readings only, comparing each cylinder with the other three in the same second;
-   - a test a shop visit cannot pass: among flights before a repair, does the risk score rise as the repair gets closer?
-   - a higher cost for missing an engine or cylinder problem than a baffle or gasket problem.
+Both models need the same input: one row of numbers per flight. So each flight's table of readings is first turned into a short list of numbers.
 
-Every choice, with the options that lost and why, is in [docs/decisions.md](docs/decisions.md). The rules for reading each fix were written down before its run (D43).
+1. **Read each flight's readings:** one row per second, one column per sensor.
+2. **Summarise each sensor over the whole flight** with 7 numbers: the average, the spread (standard deviation), the lowest and highest values, the 5th and 95th percentiles, and the share of seconds with no reading. Seconds with no reading are skipped, not counted as zero. With 23 sensors, this gives 23 x 7 = 161 numbers. Adding the flight length makes **162 numbers per flight.**
+3. **Fill gaps using the training flights only.** Sometimes a sensor has no reading at all in a flight. In that case the simple model fills the gap with the middle value (median) of the training flights, so test flights never affect it. The complex model handles gaps on its own.
+4. **Build a second set of inputs from steady cruise only,** for the follow-up checks. This keeps only the seconds when the aircraft is cruising with the engine at a steady setting: RPM at least 2,000, airspeed at least 65 knots, climbing or descending at less than 300 feet per minute, and RPM stable over 60 seconds. It then compares each cylinder's temperature with the average of all four cylinders in the same second. A cylinder that runs hotter than the others points to a problem in that cylinder, whatever the weather. This gives 34 numbers per flight (D44).
 
-## Results
+Summaries make the inputs easy to check and explain. On the other hand, they lose short events, such as a brief temperature spike (D13, D51).
 
-**1. With all sensors, the complex model looked cheaper at some shares.** Cost per 1,000 flights at R = 50, in units of one unnecessary inspection (gradient boosting: mean over 5 runs):
+## How the models were compared
 
-| Share of flights that are problem flights | Inspect every aircraft | Inspect none | Logistic regression | Gradient boosting |
+**The two models.** Logistic regression is the simple model. It gives each input one weight and adds them up into a risk score, so each weight can be read directly. Gradient boosting is the complex model. It builds many small decision trees, where each new tree corrects the errors of the trees before it. Both models get the same 162 numbers. As a result, any difference between them comes from the model, not from the inputs.
+
+**From risk score to decision.** Each model gives every flight a risk score between 0 and 1. A flight whose score is above a cutoff is sent for inspection. The cutoff is set to whatever value gives the lowest cost on the training flights.
+
+**Pricing the decisions.** The cost of a set of decisions is:
+
+> Cost = (number of missed problems x R) + (number of false alarms x 1)
+
+Here R is the **cost ratio**: how many unneeded inspections one missed problem is worth. For example, R = 50 means that missing one problem is as bad as 50 unneeded inspections.
+
+**How R was set.** No public cost figures exist for these aircraft, so R had to come from somewhere else (D5). The reference value comes from Scania, the truck maker. Its experts published a cost table for predicting truck failures (S11). In that table, the most expensive missed failure costs 500, and an unneeded workshop check costs 7 to 10. Dividing the largest missed-failure cost by the largest check cost, 500 / 10, gives **R = 50**. Since a truck is not an aircraft, a single value would be a guess. The project therefore also tests every R from 5 to 100 (28 values in all: 25 spaced so that each step multiplies R by about 1.13, plus 10, 20 and 50). It then reports where, if anywhere, the cheaper model changes.
+
+As a baseline, two rules that use no model at all are scored too: "inspect every aircraft" and "inspect none". A model is only useful if it beats both. For example, take 1,000 flights with 50 problem flights and R = 50. Inspecting every aircraft gives 950 false alarms, so it costs 950. Inspecting none misses all 50 problems, so it costs 50 x 50 = 2,500.
+
+**Keeping test data out.** The flights are split into the dataset authors' 5 groups. Each model is built on 4 groups and tested on the fifth, and this is repeated so that every group is tested once. Every step that learns from data (gap filling, scaling, model settings and the cutoff) uses the 4 training groups only. In addition, the whole process is repeated with 5 random seeds, and the spread across them is reported. A second split holds out whole repair types, to test the models on problems they have never seen (D38).
+
+**Adjusting for real fleets.** In this dataset, half the flights are problem flights, because the authors chose them that way. In a real fleet, far fewer are. The real share cannot be worked out from public data (D26). Instead, costs are recomputed for assumed shares from 1% to 40%. To do this, each flight is given a weight as if problem flights were that rare, and the cutoff is chosen again on the training flights (D16, D22). To put the shares in plain terms: 1% means about 620 flight hours between unscheduled repairs of one aircraft, 5% about 124 hours and 10% about 62 hours, based on this dataset's own counts (D27).
+
+**Checking that a difference is not luck.** Finally, the cost difference between the models is recomputed 4,000 times on resampled data. Whole repair types are resampled together, because flights from one repair come from one aircraft and are not independent. The results are then corrected for testing 11 shares at once (the Holm method). The rule for reading this test was written down before the test was run (D38).
+
+Every choice, the options that lost and the reasons, is in [docs/decisions.md](docs/decisions.md).
+
+## What I found
+
+**1. With all sensors, the complex model looked cheaper.** The table shows the cost per 1,000 flights at R = 50, averaged over 5 seeds:
+
+| Share of problem flights | Inspect every aircraft | Inspect none | Simple model | Complex model |
 |---|---|---|---|---|
 | 49% (this dataset) | 511 | 24,471 | 515 | 510 |
-| 10% (assumed) | 900 | 5,000 | 900 | 844 |
-| 5% (assumed) | 950 | 2,500 | 869 | 802 |
-| 1% (assumed) | 990 | 500 | 414 | 391 |
+| 10% | 900 | 5,000 | 900 | 844 |
+| 5% | 950 | 2,500 | 869 | 802 |
+| 1% | 990 | 500 | 414 | 391 |
 
-The difference is larger than chance at 1%, 5% and 7.5% (D40). At the other shares the data cannot tell the models apart. One reason is that at higher shares both models inspect nearly every aircraft, so their decisions are the same (D41).
+The difference is larger than luck would explain at shares of 1%, 5% and 7.5% (D40). At the other shares, the data cannot tell the two models apart. One reason is that at higher shares both models inspect almost every aircraft, so they make the same decisions (D41).
 
-**2. The models mostly detect the shop visit, through oil pressure** (D42, D47):
+**2. However, most of what the models used was oil pressure, and oil pressure changes at the repair visit, not with the fault** (D42). Three facts support this:
 
-| Inputs | How well the models separate problem flights (ROC AUC) | Cheaper model at R = 50 |
+- Oil pressure is about 1.4 units higher after the repair than before it. The change is the same size for intake gasket leaks, rocker cover leaks and loose baffle screws, and none of those repairs has anything to do with oil pressure.
+- Oil pressure does not change over the last 5 flights before the repair. A developing fault would be expected to change it gradually.
+- The repairs with no oil step (engine failure, rough running, overspeed) are the same ones that both models detect no better than guessing.
+
+The most likely cause is something done at every visit, such as an oil change. Without work orders this cannot be confirmed, so it is reported as likely, not proven.
+
+**3. Without oil, the complex model's advantage disappeared.** To test this, I reran the whole process without the 14 oil numbers, and then again using steady-cruise readings only (D43, D47, D48):
+
+| Inputs | How well the models separate the flights (ROC AUC) | Cheaper model at R = 50 |
 |---|---|---|
-| All 162 numbers | 0.77 complex, 0.75 simple | Complex, at 1%, 5%, 7.5% |
-| Without the 14 oil numbers | 0.60 complex, 0.59 simple | Simple, at 7.5%, 10%, 15% (by 2 to 3 per 1,000 flights) |
-| Steady cruise only, no oil | 0.56 complex, 0.56 simple | Neither |
+| All 162 numbers | complex 0.77, simple 0.75 | Complex, at 1%, 5%, 7.5% |
+| Without the oil numbers | complex 0.60, simple 0.59 | Simple, at 7.5%, 10%, 15% (by 2 to 3 per 1,000 flights) |
+| Steady cruise, no oil | complex 0.56, simple 0.56 | Neither |
 
-ROC AUC is the chance that a model gives a random problem flight a higher risk score than a random healthy flight: 0.5 is guessing, 1 is perfect. Removing oil removes about two thirds of what the models can tell apart.
+ROC AUC is the chance that a model gives a random problem flight a higher score than a random healthy flight. A value of 0.5 means guessing, and 1 means perfect. Removing oil took away about two thirds of what the models could tell apart. Without it, both models make almost the same decisions as "inspect every aircraft" or "inspect none".
 
-Why oil pressure points to the visit and not the fault:
-- It is about 1.4 units higher after the repair than before it, for intake gasket leaks, rocker cover leaks and loose baffle screws alike. None of those repairs has a link to oil pressure.
-- It does not change over the last 5 flights before the repair, so nothing builds up.
-- The repairs with no oil step (engine failure, rough running, overspeed) are also the ones both models detect no better than guessing.
+**4. There was little sign of a fault building up.** A repair visit cannot change the flights flown before it. So if a model detects a developing fault, it should score the last 2 flights before a repair higher than flights 4 and 5 before it. In fact, the scores barely rise (ROC AUC 0.50 to 0.55). On steady-cruise readings, only the simple model passes this test, and only by a margin of 0.001 (D46).
 
-**3. Little sign of a fault building up.** Among flights before a repair, the risk score is only a little higher on the last two flights than on flights 4 and 5 before (ROC AUC 0.50 to 0.55). On steady-cruise readings, only the simple model passes this test, and by a margin of 0.001 (D46 to D48).
+**5. Severe problems were missed more often.** Both models miss engine and cylinder problems more often than other problems. If a missed engine or cylinder problem is counted as 10 times more costly, the complex model stays cheaper at shares of 1% and 5% but not at 10% (D49).
 
-**4. Severe problems are missed more often.** Both models miss engine and cylinder problems more often than other problems. If a missed engine or cylinder problem costs 10 times more, the complex model's advantage remains at 1% and 5% and disappears at 10% (D49).
-
-Full tables, the spread across runs and every check are in [docs/results.md](docs/results.md).
+Full tables and every check are in [docs/results.md](docs/results.md).
 
 ## What this means
 
-- **For the main question:** the complex model's cost advantage came from a signal tied to the shop visit. Without it, the simple model is as good. A complex model should not be chosen here on the strength of the first result.
-- **For a maintenance manager:** these models mostly tell whether an aircraft has just come out of the shop, which the maintenance records already show. They do worst on the engine problems that matter most.
-- **For model evaluation in general:** a model can pass leakage checks, significance tests and a test on repair types it never saw, and still be detecting something other than the fault. A signal shared by every repair visit passes all three. Checking what the model relies on, and removing it, is what showed this.
+- **For the main question:** the complex model's cost advantage came from a change tied to the repair visit. Without that change, the simple model is just as good. So the first result is not a reason to choose the complex model.
+- **For a maintenance manager:** these models mostly tell whether an aircraft has just come out of the shop, which the maintenance records already show. Moreover, they do worst on the engine problems that matter most.
+- **For anyone testing models:** the complex model passed the leakage checks, the significance test and the test on unseen repair types. Even so, it was detecting something other than the fault, because a change made at every repair visit passes all three. Only checking what the model relied on, and then removing it, revealed this.
 
-## Where the assumed shares come from
+## Why I stopped here
 
-The real share is the fraction of a fleet's flights that fall in the two days before an unscheduled repair. It cannot be worked out from public data: the paper gives neither the number of aircraft nor the fleet's total flights, and no public figure for repairs per training aircraft was found (D26). So the project tests 10 shares from 1% to 40%, spaced so that each step multiplies the share by a similar amount, and reports where each answer holds.
+The main limit is the data, not the model. Without work orders, a change made at the visit cannot be told apart from a fault. Without aircraft IDs or dates, an engine cannot be compared with its own history. And with at most 5 flights before each repair, a fault that is already present looks the same on all of them.
 
-To make a share concrete, it is turned into flight hours between unscheduled repairs of one aircraft, using this dataset's own counts (4.04 flights before each repair, 1.53 hours per flight; D27). For example, 1% means about 620 flight hours between repairs, 5% about 124 hours, and 10% about 62 hours.
-
-The costs are reweighted as if problem flights were that rare, and the cutoffs are chosen again on training data (D16, D22). This assumes healthy flights far from any repair look like the after-repair flights in this data (checked in D36).
-
-## The published benchmark
-
-The dataset's authors report 76.1% accuracy for their deep learning model. Their code kept the version of the model that scored best on the test data and reported that score, and it scaled the sensor readings using test flights too. Both let test data influence the model, so the reported number is likely too high. Details are in [docs/published_benchmark.md](docs/published_benchmark.md). The deep model is not retrained here: on this laptop the published schedule would take about 770 hours per test group (D13).
+I also considered a sequence model that reads the raw per-second readings, like the dataset authors' deep learning model, and decided not to build it (D51). With the oil sensors, it would learn the same visit change. Without them, it might find short patterns that the summaries lose. Even then, without work orders, any gain could not be credited to the fault. It would also take about 85 minutes of laptop time per training pass (D13). As for the authors' published accuracy of 76.1%, it is likely too high, because their code picked the model by its test score and scaled the readings using test flights ([docs/published_benchmark.md](docs/published_benchmark.md)).
 
 ## Limits
 
-- One fleet of small training aircraft at one flight school. Not airliners or military jets.
+These limit the answer to the main question:
+
+- **Every healthy flight in the data is a flight just after a repair.** How the models score ordinary flights is not measured. This is also why a change made at the repair visit can look like a warning sign to a model.
+- **There are no work orders,** so what was done at each visit (for example an oil change) cannot be confirmed. The oil-pressure explanation is likely, not proven.
+- **The cost ratio R is assumed.** The reference value of 50 comes from trucks, not aircraft. Costs for R from 5 to 100 are in `results/cost_curves.csv`.
+- **The share of problem flights in a real fleet is assumed.** The answer is reported for each share from 1% to 40%.
+- **A "before" label means a repair followed, not that the flight showed the fault.** Some problem flights may look normal, which limits how well any model can do.
+
+Other limits:
+
 - No aircraft IDs, so flights from the same aircraft can be in both training and test data.
-- The cost ratio R is assumed. The reference value of 50 comes from trucks.
-- The share of problem flights in a real fleet is assumed.
-- Every healthy flight in the data is a flight just after a repair. How the models score ordinary flights is not measured.
-- A "before" label means a repair followed, not that the flight showed the fault.
 - Flight summaries lose short events within a flight, such as a brief temperature spike.
+- One fleet of small training aircraft at one flight school. Not airliners or military jets.
 
 ## What I would do next
 
 1. Get work orders for the repairs, to confirm what was done at each visit (for example whether the oil was changed).
 2. Get data with aircraft IDs and flights far from any repair, so each engine can be compared with its own history.
 3. Replace the assumed share and cost ratio with real figures from a maintenance organization.
-4. Look for fault signals in shorter windows of the per-second data (for example one cylinder heating up during climb) rather than in whole-flight summaries.
+4. Look for fault signals in shorter windows of the per-second data (for example one cylinder heating up during climb) rather than in whole-flight summaries, once work orders can confirm what was found.
 
 ## Run it
 
@@ -140,11 +155,7 @@ The full run takes about 100 minutes on a laptop with 8 parallel jobs; the two f
 
 ## Repository map
 
-- `src/aircraft_maintenance/`: the code. `data.py` loads the flights, `features.py` builds the whole-flight summaries and selects a feature set, `operating_state.py` builds the steady-cruise features, `models.py` defines the two models, `splits.py` makes the train and test groups, `scoring.py` computes costs and cutoffs, `significance.py` runs the block bootstrap, `severity.py` the severity-weighted costs, `fault_checks.py` the oil-step and build-up checks, `method_checks.py` and `analysis.py` the other checks, `experiment.py` runs everything, `cli.py` holds the `amp` commands.
-- `results/`: the committed output of the full run; `results/feature_sets/` holds the two other feature sets.
+- `src/aircraft_maintenance/`: the code. `data.py` reads the files, `features.py` and `operating_state.py` build the per-flight inputs, `models.py` the two models, `splits.py` the test groups, `scoring.py` costs and cutoffs, `significance.py` the resampling test, `fault_checks.py` the oil and build-up checks, `experiment.py` runs everything, `cli.py` the `amp` commands.
+- `results/`: committed output of the full run. `results/feature_sets/` holds the no-oil and steady-cruise runs.
+- `docs/`: `results.md` (all tables), `decisions.md` (every choice and why), `data.md` (dataset facts), `sources.md` (outside claims with quotes), `published_benchmark.md`.
 - `tests/`: tests, with small extracts of the real data.
-- `docs/results.md`: all result tables and checks.
-- `docs/decisions.md`: every design choice, the options that lost, and the limits.
-- `docs/sources.md`: every outside claim with its source and exact quote.
-- `docs/data.md`: dataset facts and data checks.
-- `docs/published_benchmark.md`: the published benchmark and its leak.
