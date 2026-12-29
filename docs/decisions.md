@@ -623,7 +623,7 @@ Logistic regression never reaches a group where problems are rarer than about 1 
 
 **What this means.** The tie at high shares is a property of a weak score, not a lack of data. More flights of the same kind would not change it. Only a score that separates the classes better can make skipping worthwhile at higher shares. D42 to D44 look at what the scores detect and at better inputs.
 
-## D42. The main risk: the models may detect a change made at the shop visit, not a developing fault (written after the results were seen; the oil figures by position are replaced by D50)
+## D42. The main risk: the models may detect a change made at the shop visit, not a developing fault (written after the results were seen; the oil figures by position are replaced by D50 and corrected in D52)
 
 **What was found.** Oil pressure (95th percentile over a flight, `results/oil_step_by_type.csv`) is about 71.7 before a repair and about 73.1 after it, a step of 1.43. Oil pressure alone separates before from after with ROC AUC 0.654. The step has the same size across repair types that have no physical link to oil pressure:
 
@@ -840,3 +840,35 @@ A model is cheaper than the better of the two no-model rules only at 2% (gradien
 A better model on these inputs can raise ROC AUC. It cannot show that the gain comes from the fault. That is the question the oil finding raised, and the data cannot answer it.
 
 **Limits.** This project cannot say whether per-second patterns, without the oil sensors, carry a fault signal. That stays open. The decision would change with work orders for the repairs, aircraft IDs with flights far from any repair, or a GPU and time for nested runs of a sequence model.
+
+## D52. Result of the oil-by-position check, read by the D50 rule (written after the result was seen)
+
+**What was found** (`results/oil_by_position.csv`, `results/oil_change_tests.csv`, full run at commit f3c0204). Median of `E1 OilP__p95`, with 95% intervals from resampling whole maintenance types:
+
+| Flights | Number of flights | Median | 95% interval |
+|---|---|---|---|
+| 4 flights before the repair | 859 | 71.75 | 71.63 to 72.19 |
+| 3 before | 1,009 | 71.81 | 71.69 to 72.06 |
+| 2 before | 1,126 | 71.74 | 71.63 to 72.13 |
+| 1 before | 1,221 | 71.63 | 71.50 to 71.94 |
+| Last flight before | 1,386 | 71.69 | 71.56 to 71.91 |
+| Day 1 after | 4,282 | 73.06 | 72.88 to 73.19 |
+| Day 2 after | 1,562 | 73.27 | 72.94 to 73.44 |
+
+| Comparison (`E1 OilP__p95`) | Difference in medians (95% interval) | ROC AUC (95% interval) |
+|---|---|---|
+| Build-up: last 2 flights before minus flights 4 and 5 before | -0.07 (-0.31 to 0.00) | 0.487 (0.473 to 0.494) |
+| Visit step: day 1 after minus last 2 flights before | +1.38 (+1.06 to +1.56) | 0.656 (0.625 to 0.675) |
+
+**Reading by the D50 rule.**
+- Build-up: "unclear". The interval of the difference reaches 0, but the ROC AUC interval lies below 0.5. The direction is a small fall towards the repair, not a rise.
+- Visit step: "visit step". Both intervals exclude "no change".
+- The mean column (reported, not used by the rule) gives the same picture: build-up -0.21 (-0.47 to -0.06), ROC AUC 0.484 (0.464 to 0.494), so a small fall; visit step +0.97 (+0.51 to +1.15), ROC AUC 0.590 (0.556 to 0.602).
+
+**Correction to D42.** D42 says oil pressure "does not move from 4 flights before to the last flight (71.69 to 71.75)". The two numbers were in reverse order. Four flights before is 71.75 and the last flight is 71.69, in the one-off script and in this run alike. The change is a fall of about 0.06, not a rise. The README said "does not change over the last 5 flights". That was too strong, and it is replaced.
+
+**What the result supports.** Before the repair, oil pressure is close to flat: the median at each of the last 5 flights lies between 71.6 and 71.8. After the visit it is 73.1 to 73.3. The step at the visit (+1.38) is about 20 times the change before it (-0.07), and in the opposite direction. So the level after the visit is not the end of a gradual rise before it.
+
+**What it does not settle.**
+- The small fall before the repair has more than one possible cause: the mix of cold starts, which are more common far from the repair (D46); a change in the oil as it ages since the last oil change (UNVERIFIED); or a fault. The data cannot separate them.
+- The shop-visit reading rests mainly on the step of the same size across unrelated repair types (D42). This check confirms the step with an interval. It does not add a test that rules out a fault.

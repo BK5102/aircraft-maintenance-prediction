@@ -1,0 +1,5 @@
+column,comparison,n_first,n_second,median_difference,diff_ci_low,diff_ci_high,auc,auc_ci_low,auc_ci_high,n_types,n_boot
+E1 OilP__p95,build-up: last 2 flights before minus flights 4 and 5 before,1868,2607,-0.0703125,-0.3125,0,0.487056652,0.472486496,0.4938934425,19,2000
+E1 OilP__p95,visit step: day 1 after minus last 2 flights before,2607,4282,1.375,1.0625,1.5625,0.6559030165,0.6247194096,0.6754058161,19,2000
+E1 OilP__mean,build-up: last 2 flights before minus flights 4 and 5 before,1868,2607,-0.2088855743,-0.4730643951,-0.05792931518,0.483873922,0.4642896808,0.4942900312,19,2000
+E1 OilP__mean,visit step: day 1 after minus last 2 flights before,2607,4282,0.9720541739,0.5094138367,1.153763515,0.5896988616,0.55586887,0.601470463,19,2000
